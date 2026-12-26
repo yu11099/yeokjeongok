@@ -3,11 +3,14 @@ import { BAR } from './chart.js';
 
 export const STARS = 4;            // 별 타일 네 개를 모으면
 export const BONUS = BAR * 2;      // 두 마디 동안 보너스 타임
-const GRACE = .35;                 // 끝난 직후에는 놓쳐도 봐준다
+const GRACE = .8;                  // 끝난 직후에는 두드리던 손을 봐준다
+export const LIVES = 5;
+const SAFE = .7;                   // 목숨을 잃은 직후, 한 번의 실수로 두 개를 잃지 않게
 
 export class Score {
-  constructor() {
-    Object.assign(this, { points: 0, combo: 0, best: 0, stars: 0, from: -9, until: -9, bonuses: 0, drums: 0 });
+  /** strict: 타일을 놓쳐도 목숨을 잃는다(어려움). 아니면 잘못 눌렀을 때만 잃는다. */
+  constructor(strict = false) {
+    Object.assign(this, { strict, lives: LIVES, hurtAt: -9, points: 0, combo: 0, best: 0, stars: 0, from: -9, until: -9, bonuses: 0, drums: 0 });
   }
   get times() { return this.combo >= 50 ? 4 : this.combo >= 25 ? 3 : this.combo >= 10 ? 2 : 1; }
   inBonus(t) { return t >= this.from && t < this.until; }
@@ -21,11 +24,19 @@ export class Score {
     let start = false;
     if (note.star && !bonus && ++this.stars >= STARS) {
       this.stars = 0; this.from = t; this.until = t + BONUS; this.bonuses++; start = true;
+      this.lives = Math.min(LIVES, this.lives + 1);
     }
     return { gain, start, up: this.times > before };
   }
   /** 보너스 타임에는 타일이 없어도 두드릴 때마다 점수가 오른다. */
   drum() { this.points += 20; this.drums++; return 20; }
+
+  /** 목숨 하나를 잃는다. 봐주는 시간이면 false. */
+  hurt(t) {
+    if (this.lives <= 0 || t - this.hurtAt < SAFE || (t >= this.from && t < this.until + GRACE)) return false;
+    this.hurtAt = t; this.lives--; this.combo = 0;
+    return true;
+  }
 
   /** 지나간 타일. 보너스 타임이면 콤보가 끊기지 않는다. */
   pass(note, t) {

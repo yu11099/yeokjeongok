@@ -14,7 +14,7 @@ export class Stage {
   }
   clear() {
     this.bits = []; this.rings = []; this.words = []; this.press = [0, 0, 0, 0]; this.beam = [0, 0, 0, 0];
-    this.shake = 0; this.bump = 0; this.wash = 0; this.last = performance.now();
+    this.shake = 0; this.bump = 0; this.wash = 0; this.pain = 0; this.bad = [0, 0, 0, 0]; this.last = performance.now();
   }
   fit() {
     const d = Math.min(2, devicePixelRatio || 1);
@@ -40,6 +40,7 @@ export class Stage {
     this.rings.push({ x, y: this.line, life: .8, r: .9, c: STAR });
   }
   empty(lane) { this.press[lane] = 1; }
+  hurt(lane) { this.pain = 1; this.shake = 16; this.bad[lane] = 1; }
   miss() { this.shake = Math.max(this.shake, 2); }
   shout(text) { this.words.push({ x: this.w / 2, y: this.h * .46, life: 1.5, a: text, big: true, mid: true }); this.wash = 1; this.shake = 10; }
 
@@ -55,6 +56,7 @@ export class Stage {
     const now = performance.now(), dt = Math.min(.05, (now - this.last) / 1000); this.last = now;
     const fade = (k, r) => Math.max(0, k - dt * r);
     this.press = this.press.map(v => fade(v, 7)); this.beam = this.beam.map(v => fade(v, 4.5));
+    this.bad = this.bad.map(v => fade(v, 2.2)); this.pain = fade(this.pain, 2.4);
     this.shake = fade(this.shake, 42); this.bump = fade(this.bump, 6); this.wash = fade(this.wash, 2.2);
     for (const b of this.bits) { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 1500 * dt; b.r += b.vr * dt; b.life -= dt * 1.5; }
     this.bits = this.bits.filter(b => b.life > 0 && b.y < this.h + 20);
@@ -92,6 +94,7 @@ export class Stage {
         g.fillText(br.ranks[s.week] + '위', (chart.orders[s.week][b] + .5) * col, y - 34);
       });
       g.globalAlpha = 1;
+      this.tag(state.tag(s), y);
     }
 
     // 맞힌 줄이 위로 번쩍인다.
@@ -115,7 +118,17 @@ export class Stage {
     this.effects();
     g.restore();
     if (bonus) { g.lineWidth = 12; g.strokeStyle = STAR; g.strokeRect(0, 0, w, h); }
+    const edge = Math.max(this.pain, state.lives === 1 && !bonus ? .45 : 0);
+    if (edge > 0) { g.globalAlpha = edge; g.lineWidth = 26; g.strokeStyle = '#d40022'; g.strokeRect(0, 0, w, h); g.globalAlpha = 1; }
+    if (this.pain > 0) { g.globalAlpha = this.pain * .3; g.fillStyle = '#d40022'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
     if (this.wash > 0) { g.globalAlpha = this.wash * .55; g.fillStyle = STAR; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
+  }
+
+  /** 마디 선에 붙는 날짜나 AI 이름 */
+  tag(text, y) {
+    const { g, w } = this; g.font = `700 13px ${BODY}`;
+    const wide = g.measureText(text).width + 18;
+    g.fillStyle = INK; g.fillRect(w / 2 - wide / 2, y - 12, wide, 24); g.fillStyle = WHITE; g.fillText(text, w / 2, y + 1);
   }
 
   tile(x, y, n, bonus) {
@@ -159,7 +172,15 @@ export class Stage {
       g.fillStyle = INK; g.fillRect(x + 4, top + 8, col - 8, tall - 6);
       g.fillStyle = COLORS[b]; g.fillRect(x + 4 + sq, top + sink, col - 8 - sq * 2, tall - 8);
       if (p) { g.globalAlpha = p * .8; g.fillStyle = bonus ? STAR : WHITE; g.fillRect(x + 4 + sq, top + sink, col - 8 - sq * 2, tall - 8); g.globalAlpha = 1; }
+      const bad = this.bad[Math.round(at)];
+      if (bad) { g.globalAlpha = Math.min(1, bad * 1.6); g.fillStyle = INK; g.fillRect(x + 4, top + sink, col - 8, tall - 8); g.globalAlpha = 1; }
       g.lineWidth = 3; g.strokeStyle = INK; g.strokeRect(x + 4 + sq, top + sink, col - 8 - sq * 2, tall - 8);
+      if (bad > .3) { // 잘못 누른 줄
+        const cx = x + col / 2, cy = top + sink + tall / 2 - 4;
+        g.lineWidth = 9; g.strokeStyle = COLORS[0];
+        g.beginPath(); g.moveTo(cx - 17, cy - 17); g.lineTo(cx + 17, cy + 17); g.moveTo(cx + 17, cy - 17); g.lineTo(cx - 17, cy + 17); g.stroke();
+        continue;
+      }
       g.fillStyle = p > .4 ? INK : ON[b];
       this.label(song.brands[b].name, x + col / 2, top + sink + tall / 2 - 4, col - 18);
     }

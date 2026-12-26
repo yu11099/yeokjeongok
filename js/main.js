@@ -1,5 +1,5 @@
 import { buildChart, judge, tally, WINDOW } from './chart.js';
-import { Score, STARS, BONUS } from './score.js';
+import { Score, STARS, BONUS, LIVES } from './score.js';
 import { Band } from './audio.js';
 import { Stage, COLORS } from './stage.js';
 
@@ -12,6 +12,8 @@ const store = {
   set(k, v) { try { localStorage.setItem('yj-' + k, v); } catch { /* 저장 불가 환경 */ } },
 };
 
+let heard = [-9, -9, -9, -9];   // 줄마다 마지막으로 맞힌 시각
+let stopAt = 0;                 // 목숨이 다한 시각
 let data, index = 0, song, chart, mode = 'home', auto = false, score = new Score(), offset = 0;
 const show = id => ['home', 'hud', 'result', 'paused', 'panel'].forEach(x => { $(x).hidden = x !== id; });
 const day = iso => { const [, m, d] = iso.split('-').map(Number); return `${m}월 ${d}일`; };
@@ -50,8 +52,16 @@ function pick(i, first) {
   song = data.songs[index];
   chart = buildChart(song, level());
   $('name').textContent = song.name;
+  record();
   if (!first) history.replaceState(null, '', '#' + song.key);
   source();
+}
+
+const bestKey = () => `pt-${data.week_start}-${song.key}-${level()}`;
+const best = () => Number(store.get(bestKey())) || 0;
+function record() {
+  $('best').hidden = !best();
+  $('best').lastChild.textContent = best().toLocaleString('ko-KR');
 }
 
 function source() {
@@ -71,14 +81,14 @@ const level = () => document.querySelector('[name=level]:checked').value;
 
 // ── 연주 ───────────────────────────────────────────────
 async function begin(listen) {
-  auto = listen; score = new Score();
+  auto = listen; score = new Score(level() === 'full'); heard = [-9, -9, -9, -9];
   chart = buildChart(song, level());
   try { await band.open(); } catch { /* 소리가 막혀도 아래에서 확인 */ }
   if (band.ctx?.state !== 'running') { $('status').textContent = '한 번 더 눌러 주세요'; return; }
   $('status').textContent = '';
   band.start(chart);
   if (auto) chart.notes.forEach(n => band.play(n, n.t));
-  stage.clear(); mode = 'play'; show('hud'); scrollTo(0, 0);
+  stage.clear(); hearts(true); mode = 'play'; show('hud'); scrollTo(0, 0);
 }
 
 const clock = () => band.now() - offset / 1000;
@@ -89,9 +99,33 @@ function press(lane) {
   if (mode !== 'play' || auto) return;
   const t = clock(), bonus = score.inBonus(t);
   const n = judge(chart.notes, bonus ? null : lane, t);
-  if (n) { band.play(n, undefined, n.hit === 'perfect'); strike(n, lane, t); return; }
+  if (n) { heard[lane] = t; band.play(n, undefined, n.hit === 'perfect'); strike(n, lane, t); return; }
   if (bonus) { score.drum(); band.drum(lane); stage.drum(lane); buzz(8); return; }
   stage.empty(lane); band.thud();
+  // 첫 타일이 오기 전, 마지막 타일 뒤, 방금 맞힌 줄의 떨린 손은 봐준다.
+  const idle = t < chart.notes[0].t - .6 || t > chart.notes.at(-1).t + .3 || t - heard[lane] < .16;
+  if (!idle) hurt(lane, t);
+}
+
+function hurt(lane, t) {
+  if (!score.hurt(t)) return;
+  stage.hurt(lane); band.hurt(); hearts(); buzz([60, 30, 60]);
+  if (score.lives > 0) return;
+  mode = 'over'; stopAt = t; band.fail();
+  chart.notes.forEach(n => { n.hit ??= n.t < t ? 'miss' : 'rest'; });
+  setTimeout(() => { if (mode === 'over') finish(true); }, 1100);
+}
+
+function hearts(reset) {
+  const box = $('lives');
+  if (reset) box.innerHTML = '<svg><use href="#i-heart"/></svg>'.repeat(LIVES);
+  [...box.children].forEach((h, i) => {
+    const off = i >= score.lives;
+    if (!reset && !off && h.classList.contains('off')) h.classList.add('pop');
+    h.classList.toggle('off', off);
+  });
+  box.classList.toggle('last', score.lives === 1);
+  box.setAttribute('aria-label', `목숨 ${score.lives}개`);
 }
 
 /** 타일을 맞힌 뒤의 점수와 효과. 듣기만 할 때도 같은 길을 지난다. */
@@ -100,7 +134,7 @@ function strike(n, lane, t) {
   stage.hit(n, lane, bonus);
   buzz(n.gold ? 35 : n.star ? 25 : 12);
   if (n.star && !bonus) band.star(r.start ? STARS : score.stars);
-  if (r.start) { band.bonus(BONUS); stage.shout('마구 두드려!'); buzz([40, 40, 80]); }
+  if (r.start) { hearts(); band.bonus(BONUS); stage.shout('마구 두드려!'); buzz([40, 40, 80]); }
   else if (r.up) stage.shout(`×${score.times}`);
 }
 
@@ -113,17 +147,24 @@ function frame() {
     stage.draw(song, chart, t, false);
     return;
   }
+  const view = t => ({ bonus: score.left(t), combo: score.combo, times: score.times, lives: score.lives, tag });
+  if (mode === 'over') { stage.draw(song, chart, stopAt, true, view(stopAt)); return; }
   const t = clock();
   for (const n of chart.notes) {
     if (n.t > t + .01) break;
     if (n.hit) continue;
     if (auto) { n.hit = 'perfect'; strike(n, n.lane, t); }
-    else if (t - n.t > WINDOW.good && score.pass(n, t)) { stage.miss(); band.crack(); }
+    else if (t - n.t > WINDOW.good && score.pass(n, t)) {
+      stage.miss(); band.crack();
+      if (score.strict) { hurt(n.lane, t); if (mode !== 'play') return; }
+    }
   }
-  stage.draw(song, chart, t, true, { bonus: score.left(t), combo: score.combo, times: score.times });
+  stage.draw(song, chart, t, true, view(t));
   hud(t);
   if (t > chart.end + .8) finish();
 }
+
+const tag = s => (s.kind === 'week' ? day(song.weeks[s.week].week_start) : song.ais[s.ai].name);
 
 function hud(t) {
   $('bar').style.transform = `scaleX(${Math.max(0, Math.min(1, t / chart.end))})`;
@@ -132,22 +173,21 @@ function hud(t) {
   $('gauge').style.setProperty('--full', full || score.stars / STARS);
   $('gauge').classList.toggle('hot', full > 0);
   $('gauge').setAttribute('aria-label', full ? '보너스 타임' : `별 ${score.stars}개, ${STARS}개를 모으면 보너스 타임`);
-  const s = chart.sections.findLast(x => x.t <= t + .05) ?? chart.sections[0];
-  $('where').textContent = s.kind === 'week' ? day(song.weeks[s.week].week_start) : song.ais[s.ai].name;
 }
 
-function home() { band.stop(); mode = 'home'; chart = buildChart(song, level()); show('home'); }
+function home() { band.stop(); mode = 'home'; chart = buildChart(song, level()); record(); show('home'); }
 
 // ── 결과 ───────────────────────────────────────────────
-function finish() {
+function finish(out = false) {
   band.stop();
   if (auto) return home();
   mode = 'result'; show('result'); scrollTo(0, 0);
-  const r = tally(chart), key = `pt-${data.week_start}-${song.key}-${level()}`, best = Number(store.get(key)) || 0;
-  if (score.points > best) store.set(key, score.points);
+  const r = tally(chart), before = best(), beat = score.points > before;
+  if (beat) store.set(bestKey(), score.points);
+  document.querySelector('.score').classList.toggle('out', out);
   $('rTitle').textContent = song.name;
   $('rScore').textContent = score.points.toLocaleString('ko-KR');
-  $('rBest').hidden = !(best && score.points > best);
+  $('rBest').hidden = !(before && beat);
   $('rRate').textContent = r.rate + '%';
   $('rCombo').textContent = score.best;
   $('rFlip').textContent = `${r.flips.filter(f => f.caught).length}/${r.flips.length}`;
@@ -194,7 +234,7 @@ $('panel').onclick = e => { if (e.target === $('panel')) $('close').onclick(); }
  $('other').onclick = home;
 $('play').onclick = () => begin(false); $('again').onclick = () => begin(false); $('listen').onclick = () => begin(true);
 $('retry').onclick = load;
-document.querySelectorAll('[name=level]').forEach(x => { x.onchange = () => { chart = buildChart(song, level()); }; });
+document.querySelectorAll('[name=level]').forEach(x => { x.onchange = () => { chart = buildChart(song, level()); record(); }; });
 offset = Number(store.get('off')) || 0; $('off').value = offset; $('offOut').textContent = offset;
 $('off').oninput = e => { offset = Number(e.target.value); $('offOut').textContent = offset; store.set('off', offset); };
 $('copy').onclick = async () => {

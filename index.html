@@ -22,6 +22,8 @@
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 2 2 11h3v10h5v-6h4v6h5V11h3z"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><path d="M12 2l6 6h-4v7h-4V8H6zM3 13h4v5h10v-5h4v9H3z"/></symbol>
   <symbol id="i-done" viewBox="0 0 24 24"><path d="M9 20 2 13l3-3 4 4L19 4l3 3z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21 2 11V6l4-3h3l3 3 3-3h3l4 3v5z"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M2 5l5 5 5-8 5 8 5-5v15H2z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 2l7 7 7-7 3 3-7 7 7 7-3 3-7-7-7 7-3-3 7-7-7-7z"/></symbol>
 </svg>
 
@@ -34,7 +36,7 @@
     <div id="ready" hidden>
       <div class="pick">
         <button id="prev" class="icon" aria-label="이전 곡"><svg><use href="#i-prev"/></svg></button>
-        <strong id="name" aria-live="polite"></strong>
+        <div aria-live="polite"><strong id="name"></strong><span id="best" hidden><svg aria-label="최고 기록"><use href="#i-crown"/></svg><b></b></span></div>
         <button id="next" class="icon" aria-label="다음 곡"><svg><use href="#i-next"/></svg></button>
       </div>
       <div class="level" role="radiogroup" aria-label="난이도">
@@ -50,7 +52,7 @@
 <div id="hud" hidden>
   <i id="bar"></i>
   <div class="top">
-    <span id="where"></span>
+    <span id="lives" role="img"></span>
     <b id="points">0</b>
     <button id="pause" class="icon" aria-label="일시정지"><svg><use href="#i-pause"/></svg></button>
   </div>
@@ -71,7 +73,7 @@
 </div></div>
 
 <main id="result" hidden>
-  <div class="score"><p id="rTitle"></p><strong id="rScore"></strong><em id="rBest" hidden>최고 기록</em></div>
+  <div class="score"><p id="rTitle"></p><strong id="rScore"></strong><em id="rBest" hidden><svg aria-hidden="true"><use href="#i-crown"/></svg>최고 기록</em></div>
   <dl><div><dt>정확도</dt><dd id="rRate"></dd></div><div><dt>콤보</dt><dd id="rCombo"></dd></div><div><dt>역전</dt><dd id="rFlip"></dd></div></dl>
   <div id="braid"></div>
   <div class="foot">

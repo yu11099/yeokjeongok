@@ -87,6 +87,17 @@ export class Band {
     this.hiss(t, .22, .04, 1800, 'bandpass'); this.tone([ch[0] + 24, ch[2] + 12, ch[1] + 12, ch[0] + 12][lane], t, VOICES[0], .16);
   }
   thud(t = this.now()) { this.hiss(t, .06, .03, 500, 'bandpass'); }
+  hurt(t = this.now()) {
+    const o = this.ctx.createOscillator(), a = this.t0 + t;
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(190, a); o.frequency.exponentialRampToValueAtTime(55, a + .28);
+    this.shape(o, t, .4, .3); this.run(o, t, .3); this.hiss(t, .4, .12, 700, 'lowpass');
+  }
+  /** 목숨이 다하면 반주가 꺼진다. */
+  fail() {
+    const now = this.ctx.currentTime;
+    this.bus.gain.setValueAtTime(this.bus.gain.value, now); this.bus.gain.linearRampToValueAtTime(.0001, now + .9);
+    [0, 1, 2, 3].forEach(i => this.tone(64 - i * 4, this.now() + i * .13, VOICES[2], .5));
+  }
   crack(t = this.now()) { const o = this.ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 92; this.shape(o, t, .16, .1); this.run(o, t, .1); }
 
   tone(midi, t, v, vol) {

@@ -134,14 +134,14 @@ export function judge(notes, lane, t) {
   return best;
 }
 
-/** 정확도와 역전 순간. 보너스 타임에 지나간 타일('free')은 세지 않는다. */
+/** 정확도와 역전 순간. 보너스 타임에 지나간 타일('free')과 도달하지 못한 타일('rest')은 세지 않는다. */
 export function tally(chart) {
   const count = { perfect: 0, good: 0, miss: 0 };
-  chart.notes.forEach(n => { if (n.hit !== 'free') count[n.hit ?? 'miss']++; });
+  chart.notes.forEach(n => { if (n.hit !== 'free' && n.hit !== 'rest') count[n.hit ?? 'miss']++; });
   const all = count.perfect + count.good + count.miss;
   const flips = chart.flips.map(f => {
     const g = chart.notes.find(n => n.gold && n.week === f.week && n.brand === f.up);
-    return { ...f, caught: g && g.hit !== 'free' ? g.hit === 'perfect' || g.hit === 'good' : null };
+    return { ...f, caught: g && g.hit !== 'free' && g.hit !== 'rest' ? g.hit === 'perfect' || g.hit === 'good' : null };
   });
   return { rate: all ? Math.round(((count.perfect + count.good * .6) / all) * 100) : 0, count, flips };
 }
