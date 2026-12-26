@@ -37,13 +37,13 @@ GENRANK_API_KEY=발급받은_키 npm run data   # 실제 데이터 받기
 
 ## 호출 한도와 장애
 
-- 화면은 API를 부르지 않고 저장된 `data/songs.json`만 읽습니다. 갱신은 주 1회, 최대 18회 정도 호출합니다(재시도 제외).
+- 화면은 API를 부르지 않고 저장된 `data/songs.json`만 읽습니다. 갱신은 주 1회, 20회 안팎 호출합니다(재시도 제외).
 - 429, 503은 `Retry-After`만큼 기다려 두 번 더 묻습니다. 그래도 안 되거나 응답이 비면 지난 데이터를 유지합니다.
 - 데이터가 오래되면 화면에 알립니다. 불러오기에 실패하면 다시 시도하는 버튼이 나옵니다.
 
 ## 만든 방법
 
-- 게임 규칙 설계와 코드 초안: Claude (Claude Opus 5.6). 자세한 범위는 `docs/design-notes.md`
+- 코드, 테스트, 문서, 시연 영상 편집: Claude (Claude Opus 5.6). 난이도, 벌칙, 보너스, 화면 구성은 참가자가 직접 해 보며 정했다. 자세한 범위는 `docs/design-notes.md`
 - 소리: 음원 없이 Web Audio API로 합성
 - 글꼴: Gasoek One(OFL, `fonts/OFL.txt`), IBM Plex Sans KR(OFL)
 
