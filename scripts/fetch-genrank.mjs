@@ -43,7 +43,11 @@ try {
   const songs = [];
   for (const { h, s, skip } of found.sort((a, b) => b.s.flips - a.s.flips).slice(0, KEEP)) {
     const m = await get(`/categories/${s.key}/matrix?language=ko&limit=50`);
-    if (m?.surfaces?.length && m?.rows?.length) songs.push({ ...pickSong(h, m, { skip }), meta: h.meta });
+    if (!m?.surfaces?.length || !m?.rows?.length) continue;
+    // 순위가 나온 실제 질문. 못 받아도 곡은 만든다.
+    const q = await get(`/categories/${s.key}/questions?language=ko&limit=50`).catch(() => null);
+    const questions = (q?.questions ?? []).filter(x => x.status === 'active').sort((a, b) => (b.rank?.score ?? 0) - (a.rank?.score ?? 0)).slice(0, 4).map(x => ({ slug: x.slug, text: x.text }));
+    songs.push({ ...pickSong(h, m, { skip }), questions, meta: h.meta });
   }
   if (!songs.length) throw new Error('쓸 수 있는 곡이 없습니다.');
   const weeks = new Set(songs.map(s => s.meta.week_start));

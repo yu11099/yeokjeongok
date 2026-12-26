@@ -6,11 +6,19 @@
 <title>역전곡</title>
 <meta name="claude:search" content="A one-minute Korean rhythm game. Four coloured ribbons are brands, eight weeks of ranking history become the song, and when one brand overtakes another their lanes swap places. Tap falling tiles or press four keys you can choose; it speeds up, and star tiles open a bonus time. A pared-back start screen, icon controls and a one-screen result.">
 <meta name="description" content="지난 8주 동안 AI 추천 순위가 뒤집힌 순간을 손으로 치는 1분 리듬게임. 순위가 바뀌면 줄도 자리를 바꿉니다.">
+<link rel="canonical" href="https://yu11099.github.io/yeokjeongok/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="역전곡, 순위가 뒤집히면 줄이 바뀌는 리듬게임">
+<meta property="og:description" content="AI 추천 순위 8주를 1분 동안 손으로 칩니다.">
+<meta property="og:url" content="https://yu11099.github.io/yeokjeongok/">
+<meta property="og:image" content="https://yu11099.github.io/yeokjeongok/og/home.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="home">
 <canvas id="stage" aria-label="네 줄 리듬게임"></canvas>
 
 <svg hidden>
@@ -36,7 +44,7 @@
     <div id="ready" hidden>
       <div class="pick">
         <button id="prev" class="icon" aria-label="이전 곡"><svg><use href="#i-prev"/></svg></button>
-        <div aria-live="polite"><strong id="name"></strong><span id="best" hidden><svg aria-label="최고 기록"><use href="#i-crown"/></svg><b></b></span></div>
+        <div aria-live="polite"><strong id="name"><!--first-->신발 및 스니커즈<!--/first--></strong><span id="best" hidden><svg aria-label="최고 기록"><use href="#i-crown"/></svg><b></b></span><span id="rival" hidden></span></div>
         <button id="next" class="icon" aria-label="다음 곡"><svg><use href="#i-next"/></svg></button>
       </div>
       <div class="level" role="radiogroup" aria-label="난이도">
@@ -48,6 +56,19 @@
     <p class="source"></p>
   </div>
 </main>
+
+<!--week-->
+<section id="week">
+<h2>지난주와 다른 답</h2>
+<p>AI에게 뭘 살지 물었는데 지난주와 답이 달랐다면. 12월 27일 주까지 8주 동안 뒤집힌 순간입니다.</p>
+<article style="--c:#ff5130"><h3><a href="s/products-fashion-shoes/">신발 및 스니커즈</a><b>19</b></h3><p><a href="https://www.genrank.com/ko-kr/e/%EC%95%84%EB%94%94%EB%8B%A4%EC%8A%A4-samba-og">아디다스 Samba OG</a> ⇄ <a href="https://www.genrank.com/ko-kr/e/%EC%95%84%EC%8B%9D%EC%8A%A4-%EC%A0%A4-%EC%B9%B4%EC%95%BC%EB%85%B8">아식스 젤 카야노</a> 4번</p><p class="src"><a href="https://www.genrank.com/ko-kr/c/products-fashion-shoes">출처: GenRank.com</a> 12월 27일 주</p></article>
+<article style="--c:#2f5bff"><h3><a href="s/places-travel-mountains/">산 및 등산로</a><b>15</b></h3><p><a href="https://www.genrank.com/ko-kr/e/%ED%83%9C%EB%B0%B1%EC%82%B0">태백산</a> ⇄ <a href="https://www.genrank.com/ko-kr/e/%EC%A7%80%EB%A6%AC%EC%82%B0">지리산</a> 4번</p><p class="src"><a href="https://www.genrank.com/ko-kr/c/places-travel-mountains">출처: GenRank.com</a> 12월 27일 주</p></article>
+<article style="--c:#ffc61a"><h3><a href="s/products-fashion-bags/">핸드백 및 지갑</a><b>13</b></h3><p><a href="https://www.genrank.com/ko-kr/e/%EC%9E%94%EC%8A%A4%ED%8F%AC%EC%B8%A0">잔스포츠</a> ⇄ <a href="https://www.genrank.com/ko-kr/e/chanel-2">Chanel</a> 3번</p><p class="src"><a href="https://www.genrank.com/ko-kr/c/products-fashion-bags">출처: GenRank.com</a> 12월 27일 주</p></article>
+<article style="--c:#12b5a0"><h3><a href="s/products-home-vacuums/">청소기 및 로봇청소기</a><b>13</b></h3><p><a href="https://www.genrank.com/ko-kr/e/dyson-2">Dyson</a> ⇄ <a href="https://www.genrank.com/ko-kr/e/samsung-electronics-2">Samsung Electronics</a> 3번</p><p class="src"><a href="https://www.genrank.com/ko-kr/c/products-home-vacuums">출처: GenRank.com</a> 12월 27일 주</p></article>
+<article style="--c:#ff5130"><h3><a href="s/products-electronics-peripherals/">키보드, 마우스 및 주변기기</a><b>12</b></h3><p><a href="https://www.genrank.com/ko-kr/e/%EB%A1%9C%EC%A7%80%ED%85%8D-mx-vertical">로지텍 MX Vertical</a> ⇄ <a href="https://www.genrank.com/ko-kr/e/wooting-80he-2">Wooting 80HE</a> 4번</p><p class="src"><a href="https://www.genrank.com/ko-kr/c/products-electronics-peripherals">출처: GenRank.com</a> 12월 27일 주</p></article>
+<article style="--c:#2f5bff"><h3><a href="s/products-home-lighting/">조명</a><b>12</b></h3><p><a href="https://www.genrank.com/ko-kr/e/%EC%9D%B4%EC%BC%80%EC%95%84">이케아</a> ⇄ <a href="https://www.genrank.com/ko-kr/e/%EC%95%84%EB%A5%B4%ED%85%8C%EB%AF%B8%EB%8D%B0">아르테미데</a> 4번</p><p class="src"><a href="https://www.genrank.com/ko-kr/c/products-home-lighting">출처: GenRank.com</a> 12월 27일 주</p></article>
+</section>
+<!--/week-->
 
 <div id="hud" hidden>
   <i id="bar"></i>
@@ -77,11 +98,13 @@
   <div class="score"><p id="rTitle"></p><strong id="rScore"></strong><em id="rBest" hidden><svg aria-hidden="true"><use href="#i-crown"/></svg>최고 기록</em></div>
   <dl><div><dt>정확도</dt><dd id="rRate"></dd></div><div><dt>콤보</dt><dd id="rCombo"></dd></div><div><dt>역전</dt><dd id="rFlip"></dd></div></dl>
   <div id="braid"></div>
+  <p id="found"></p>
   <div class="foot">
     <div class="go">
       <button id="again" class="main"><svg><use href="#i-play"/></svg>다시</button>
+      <a id="more" class="btn">기록 보기</a>
       <button id="other" class="icon" aria-label="처음으로"><svg><use href="#i-home"/></svg></button>
-      <button id="copy" class="icon" aria-label="결과 복사"><svg><use href="#i-copy"/></svg></button>
+      <button id="copy" class="icon" aria-label="친구에게 도전장 복사"><svg><use href="#i-copy"/></svg></button>
     </div>
     <p class="source"></p>
   </div>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yu11099.github.io/yeokjeongok/sitemap.xml

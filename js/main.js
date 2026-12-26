@@ -2,7 +2,9 @@ import { buildChart, judge, tally, stageAt, WINDOW, BEAT } from './chart.js';
 import { Score, STARS, BONUS, LIVES } from './score.js';
 import { assign, parse, usable, name as keyName } from './keys.js';
 import { Band } from './audio.js';
-import { Stage, COLORS } from './stage.js';
+import { Stage } from './stage.js';
+import { braid, esc, day } from './braid.js';
+import { rivals } from './facts.js';
 
 const $ = id => document.getElementById(id);
 const band = new Band();
@@ -17,8 +19,7 @@ let heard = [-9, -9, -9, -9];   // 줄마다 마지막으로 맞힌 시각
 let stopAt = 0;                 // 목숨이 다한 시각
 let rung = 0;                   // 지금 단계
 let data, index = 0, song, chart, mode = 'home', auto = false, score = new Score(), offset = 0;
-const show = id => ['home', 'hud', 'result', 'paused', 'panel'].forEach(x => { $(x).hidden = x !== id; });
-const day = iso => { const [, m, d] = iso.split('-').map(Number); return `${m}월 ${d}일`; };
+const show = id => { document.body.classList.toggle('home', id === 'home'); ['home', 'hud', 'result', 'paused', 'panel'].forEach(x => { $(x).hidden = x !== id; }); };
 
 // ── 데이터 ─────────────────────────────────────────────
 async function load() {
@@ -49,11 +50,16 @@ function ready() {
   $('ready').hidden = $('set').hidden = false;
 }
 
+// 도전장 주소(?beat=점수#곡)로 왔으면 그 곡에 상대 점수를 보여 준다.
+const dare = { key: location.hash.slice(1), points: Math.min(9999999, Math.floor(Number(new URLSearchParams(location.search).get('beat'))) || 0) };
+
 function pick(i, first) {
   index = (i + data.songs.length) % data.songs.length;
   song = data.songs[index];
   chart = buildChart(song, level());
   $('name').textContent = song.name;
+  const beat = song.key === dare.key && dare.points > 0;
+  $('rival').hidden = !beat; $('rival').textContent = beat ? `도전 ${dare.points.toLocaleString('ko-KR')}` : '';
   record();
   if (!first) history.replaceState(null, '', '#' + song.key);
   source();
@@ -68,12 +74,13 @@ function record() {
 
 function source() {
   const real = data.source === 'genrank';
+  const next = new Date(Date.parse(data.week_start) + 8 * 864e5).toISOString().slice(0, 10);   // 갱신하는 월요일
   const late = real && (Date.now() - new Date(data.week_start + 'T00:00:00+09:00')) / 864e5 > 9;
   document.querySelectorAll('.source').forEach(p => {
     if (!real) { p.textContent = '연습용 가상 데이터'; return; }
     const a = document.createElement('a');
     Object.assign(a, { href: song.url, textContent: '출처: GenRank.com', target: '_blank', rel: 'noopener' });
-    p.replaceChildren(a, ` ${day(data.week_start)} 주${late ? ' (갱신 지연)' : ''}`);
+    p.replaceChildren(a, ` ${day(data.week_start)} 주${late ? ' (갱신 지연)' : `, 다음 곡 ${day(next)}`}`);
   });
   $('about').textContent = real
     ? 'AI가 추천한 순위이며 품질이나 판매 순위가 아닙니다. 상위 10개 중 순서가 많이 바뀐 넷을 골랐고, 비슷한 이름과 유통사는 뺐습니다.'
@@ -203,29 +210,11 @@ function finish(out = false) {
   $('rRate').textContent = r.rate + '%';
   $('rCombo').textContent = score.best;
   $('rFlip').textContent = `${r.flips.filter(f => f.caught).length}/${r.flips.length}`;
-  braid(r.flips);
+  $('braid').innerHTML = braid(song, r.flips.map(f => f.caught));
+  const v = rivals(song);
+  $('found').innerHTML = v ? `${esc(v.a.name)} ⇄ ${esc(v.b.name)}, ${v.n}번 자리바꿈<small>${esc(v.a.ranks.join(' '))}위 / ${esc(v.b.ranks.join(' '))}위</small>` : '';
+  $('more').href = `s/${song.key}/`;
   $('copy').querySelector('use').setAttribute('href', '#i-copy');
-}
-
-function braid(flips) {
-  const W = 448, H = 330, pad = 14, step = (W - 122) / (song.weeks.length - 1), row = H / 4;
-  const NS = 'http://www.w3.org/2000/svg', el = (n, a, t) => { const e = document.createElementNS(NS, n); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v)); if (t) e.textContent = t; return e; };
-  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': '8주 동안 네 브랜드의 앞뒤 순서' });
-  song.brands.forEach((b, i) => {
-    const y = w => chart.orders[w][i] * row + row / 2;
-    let d = `M${pad} ${y(0)}`;
-    for (let w = 1; w < song.weeks.length; w++) { const x0 = pad + (w - 1) * step, x1 = pad + w * step, m = (x0 + x1) / 2; d += `C${m} ${y(w - 1)} ${m} ${y(w)} ${x1} ${y(w)}`; }
-    svg.append(el('path', { d, fill: 'none', stroke: '#17141c', 'stroke-width': 27, 'stroke-linecap': 'round' }), el('path', { d, fill: 'none', stroke: COLORS[i], 'stroke-width': 20, 'stroke-linecap': 'round' }));
-    const name = b.name.length > 7 ? b.name.slice(0, 6) + '…' : b.name;
-    svg.append(el('text', { x: W - 92, y: y(song.weeks.length - 1) + 6, 'font-size': 17, 'font-weight': 700, fill: '#17141c' }, name));
-  });
-  // 역전 지점: 잡았으면 별, 놓쳤으면 빈 점
-  flips.forEach(f => {
-    const x = pad + (f.week - .5) * step, o = chart.orders, y = ((o[f.week - 1][f.up] + o[f.week][f.up] + o[f.week - 1][f.down] + o[f.week][f.down]) / 4 + .5) * row;
-    const star = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 7 : 15; return `${x + Math.cos(a) * q},${y + Math.sin(a) * q}`; }).join(' ');
-    svg.append(f.caught ? el('polygon', { points: star, fill: '#ffe14d', stroke: '#17141c', 'stroke-width': 3, 'stroke-linejoin': 'round' }) : el('circle', { cx: x, cy: y, r: 6, fill: '#fff', stroke: '#17141c', 'stroke-width': 3 }));
-  });
-  $('braid').replaceChildren(svg);
 }
 
 // ── 입력 ───────────────────────────────────────────────
@@ -283,8 +272,7 @@ document.querySelectorAll('[name=level]').forEach(x => { x.onchange = () => { ch
 offset = Number(store.get('off')) || 0; $('off').value = offset; $('offOut').textContent = offset;
 $('off').oninput = e => { offset = Number(e.target.value); $('offOut').textContent = offset; store.set('off', offset); };
 $('copy').onclick = async () => {
-  const r = tally(chart);
-  const text = `역전곡 「${song.name}」 ${score.points.toLocaleString('ko-KR')}점, 정확도 ${r.rate}%, 역전 ${r.flips.filter(f => f.caught).length}번 잡음\n${location.href.split('#')[0]}#${song.key}` + (data.source === 'genrank' ? '\n출처: GenRank.com' : '');
+  const text = `${song.name} ${score.points.toLocaleString('ko-KR')}점. 이길 수 있어?\n${location.href.split(/[?#]/)[0]}?beat=${score.points}#${song.key}`;
   try { await navigator.clipboard.writeText(text); $('copy').querySelector('use').setAttribute('href', '#i-done'); } catch { $('copy').querySelector('use').setAttribute('href', '#i-close'); }
 };
 
