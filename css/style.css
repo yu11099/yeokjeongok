@@ -7,14 +7,14 @@ body{margin:0;background:var(--ink);color:var(--ink);font:16px/1.55 "IBM Plex Sa
 [hidden]{display:none!important}
 #stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 h1,.score strong{font-family:"Gasoek One","IBM Plex Sans KR",sans-serif;font-weight:400}
-h1{font-size:clamp(68px,21vw,128px);line-height:.95;margin:0;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill}
+h1{font-size:clamp(68px,21vw,128px);line-height:.95;margin:0 0 16px;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill}
 h2,h3,p{margin:0}
 h3{font-size:18px;margin-top:26px}
 main{position:relative;min-height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column}
 #home{justify-content:space-between;gap:28px}
 header{padding:34px 20px 0}
 header p{display:inline;background:var(--ink);color:#fff;font-weight:500;font-size:17px;line-height:1.9;padding:4px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-h1+p{margin-top:12px}
+
 .sheet{background:var(--paper);border-top:4px solid var(--ink);padding:20px 20px 28px}
 fieldset{border:0;padding:0;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:8px}
 legend{font-weight:700;padding:0 0 8px}
