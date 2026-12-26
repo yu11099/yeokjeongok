@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { buildChart, laneAt, judge, tally, overtakes, josa, BEAT } from '../js/chart.js';
+
+const data = JSON.parse(await readFile(new URL('../data/songs.json', import.meta.url)));
+for (const song of data.songs) for (const level of ['easy', 'full']) test(`${song.key} ${level}`, () => {
+  const c = buildChart(song, level);
+  for (let w = 0; w < 8; w++) assert.deepEqual([...c.orders[w]].sort(), [0, 1, 2, 3]);
+  for (const n of c.notes) assert.ok(Math.abs(laneAt(c, n.brand, n.t) - n.lane) < 1e-6, '음이 자기 줄 위에 있다');
+  const seen = new Set();
+  for (const n of c.notes) { const k = n.lane + '@' + n.t.toFixed(3); assert.ok(!seen.has(k), '같은 자리에 겹친 음이 없다'); seen.add(k); }
+  for (const f of c.flips) assert.ok(!c.notes.some(n => n.t > f.t - BEAT + 1e-6 && n.t < f.t - 1e-6), '자리를 바꾸는 동안 음이 없다');
+  c.notes.forEach(n => assert.equal(judge(c.notes, n.lane, n.t + .02), n));
+  assert.equal(tally(c).score, 100);
+});
+test('안 치면 0점', () => assert.equal(tally(buildChart(data.songs[0])).score, 0));
+test('다른 줄, 늦은 탭은 안 맞는다', () => {
+  const c = buildChart(data.songs[0]), n = c.notes[0];
+  assert.equal(judge(c.notes, (n.lane + 1) % 4, n.t - .3), null);
+  assert.equal(judge([{ t: 1, lane: 0 }], 0, 1.2), null);
+});
+test('역전 방향', () => assert.deepEqual(overtakes([{ ranks: [3, 1] }, { ranks: [2, 2] }], 1), [{ week: 1, up: 0, down: 1 }]));
+test('조사', () => { assert.equal(josa('구름면', '이', '가'), '구름면이'); assert.equal(josa('레고', '을', '를'), '레고를'); });

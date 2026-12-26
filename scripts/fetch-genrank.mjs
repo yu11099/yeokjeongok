@@ -1,0 +1,54 @@
+// GenRank.com API v2 → data/songs.json. 주 1회 실행한다.
+//   GENRANK_API_KEY=... node scripts/fetch-genrank.mjs
+// 키는 환경 변수로만 읽는다. 하나라도 이상하면 기존 파일을 그대로 둔다.
+import { readFile, writeFile, rename } from 'node:fs/promises';
+import { pickSong } from './pick.mjs';
+
+const KEY = process.env.GENRANK_API_KEY;
+const BASE = process.env.GENRANK_BASE ?? 'https://www.genrank.com/api/v2';
+const GAP = Number(process.env.GENRANK_GAP_MS ?? 6500);      // 기본 키 한도: 분당 10회
+const OUT = process.env.GENRANK_OUT ?? new URL('../data/songs.json', import.meta.url);
+const KEEP = 6;
+if (!KEY) { console.error('GENRANK_API_KEY가 없습니다.'); process.exit(1); }
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let calls = 0;
+async function get(path) {
+  for (let tries = 0; ; tries++) {
+    if (calls++) await wait(GAP);
+    const r = await fetch(BASE + path, { headers: { Authorization: `Bearer ${KEY}` }, signal: AbortSignal.timeout(20000) }).catch(e => ({ ok: false, status: 0, e }));
+    if (r.ok) return r.json();
+    const body = r.json ? await r.json().catch(() => ({})) : {};
+    if (body.code === 'QUOTA_EXCEEDED') throw new Error('오늘 호출 한도를 다 썼습니다.');
+    if (r.status === 404) return null;
+    if (tries >= 2 || (r.status && r.status !== 429 && r.status < 500)) throw new Error(`${path} 실패 (${r.status} ${body.code ?? ''})`);
+    await wait(Math.min(60, Number(r.headers?.get?.('retry-after')) || 5) * (GAP ? 1000 : 1));
+  }
+}
+
+const keys = JSON.parse(await readFile(new URL('./categories.json', import.meta.url), 'utf8'));
+try {
+  const found = [];
+  for (const key of keys) {
+    const h = await get(`/categories/${key}/history?language=ko&weeks=8&top=10`);
+    const s = h && pickSong(h, null);
+    console.log(key, s ? `역전 ${s.flips}번` : '건너뜀');
+    if (s) found.push({ h, s });
+  }
+  const songs = [];
+  for (const { h, s } of found.sort((a, b) => b.s.flips - a.s.flips).slice(0, KEEP)) {
+    const m = await get(`/categories/${s.key}/matrix?language=ko&limit=50`);
+    if (m?.surfaces?.length && m?.rows?.length) songs.push({ ...pickSong(h, m), meta: h.meta });
+  }
+  if (!songs.length) throw new Error('쓸 수 있는 곡이 없습니다.');
+  const weeks = new Set(songs.map(s => s.meta.week_start));
+  if (weeks.size !== 1) throw new Error('곡마다 측정 주가 다릅니다. 잠시 뒤 다시 실행하세요.');
+  const out = { source: 'genrank', week_start: [...weeks][0], methodology_version: songs[0].meta.methodology_version, generated_at: new Date().toISOString(), songs: songs.map(({ meta, ...s }) => s) };
+  const tmp = String(OUT.pathname ? decodeURIComponent(OUT.pathname) : OUT) + '.tmp';
+  await writeFile(tmp, JSON.stringify(out, null, 1) + '\n');
+  await rename(tmp, tmp.slice(0, -4));
+  console.log(`${songs.length}곡 저장, API ${calls}회 호출`);
+} catch (e) {
+  console.error(e.message, '기존 데이터를 유지합니다.');
+  process.exit(1);
+}

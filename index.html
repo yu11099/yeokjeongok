@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>역전곡</title>
+<meta name="claude:search" content="A one-minute Korean rhythm game. Four coloured ribbons are brands, eight weeks of ranking history become the song, and when one brand overtakes another their lanes swap places. Tap falling notes on a phone or press D F J K. Includes a listen-only mode and a results page of every overtake.">
+<meta name="description" content="지난 8주 동안 AI 추천 순위가 뒤집힌 순간을 손으로 치는 1분 리듬게임. 순위가 바뀌면 줄도 자리를 바꿉니다.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="네 줄 리듬게임 화면"></canvas>
+
+<main id="home">
+  <header>
+    <h1>역전곡</h1>
+    <p>지난 8주, AI가 추천한 순위가 뒤집힌 순간을 손으로 치는 1분 리듬게임</p>
+  </header>
+  <div class="sheet">
+    <p id="status" role="status">곡을 불러오는 중입니다</p>
+    <button id="retry" hidden>다시 불러오기</button>
+    <div id="ready" hidden>
+      <fieldset id="songs"><legend>곡 고르기</legend></fieldset>
+      <fieldset id="levels"><legend>빠르기</legend>
+        <label><input type="radio" name="level" value="easy" checked><span>천천히</span></label>
+        <label><input type="radio" name="level" value="full"><span>촘촘히</span></label>
+      </fieldset>
+      <div class="go">
+        <button id="play" class="main">연주하기</button>
+        <button id="listen">듣기만</button>
+      </div>
+      <p class="how">왼쪽 줄일수록 순위가 높습니다. 흰 음이 검은 선에 닿을 때 그 줄을 누르세요. 화살표 음은 다른 브랜드를 앞지른 순간이고 점수가 3배입니다.</p>
+      <p class="how keys">키보드는 D, F, J, K</p>
+      <label class="sync">박자 맞추기 <output id="offOut">0</output>ms
+        <input id="off" type="range" min="-150" max="200" step="10" value="0"></label>
+    </div>
+    <p id="source" class="source"></p>
+  </div>
+</main>
+
+<div id="hud" hidden>
+  <div class="top"><b id="where"></b><span id="combo"></span><button id="quit" aria-label="그만하기">그만</button></div>
+  <i id="bar"></i>
+  <p id="call" aria-live="off"></p>
+</div>
+
+<div id="paused" hidden><div><p>잠시 멈췄습니다</p><button id="resume" class="main">이어서 하기</button><button id="leave">처음으로</button></div></div>
+
+<main id="result" hidden>
+  <div class="score"><h2 id="rTitle"></h2><p><strong id="rScore"></strong><span>점</span></p><p id="rCount"></p></div>
+  <div class="sheet">
+    <h3>8주 동안의 자리바꿈</h3>
+    <div id="braid"></div>
+    <ul id="flips"></ul>
+    <h3>AI마다 달랐던 브랜드</h3>
+    <p id="split"></p>
+    <div class="go"><button id="again" class="main">다시 치기</button><button id="other">다른 곡</button></div>
+    <button id="copy">결과 복사하기</button>
+    <p id="rSource" class="source"></p>
+  </div>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
