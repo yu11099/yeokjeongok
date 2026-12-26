@@ -26,3 +26,4 @@ test('보너스 타임과 직후에는 목숨을 잃지 않고, 보너스를 열
   assert.equal(s.lives, LIVES); assert.equal(s.hurt(6), false); assert.equal(s.hurt(5 + BONUS + .5), false); assert.equal(s.hurt(5 + BONUS + 1), true);
 });
 test('목숨은 0 아래로 내려가지 않는다', () => { const s = new Score(); for (let i = 0; i < 9; i++) s.hurt(i); assert.equal(s.lives, 0); });
+test('단계가 높을수록 점수가 크다', () => { const p = stage => new Score().hit({ hit: 'perfect', stage }, 0).gain; assert.deepEqual([0, 1, 4].map(p), [100, 200, 500]); });

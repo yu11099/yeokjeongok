@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { buildChart, laneAt, judge, tally, overtakes, travel, timeAt, deal, BEAT } from '../js/chart.js';
+import { buildChart, laneAt, judge, tally, overtakes, travel, timeAt, stageAt, deal, BEAT } from '../js/chart.js';
 
 const data = JSON.parse(await readFile(new URL('../data/songs.json', import.meta.url)));
 for (const song of data.songs) for (const level of ['easy', 'full']) test(`${song.key} ${level}`, () => {
@@ -15,7 +15,8 @@ for (const song of data.songs) for (const level of ['easy', 'full']) test(`${son
   assert.equal(tally(c).rate, 100);
   const per = Array.from({ length: 8 }, (_, w) => c.notes.filter(n => n.week === w && !n.gold && n.ai === undefined).length);
   per.forEach((n, w) => assert.ok(!w || n >= per[w - 1], '타일이 줄지 않는다 ' + per)); assert.ok(per[7] >= per[0] * 2, '끝은 처음의 두 배 이상 ' + per);
-  for (const t of [0, 9, c.end]) assert.ok(Math.abs(timeAt(c, travel(c, t)) - t) < 1e-9);
+  assert.deepEqual([0, 2, 4, 6].map(w => per[w] === per[w + 1]), [true, true, true, true]);
+  for (const t of [0, 9, 15, 25, c.end]) assert.ok(Math.abs(timeAt(c, travel(c, t)) - t) < 1e-9);
 });
 test('안 치면 0점', () => assert.equal(tally(buildChart(data.songs[0])).rate, 0));
 test('다른 줄, 늦은 탭은 안 맞는다', () => {
@@ -25,3 +26,8 @@ test('다른 줄, 늦은 탭은 안 맞는다', () => {
 });
 test('역전 방향', () => assert.deepEqual(overtakes([{ ranks: [3, 1] }, { ranks: [2, 2] }], 1), [{ week: 1, up: 0, down: 1 }]));
 test('비중대로 나눈다', () => { const d = deal([3, 1, 0, 0], 8); assert.equal(d.filter(x => x === 0).length, 6); assert.equal(d.filter(x => x === 2).length, 0); });
+test('속도는 단계 안에서 일정하고 단계마다 오른다', () => {
+  const c = buildChart(data.songs[0]), v = t => (travel(c, t + .01) - travel(c, t)) / .01;
+  c.steps.forEach((s, i) => { assert.ok(Math.abs(v(s + .5) - c.speed[i]) < 1e-6); assert.ok(Math.abs(v(s + 4) - c.speed[i]) < 1e-6); assert.equal(stageAt(c, s), i); });
+  c.speed.forEach((s, i) => assert.ok(!i || s > c.speed[i - 1]));
+});

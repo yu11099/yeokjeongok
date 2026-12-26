@@ -23,12 +23,13 @@ export function overtakes(brands, week) {
   return out;
 }
 
-// 뒤로 갈수록 어려워진다: 한 주에 나오는 타일 수, AI 한 마디에 나오는 타일 수, 떨어지는 속도(화면 높이/초)
+// 다섯 단계로 어려워진다: 1~2주, 3~4주, 5~6주, 7~8주, AI 마디.
+// week: 한 주의 타일 수, ai: AI 한 마디의 타일 수, speed: 단계별 떨어지는 속도(화면 높이/초)
 export const LEVELS = {
-  easy: { week: [4, 5, 6, 7, 8, 10, 11, 13], ai: [5, 5, 6, 6, 7, 7], speed: [.3, .54] },
-  full: { week: [7, 9, 11, 12, 14, 16, 18, 20], ai: [7, 7, 8, 8, 9, 10], speed: [.36, .7] },
+  easy: { week: [5, 7, 10, 13], ai: 7, speed: [.3, .38, .46, .54, .62] },
+  full: { week: [8, 12, 16, 20], ai: 10, speed: [.38, .48, .58, .68, .78] },
 };
-export const STAR_EVERY = 5;   // 보통 타일 다섯 개마다 하나가 별 타일
+export const STAR_EVERY = 7;   // 보통 타일 일곱 개마다 하나가 별 타일
 
 /** 타일 total개를 비중(weights)대로 나눠, 서로 섞인 순서로 돌려준다. */
 export function deal(weights, total) {
@@ -77,7 +78,7 @@ export function buildChart(song, level = 'easy') {
       notes.push({ t: t0, brand: b, lane: orders[w][b], week: w, gold: true }));
     // 점수가 높은 브랜드일수록 타일을 많이 받는다. 마지막 한 박은 자리를 바꾸는 시간이라 비운다.
     const slots = Array.from({ length: 12 }, (_, i) => i + 2);
-    place(deal(brands.map(b => b.scores[w]), rule.week[Math.min(w, 7)]), slots).forEach(({ b, s }) =>
+    place(deal(brands.map(b => b.scores[w]), rule.week[Math.min(w >> 1, 3)]), slots).forEach(({ b, s }) =>
       notes.push({ t: t0 + s * eighth, brand: b, lane: orders[w][b], week: w }));
   }
 
@@ -86,24 +87,37 @@ export function buildChart(song, level = 'easy') {
   ais.forEach((ai, a) => {
     const t0 = tail + a * BAR;
     sections.push({ t: t0, kind: 'ai', ai: a });
-    place(deal(ai.cells.map(c => (c.trials ? c.mentions / c.trials : 0)), rule.ai[Math.min(a, 5)]), [0, 1, 2, 3, 4, 5, 6])
+    place(deal(ai.cells.map(c => (c.trials ? c.mentions / c.trials : 0)), rule.ai), [0, 1, 2, 3, 4, 5, 6])
       .forEach(({ b, s }) => notes.push({ t: t0 + s * eighth, brand: b, lane: last[b], week: weeks - 1, ai: a }));
   });
 
   notes.sort((x, y) => x.t - y.t || x.lane - y.lane);
   notes.filter(n => !n.gold).forEach((n, i) => { if (i % STAR_EVERY === STAR_EVERY - 1) n.star = true; });
-  return { notes, flips, sections, orders, weekLen: WEEK, lead: LEAD, tail, end: tail + ais.length * BAR, weeks, speed: rule.speed };
+  // 단계가 바뀌는 시각과, 그때까지 흘러내린 거리
+  const steps = [0, 2, 4, 6].map(w => (w ? LEAD + w * WEEK : 0)).concat(tail);
+  const dist = steps.map(() => 0);
+  for (let i = 1; i < steps.length; i++) dist[i] = dist[i - 1] + (steps[i] - steps[i - 1]) * rule.speed[i - 1];
+  const chart = { notes, flips, sections, orders, weekLen: WEEK, lead: LEAD, tail, end: tail + ais.length * BAR, weeks, speed: rule.speed, steps, dist };
+  notes.forEach(n => { n.stage = stageAt(chart, n.t); });
+  return chart;
 }
 
-/** 시각 t까지 악보가 흘러내린 거리(화면 높이 단위). 속도가 일정하게 빨라진다. */
+/** 시각 t의 단계(0~4). */
+export function stageAt(chart, t) {
+  let i = chart.steps.length - 1;
+  while (i > 0 && t < chart.steps[i] - 1e-6) i--;
+  return i;
+}
+/** 시각 t까지 악보가 흘러내린 거리(화면 높이 단위). 단계마다 속도가 뚝 오른다. */
 export function travel(chart, t) {
-  const [v0, v1] = chart.speed, k = (v1 - v0) / chart.end;
-  return v0 * t + k * t * t / 2;
+  const i = stageAt(chart, t);
+  return chart.dist[i] + (t - chart.steps[i]) * chart.speed[i];
 }
 /** travel의 역함수. */
 export function timeAt(chart, d) {
-  const [v0, v1] = chart.speed, k = (v1 - v0) / chart.end;
-  return (-v0 + Math.sqrt(Math.max(0, v0 * v0 + 2 * k * d))) / k;
+  let i = chart.steps.length - 1;
+  while (i > 0 && d < chart.dist[i]) i--;
+  return chart.steps[i] + (d - chart.dist[i]) / chart.speed[i];
 }
 
 /** 시각 t에 브랜드 b의 줄이 어디 있나(0~3, 소수 가능). 주가 바뀌기 직전 한 박 동안 미끄러진다. */
@@ -118,7 +132,7 @@ export function laneAt(chart, b, t) {
   return now + (chart.orders[w + 1][b] - now) * e;
 }
 
-export const WINDOW = { perfect: 0.06, good: 0.125 };
+export const WINDOW = { perfect: 0.07, good: 0.145 };
 
 /** 탭 하나를 가장 가까운 타일에 맞춘다. lane이 null이면 줄을 가리지 않는다(보너스 타임). */
 export function judge(notes, lane, t) {

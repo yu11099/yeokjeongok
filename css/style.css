@@ -44,18 +44,18 @@ a{color:inherit;text-underline-offset:3px}
 
 #hud{position:fixed;inset:0 0 auto;background:var(--ink);color:#fff;pointer-events:none}
 #bar{display:block;height:4px;background:#fff;transform-origin:0 0;transform:scaleX(0)}
-.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px 8px 6px 16px}
-#lives{display:flex;gap:3px}
-#lives svg{width:20px;height:20px;fill:var(--red);transition:scale .2s,fill .2s}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px 8px 6px 12px}
+#lives{display:flex;gap:2px}
+#lives svg{width:17px;height:17px;fill:var(--red);transition:scale .2s,fill .2s}
 #lives .off{fill:#ffffff38;scale:.8}
 #lives .pop{animation:pop .4s}
 @keyframes pop{40%{scale:1.7}}
 #lives.last svg:first-child{animation:pop .7s infinite}
-.top b{font:400 28px/1 var(--show);color:var(--yellow)}
+.top b{font:400 24px/1 var(--show);color:var(--yellow)}
 .top button{justify-self:end;pointer-events:auto;width:44px;height:44px;border:0;background:none;color:#fff}
 #gauge{display:block;height:14px;position:relative;--full:0}
 #gauge::before{content:"";position:absolute;inset:0 0 3px;background:var(--star);transform-origin:0 0;transform:scaleX(var(--full));transition:transform .15s}
-#gauge::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 3px),var(--ink) calc(25% - 3px) 25%)}
+#gauge::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 3px),var(--ink) calc(20% - 3px) 20%)}
 #gauge.hot::before{background:var(--red);transition:none}#gauge.hot::after{display:none}
 
 .veil{position:fixed;inset:0;display:grid;place-items:center;background:#17141cb3;padding:16px}
@@ -69,7 +69,7 @@ a{color:inherit;text-underline-offset:3px}
 #result{background:#fff;min-height:560px}
 .score{background:var(--yellow);border-bottom:3px solid var(--ink);padding:28px 16px 24px;text-align:center;position:relative}
 .score p{font-weight:700;font-size:18px}
-.score strong{display:block;font:400 clamp(60px,20vw,96px)/1.15 var(--show)}
+.score strong{display:block;font:400 clamp(52px,17vw,84px)/1.15 var(--show)}
 .score.out{background:var(--ink);color:#fff}
 .score.out strong{color:var(--red)}
 .score em svg{width:16px;height:16px;fill:var(--yellow)}
