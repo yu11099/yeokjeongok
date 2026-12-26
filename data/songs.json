@@ -2,7 +2,7 @@
  "source": "genrank",
  "week_start": "2026-12-27",
  "methodology_version": "7.3",
- "generated_at": "2026-12-26T19:01:54.955Z",
+ "generated_at": "2026-12-26T19:51:18.666Z",
  "songs": [
   {
    "key": "products-fashion-shoes",
@@ -281,6 +281,24 @@
        "mentions": 0
       }
      ]
+    }
+   ],
+   "questions": [
+    {
+     "slug": "fashion-shoes-best-wide-feet",
+     "text": "발볼 넓은 사람한테 편한 운동화 추천해 줘"
+    },
+    {
+     "slug": "sneakers-everyday-wear-ko",
+     "text": "데일리로 신기 좋은 스니커즈는?"
+    },
+    {
+     "slug": "shoes-comfortable-standing-all-day-ko",
+     "text": "하루 종일 서 있어도 편한 신발은?"
+    },
+    {
+     "slug": "sneakers-offer-value-money-ko",
+     "text": "가성비 좋은 스니커즈는?"
     }
    ]
   },
@@ -562,6 +580,24 @@
       }
      ]
     }
+   ],
+   "questions": [
+    {
+     "slug": "mountains-hiking-ko",
+     "text": "등산하기 가장 좋은 산은 어디인가?"
+    },
+    {
+     "slug": "mountain-trails-beginners-ko",
+     "text": "초보자에게 가장 좋은 등산 코스는?"
+    },
+    {
+     "slug": "travel-mountains-best-general",
+     "text": "단풍 구경하기 좋은 산 추천해 줘"
+    },
+    {
+     "slug": "travel-mountains-best-general-2",
+     "text": "겨울 눈꽃 산행하기 좋은 산 어디야?"
+    }
    ]
   },
   {
@@ -841,6 +877,24 @@
        "mentions": 3
       }
      ]
+    }
+   ],
+   "questions": [
+    {
+     "slug": "fashion-bags-best-general",
+     "text": "첫 명품백으로 많이 사는 브랜드 추천해 줘"
+    },
+    {
+     "slug": "fashion-bags-best-work-bags",
+     "text": "여자 직장인 출근 가방 추천해 줘"
+    },
+    {
+     "slug": "fashion-bags-best-work-bags-2",
+     "text": "노트북 들어가는 출근용 가방 추천해 줘"
+    },
+    {
+     "slug": "fashion-bags-best-cross-bags",
+     "text": "여행용 미니 크로스백 추천해 줘"
     }
    ]
   },
@@ -1122,6 +1176,24 @@
       }
      ]
     }
+   ],
+   "questions": [
+    {
+     "slug": "home-vacuums-best-cordless-stick",
+     "text": "흡입력 좋은 무선청소기 추천해 줘"
+    },
+    {
+     "slug": "home-vacuums-best-robot-vacuum",
+     "text": "물걸레까지 되는 올인원 로봇청소기 추천해 줘"
+    },
+    {
+     "slug": "budget-friendly-vacuum-cleaners-ko",
+     "text": "가성비 좋은 청소기는?"
+    },
+    {
+     "slug": "home-vacuums-best-wet-dry-mop",
+     "text": "물걸레 청소기 괜찮은 거 추천해 줘"
+    }
    ]
   },
   {
@@ -1402,6 +1474,24 @@
       }
      ]
     }
+   ],
+   "questions": [
+    {
+     "slug": "electronics-peripherals-best-general-2",
+     "text": "기계식 키보드 입문용 추천해 줘"
+    },
+    {
+     "slug": "keyboards-mice-gaming-ko",
+     "text": "게임용으로 좋은 키보드와 마우스는?"
+    },
+    {
+     "slug": "budget-keyboards-mice-offer-value-ko",
+     "text": "가성비 좋은 키보드와 마우스는?"
+    },
+    {
+     "slug": "electronics-peripherals-best-general-3",
+     "text": "손목 편한 버티컬 마우스 추천해 줘"
+    }
    ]
   },
   {
@@ -1681,6 +1771,24 @@
        "mentions": 2
       }
      ]
+    }
+   ],
+   "questions": [
+    {
+     "slug": "home-lighting-best-ceiling-light",
+     "text": "LED 거실등 추천해 줘"
+    },
+    {
+     "slug": "home-lighting-best-dining-light",
+     "text": "식탁 펜던트 조명 추천해 줘"
+    },
+    {
+     "slug": "home-lighting-best-mood-light",
+     "text": "침실 무드등 괜찮은 거 추천해 줘"
+    },
+    {
+     "slug": "budget-friendly-home-lighting-options-ko",
+     "text": "가성비 좋은 조명은?"
     }
    ]
   }
