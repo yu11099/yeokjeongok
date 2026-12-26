@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>역전곡</title>
-<meta name="claude:search" content="A one-minute Korean rhythm game. Four coloured ribbons are brands, eight weeks of ranking history become the song, and when one brand overtakes another their lanes swap places. Tap falling tiles or press D F J K; it speeds up, and star tiles open a bonus time. A pared-back start screen, icon controls and a one-screen result.">
+<meta name="claude:search" content="A one-minute Korean rhythm game. Four coloured ribbons are brands, eight weeks of ranking history become the song, and when one brand overtakes another their lanes swap places. Tap falling tiles or press four keys you can choose; it speeds up, and star tiles open a bonus time. A pared-back start screen, icon controls and a one-screen result.">
 <meta name="description" content="지난 8주 동안 AI 추천 순위가 뒤집힌 순간을 손으로 치는 1분 리듬게임. 순위가 바뀌면 줄도 자리를 바꿉니다.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<canvas id="stage" aria-label="네 줄 리듬게임. 키보드는 D, F, J, K"></canvas>
+<canvas id="stage" aria-label="네 줄 리듬게임"></canvas>
 
 <svg hidden>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3v18l15-9z"/></symbol>
@@ -68,6 +68,7 @@
   <div class="line"><label for="off">박자 <output id="offOut">0</output>ms</label>
   <button id="close" class="icon" aria-label="닫기"><svg><use href="#i-close"/></svg></button></div>
   <input id="off" type="range" min="-150" max="200" step="10" value="0">
+  <div id="keys" role="group" aria-label="키 바꾸기" hidden></div>
   <button id="listen">자동 연주</button>
   <p id="about"></p>
 </div></div>

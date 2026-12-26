@@ -101,10 +101,11 @@ export class Band {
     this.hiss(t, .22, .04, 1800, 'bandpass'); this.tone([ch[0] + 24, ch[2] + 12, ch[1] + 12, ch[0] + 12][lane], t, VOICES[0], .16);
   }
   thud(t = this.now()) { this.hiss(t, .06, .03, 500, 'bandpass'); }
-  hurt(t = this.now()) {
+  hurt(soft, t = this.now()) {
+    const vol = soft ? .5 : 1;
     const o = this.ctx.createOscillator(), a = this.t0 + t;
     o.type = 'sawtooth'; o.frequency.setValueAtTime(190, a); o.frequency.exponentialRampToValueAtTime(55, a + .28);
-    this.shape(o, t, .4, .3); this.run(o, t, .3); this.hiss(t, .4, .12, 700, 'lowpass');
+    this.shape(o, t, .4 * vol, .3); this.run(o, t, .3); this.hiss(t, .4 * vol, .12, 700, 'lowpass');
   }
   /** 목숨이 다하면 반주가 꺼진다. */
   fail() {

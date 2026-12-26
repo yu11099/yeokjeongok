@@ -1,5 +1,6 @@
 import { buildChart, judge, tally, stageAt, WINDOW, BEAT } from './chart.js';
 import { Score, STARS, BONUS, LIVES } from './score.js';
+import { assign, parse, usable, name as keyName } from './keys.js';
 import { Band } from './audio.js';
 import { Stage, COLORS } from './stage.js';
 
@@ -82,7 +83,7 @@ const level = () => document.querySelector('[name=level]:checked').value;
 
 // ── 연주 ───────────────────────────────────────────────
 async function begin(listen) {
-  auto = listen; score = new Score(level() === 'full'); heard = [-9, -9, -9, -9]; rung = 0;
+  auto = listen; score = new Score(); heard = [-9, -9, -9, -9]; rung = 0;
   chart = buildChart(song, level());
   try { await band.open(); } catch { /* 소리가 막혀도 아래에서 확인 */ }
   if (band.ctx?.state !== 'running') { $('status').textContent = '한 번 더 눌러 주세요'; return; }
@@ -108,13 +109,15 @@ function press(lane) {
   if (!idle) hurt(lane, t);
 }
 
-function hurt(lane, t) {
-  if (!score.hurt(t)) return;
-  stage.hurt(lane); band.hurt(); hearts(); buzz([60, 30, 60]);
-  if (score.lives > 0) return;
+/** 목숨 하나를 잃는다. soft: 타일을 놓쳤을 때. 봐주는 시간이면 false. */
+function hurt(lane, t, soft = false) {
+  if (!score.hurt(t)) return false;
+  stage.hurt(lane, soft); band.hurt(soft); hearts(); buzz(soft ? 40 : [60, 30, 60]);
+  if (score.lives > 0) return true;
   mode = 'over'; stopAt = t; band.fail();
   chart.notes.forEach(n => { n.hit ??= n.t < t ? 'miss' : 'rest'; });
   setTimeout(() => { if (mode === 'over') finish(true); }, 1100);
+  return true;
 }
 
 /** 점수가 깎이는 순간 숫자가 붉게 눌린다. */
@@ -160,8 +163,9 @@ function frame() {
     else if (t - n.t > WINDOW.good) {
       const lost = score.pass(n, t);
       if (lost === null) continue;
-      stage.miss(n.lane, lost); band.crack(); if (lost) dip();
-      if (score.strict) { hurt(n.lane, t); if (mode !== 'play') return; }
+      stage.miss(n.lane, lost); if (lost) dip();
+      if (!hurt(n.lane, t, true)) band.crack();
+      if (mode !== 'play') return;
     }
   }
   const next = stageAt(chart, t + BEAT * .5);
@@ -226,9 +230,37 @@ function braid(flips) {
 
 // ── 입력 ───────────────────────────────────────────────
 $('stage').addEventListener('pointerdown', e => { e.preventDefault(); press(stage.laneOf(e.clientX)); });
+let keys = parse(store.get('keys')), asking = -1;   // asking: 새 키를 기다리는 줄
+let board = matchMedia('(hover:hover) and (pointer:fine)').matches;   // 글자판이 있는 기기인가
+
+function showKeys() {
+  stage.keys = board ? keys.map(keyName) : null;
+  $('keys').hidden = !board;
+  [...$('keys').children].forEach((b, i) => {
+    b.textContent = i === asking ? '' : keyName(keys[i]);
+    b.classList.toggle('ask', i === asking);
+    b.setAttribute('aria-label', i === asking ? '새 키를 누르세요' : `${i + 1}번째 줄 키: ${keyName(keys[i])}. 눌러서 바꾸기`);
+  });
+}
+keys.forEach((_, i) => {
+  const b = document.createElement('button');
+  b.id = 'key-' + i;
+  b.onclick = () => { asking = asking === i ? -1 : i; showKeys(); };
+  $('keys').append(b);
+});
+showKeys();
+
 addEventListener('keydown', e => {
-  const i = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'].indexOf(e.code);
-  if (i >= 0 && !e.repeat) press(i);
+  if (!board) { board = true; showKeys(); }
+  if (asking >= 0) {
+    e.preventDefault();
+    if (e.code === 'Escape') asking = -1;
+    else if (usable(e.code)) { keys = assign(keys, asking, e.code); store.set('keys', JSON.stringify(keys)); asking = -1; }
+    showKeys();
+    return;
+  }
+  const i = keys.indexOf(e.code);
+  if (mode === 'play' && i >= 0) { e.preventDefault(); if (!e.repeat) press(i); return; }
   if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat && document.activeElement === document.body && $('panel').hidden) {
     e.preventDefault();
     if (mode === 'home' && data?.songs?.length) begin(false); else if (mode === 'result') begin(false); else if (mode === 'paused') $('resume').onclick();
@@ -242,7 +274,7 @@ $('resume').onclick = async () => { await band.ctx.resume(); $('paused').hidden 
 $('leave').onclick = home; $('pause').onclick = halt;
 $('prev').onclick = () => pick(index - 1); $('next').onclick = () => pick(index + 1);
 $('set').onclick = () => { $('panel').hidden = false; $('close').focus(); };
-$('close').onclick = () => { $('panel').hidden = true; $('set').focus(); };
+$('close').onclick = () => { asking = -1; showKeys(); $('panel').hidden = true; $('set').focus(); };
 $('panel').onclick = e => { if (e.target === $('panel')) $('close').onclick(); };
  $('other').onclick = home;
 $('play').onclick = () => begin(false); $('again').onclick = () => begin(false); $('listen').onclick = () => begin(true);

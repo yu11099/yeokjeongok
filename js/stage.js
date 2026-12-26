@@ -6,11 +6,10 @@ const INK = '#17141c', WHITE = '#fff', STAR = '#ffe14d', FLIP = '#ff2e93';   // 
 const ON = [INK, WHITE, INK, INK];
 const TITLE = '"Gasoek One","IBM Plex Sans KR",sans-serif', BODY = '"IBM Plex Sans KR",sans-serif';
 const MAX_BITS = 220, FIELD = 520;   // FIELD: 넓은 화면에서 연주하는 폭
-const KEYS = matchMedia('(hover:hover) and (pointer:fine)').matches ? ['D', 'F', 'J', 'K'] : null;
 
 export class Stage {
   constructor(canvas, calm) {
-    this.cv = canvas; this.g = canvas.getContext('2d'); this.calm = calm;
+    this.cv = canvas; this.g = canvas.getContext('2d'); this.calm = calm; this.keys = null;   // 버튼에 적을 키 이름 네 개
     this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(canvas); this.fit(); this.clear();
   }
   clear() {
@@ -55,7 +54,8 @@ export class Stage {
     this.rings.push({ x, y: this.line, life: .8, r: .9, c: STAR });
   }
   empty(lane) { this.press[lane] = 1; }
-  hurt(lane) { this.pain = 1; this.shake = 16; this.bad[lane] = 1; }
+  /** 목숨을 잃는 효과. 놓쳤을 때(soft)는 잘못 눌렀을 때보다 약하다. */
+  hurt(lane, soft) { this.pain = soft ? .5 : 1; this.shake = soft ? 9 : 16; this.bad[lane] = soft ? .65 : 1; }
   miss(lane, lost) {
     this.shake = Math.max(this.shake, 4);
     if (lost) this.words.push({ x: (lane + .5) * this.col, y: this.line - 30, life: .9, a: '-' + lost, lost: true });
@@ -240,8 +240,8 @@ export class Stage {
       }
       g.fillStyle = p > .4 ? INK : ON[b];
       const mid = top + sink + tall / 2 - 4;
-      this.label(song.brands[b].name, x + col / 2, KEYS ? mid + 18 : mid, col - 18);
-      if (KEYS) { g.font = `700 26px ${BODY}`; g.fillText(KEYS[Math.round(at)], x + col / 2, mid - 16); }
+      this.label(song.brands[b].name, x + col / 2, this.keys ? mid + 18 : mid, col - 18);
+      if (this.keys) { g.font = `700 26px ${BODY}`; g.fillText(this.keys[Math.round(at)], x + col / 2, mid - 16); }
     }
   }
 

@@ -9,9 +9,8 @@ export const LIVES = 5;
 const SAFE = .7;                   // 목숨을 잃은 직후, 한 번의 실수로 두 개를 잃지 않게
 
 export class Score {
-  /** strict: 타일을 놓쳐도 목숨을 잃는다(어려움). 아니면 잘못 눌렀을 때만 잃는다. */
-  constructor(strict = false) {
-    Object.assign(this, { strict, lives: LIVES, hurtAt: -9, points: 0, combo: 0, best: 0, stars: 0, from: -9, until: -9, bonuses: 0, drums: 0 });
+  constructor() {
+    Object.assign(this, { lives: LIVES, hurtAt: -9, points: 0, combo: 0, best: 0, stars: 0, from: -9, until: -9, bonuses: 0, drums: 0 });
   }
   get times() { return this.combo >= 50 ? 4 : this.combo >= 25 ? 3 : this.combo >= 10 ? 2 : 1; }
   inBonus(t) { return t >= this.from && t < this.until; }
