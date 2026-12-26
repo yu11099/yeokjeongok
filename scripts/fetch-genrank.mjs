@@ -26,19 +26,24 @@ async function get(path) {
   }
 }
 
-const keys = JSON.parse(await readFile(new URL('./categories.json', import.meta.url), 'utf8'));
+const list = JSON.parse(await readFile(new URL('./categories.json', import.meta.url), 'utf8'));
 try {
+  // 측정이 끝난(completed) 주의 수치만 확정값이다. 아직이면 지난 파일을 그대로 둔다.
+  const { runs } = await get('/runs?language=ko&weeks=4');
+  const done = new Set(runs.filter(r => r.scope === 'national' && r.status === 'completed').map(r => r.week_start));
+  runs.forEach(r => console.log('측정', r.week_start, r.scope, r.status));
   const found = [];
-  for (const key of keys) {
+  for (const { key, skip } of list) {
     const h = await get(`/categories/${key}/history?language=ko&weeks=8&top=10`);
-    const s = h && pickSong(h, null);
+    const s = h && pickSong(h, null, { skip });
+    if (h && !done.has(h.weeks.at(-1).week_start)) throw new Error(`${h.weeks.at(-1).week_start} 주 측정이 아직 끝나지 않았습니다.`);
     console.log(key, s ? `역전 ${s.flips}번` : '건너뜀');
-    if (s) found.push({ h, s });
+    if (s) found.push({ h, s, skip });
   }
   const songs = [];
-  for (const { h, s } of found.sort((a, b) => b.s.flips - a.s.flips).slice(0, KEEP)) {
+  for (const { h, s, skip } of found.sort((a, b) => b.s.flips - a.s.flips).slice(0, KEEP)) {
     const m = await get(`/categories/${s.key}/matrix?language=ko&limit=50`);
-    if (m?.surfaces?.length && m?.rows?.length) songs.push({ ...pickSong(h, m), meta: h.meta });
+    if (m?.surfaces?.length && m?.rows?.length) songs.push({ ...pickSong(h, m, { skip }), meta: h.meta });
   }
   if (!songs.length) throw new Error('쓸 수 있는 곡이 없습니다.');
   const weeks = new Set(songs.map(s => s.meta.week_start));

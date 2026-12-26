@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '20 21 * * 0'   # 월요일 06:20 KST
+    - cron: '20 21 * * 1'   # 화요일 06:20 KST (월요일에 측정이 안 끝났을 때)
 permissions:
   contents: write
 jobs:

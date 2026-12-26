@@ -76,7 +76,7 @@ function source() {
     p.replaceChildren(a, ` ${day(data.week_start)} 주${late ? ' (갱신 지연)' : ''}`);
   });
   $('about').textContent = real
-    ? 'AI가 추천한 순위이며 품질이나 판매 순위가 아닙니다. 상위 10개 중 순서가 가장 많이 바뀐 넷이 나옵니다.'
+    ? 'AI가 추천한 순위이며 품질이나 판매 순위가 아닙니다. 상위 10개 중 순서가 많이 바뀐 넷을 골랐고, 비슷한 이름과 유통사는 뺐습니다.'
     : '브랜드, 순위, AI 이름은 모두 지어낸 값입니다.';
 }
 const level = () => document.querySelector('[name=level]:checked').value;

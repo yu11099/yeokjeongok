@@ -13,6 +13,7 @@ const meta = { week_start: '2026-12-08', methodology_version: '7.2' };
 const history = key => ({ meta, category: { key, name_ko: key }, weeks, entities: names.map((n, i) => ({ id: 'e' + i, slug: n, name: n, current_rank: rank(i, 7) })), points: weeks.flatMap((w, wi) => names.map((_, i) => ({ week_start: w.week_start, entity_id: 'e' + i, rank: rank(i, wi), score: 100 - 10 * rank(i, wi) }))) });
 const matrix = { meta, window: {}, surfaces: [{ model_id: 'm1', name: 'A' }], rows: names.map((n, i) => ({ id: 'e' + i, cells: [{ model_id: 'm1', trials: 20, mentions: i }] })) };
 
+const RUNS = status => ({ runs: [{ week_start: weeks[7].week_start, scope: 'national', status }] });
 async function run(handler) {
   const srv = http.createServer(handler).listen(0); await new Promise(r => srv.once('listening', r));
   const out = join(await mkdtemp(join(tmpdir(), 'yj-')), 'songs.json'); await writeFile(out, 'OLD');
@@ -27,6 +28,7 @@ test('한 번 503이 나도 다시 물어 저장한다. 값은 그대로다', as
   const r = await run((q, res) => {
     assert.equal(q.headers.authorization, 'Bearer test-only');
     if (!failed) { failed = true; return send(res, 503, { code: 'UNAVAILABLE' }, { 'retry-after': '1' }); }
+    if (q.url.startsWith('/runs')) return send(res, 200, RUNS('completed'));
     const key = q.url.split('/')[2]; send(res, 200, q.url.includes('/history') ? history(key) : matrix);
   });
   assert.equal(r.code, 0); const d = JSON.parse(r.text);
@@ -39,6 +41,15 @@ test('한도를 다 쓰면 기존 파일을 지킨다', async () => {
   assert.equal(r.code, 1); assert.equal(r.text, 'OLD');
 });
 test('빈 응답이면 기존 파일을 지킨다', async () => {
-  const r = await run((q, res) => send(res, 200, { ...history('x'), entities: [], points: [] }));
+  const r = await run((q, res) => send(res, 200, q.url.startsWith('/runs') ? RUNS('completed') : { ...history('x'), entities: [], points: [] }));
   assert.equal(r.code, 1); assert.equal(r.text, 'OLD');
+});
+test('측정이 끝나지 않은 주면 기존 파일을 지킨다', async () => {
+  const r = await run((q, res) => send(res, 200, q.url.startsWith('/runs') ? RUNS('running') : q.url.includes('/history') ? history('x') : matrix));
+  assert.equal(r.code, 1); assert.equal(r.text, 'OLD');
+});
+test('비슷한 이름은 한 곡에 함께 나오지 않는다', async () => {
+  const { alike } = await import('../scripts/pick.mjs');
+  assert.ok(alike('Orion Pocachip Original', '포카칩')); assert.ok(alike('신라면', '신라면 더 레드'));
+  assert.ok(!alike('프라다', 'Chanel')); assert.ok(!alike('아디다스 Samba OG', '아식스 젤 카야노'));
 });

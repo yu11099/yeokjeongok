@@ -1,9 +1,30 @@
 // API 응답에서 곡으로 쓸 네 브랜드를 고른다. 값은 고치지 않고 그대로 옮긴다.
-export function pickSong(history, matrix, top = 10) {
+const HEAD = 'k k n t t l m p p s s - j j c k t p h'.split(' ');
+const TAIL = '- k k k n n n t l k m p l l p l m p p s s - j c k t p h'.split(' ');
+/** 한글과 영문을 같은 자음 뼈대로 바꾼다. 포카칩 → pkcp, Pocachip → pkcp */
+export function bones(word) {
+  let out = '';
+  for (const ch of word.toLowerCase().replace(/ch/g, '1')) {
+    const c = ch.charCodeAt(0) - 0xac00;
+    if (c >= 0 && c < 11172) out += HEAD[Math.floor(c / 588)] + TAIL[c % 28];
+    else out += { b: 'p', c: 'k', d: 't', f: 'p', g: 'k', q: 'k', r: 'l', v: 'p', x: 'ks', z: 'j', 1: 'c' }[ch] ?? (/[jklmnpst]/.test(ch) ? ch : '');
+  }
+  return out.replace(/-/g, '');
+}
+/** 같은 상품을 가리키는 것으로 보이는 이름인가. */
+export function alike(a, b) {
+  const flat = s => s.toLowerCase().replace(/[^a-z0-9가-힣]/g, ''), x = flat(a), y = flat(b);
+  if (x.includes(y) || y.includes(x)) return true;
+  const parts = s => [s, ...s.split(/\s+/)].map(bones).filter(k => k.length >= 4), q = parts(b);
+  return parts(a).some(k => q.includes(k));
+}
+
+/** skip: 곡에서 뺄 이름(상품이 아닌 유통사, 회사, 원두 등). 순위 값은 바꾸지 않는다. */
+export function pickSong(history, matrix, { top = 10, skip = [] } = {}) {
   const weeks = history.weeks;
   const at = new Map(history.points.map(p => [p.entity_id + '|' + p.week_start, p]));
   const pool = history.entities
-    .filter(e => e.current_rank && e.current_rank <= top)
+    .filter(e => e.current_rank && e.current_rank <= top && !skip.includes(e.name))
     .map(e => ({ ...e, pts: weeks.map(w => at.get(e.id + '|' + w.week_start)) }))
     .filter(e => e.pts.every(p => p && p.rank));
   if (weeks.length < 8 || pool.length < 4) return null;
@@ -13,12 +34,13 @@ export function pickSong(history, matrix, top = 10) {
   for (let a = 0; a < pool.length; a++) for (let b = a + 1; b < pool.length; b++)
     for (let c = b + 1; c < pool.length; c++) for (let d = c + 1; d < pool.length; d++) {
       const four = [pool[a], pool[b], pool[c], pool[d]];
+      if (four.some((x, i) => four.some((y, j) => j > i && alike(x.name, y.name)))) continue;
       let n = 0;
       for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) n += flips(four[i], four[j]);
       const sum = four.reduce((s, e) => s + e.current_rank, 0);
       if (!best || n > best.n || (n === best.n && sum < best.sum)) best = { four, n, sum };
     }
-  if (best.n < 2) return null;
+  if (!best || best.n < 2) return null;
 
   const song = {
     key: history.category.key, name: history.category.name_ko,

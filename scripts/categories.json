@@ -1,1 +1,14 @@
-["products-food-instant","products-food-snacks","products-food-coffee","products-electronics-audio","products-electronics-peripherals","products-electronics-wearables","products-fashion-shoes","products-fashion-bags","products-home-vacuums","products-home-lighting","services-restaurant-brands","places-travel-mountains"]
+[
+  {"key": "products-food-instant", "skip": ["GS25", "CU", "CJ제일제당", "오뚜기", "농심", "삼양식품", "오뚜기밥", "햇반"]},
+  {"key": "products-food-snacks", "skip": []},
+  {"key": "products-food-coffee", "skip": ["Brazil Cerrado coffee bean"]},
+  {"key": "products-electronics-audio", "skip": []},
+  {"key": "products-electronics-peripherals", "skip": []},
+  {"key": "products-electronics-wearables", "skip": []},
+  {"key": "products-fashion-shoes", "skip": []},
+  {"key": "products-fashion-bags", "skip": []},
+  {"key": "products-home-vacuums", "skip": []},
+  {"key": "products-home-lighting", "skip": []},
+  {"key": "services-restaurant-brands", "skip": []},
+  {"key": "places-travel-mountains", "skip": []}
+]
