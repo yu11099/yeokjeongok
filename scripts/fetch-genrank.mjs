@@ -40,7 +40,7 @@ try {
     console.log(key, s ? `역전 ${s.flips}번` : '건너뜀');
     if (s) found.push({ h, s, skip });
   }
-  const songs = [];
+  const songs = [], wide = {};
   for (const { h, s, skip } of found.sort((a, b) => b.s.flips - a.s.flips).slice(0, KEEP)) {
     const m = await get(`/categories/${s.key}/matrix?language=ko&limit=50`);
     if (!m?.surfaces?.length || !m?.rows?.length) continue;
@@ -48,6 +48,13 @@ try {
     const q = await get(`/categories/${s.key}/questions?language=ko&limit=50`).catch(() => null);
     const questions = (q?.questions ?? []).filter(x => x.status === 'active').sort((a, b) => (b.rank?.score ?? 0) - (a.rank?.score ?? 0)).slice(0, 4).map(x => ({ slug: x.slug, text: x.text }));
     songs.push({ ...pickSong(h, m, { skip }), questions, meta: h.meta });
+    // 의외인 사실을 찾을 때 쓰는 상위 50개 이름의 언급 수와, 첫 주와 마지막 주의 상위 10개
+    const ten = w => h.points.filter(p => p.week_start === w && p.rank <= 10).map(p => p.entity_id);
+    wide[s.key] = {
+      ais: m.surfaces.map((a, i) => ({ name: a.name, trials: m.rows[0].cells[i]?.trials ?? 0 })),
+      rows: m.rows.map(r => ({ id: r.id, slug: r.slug, name: r.name, rank: r.rank, mentions: r.cells.map(c => c.mentions) })),
+      first: ten(h.weeks[0].week_start), last: ten(h.weeks.at(-1).week_start),
+    };
   }
   if (!songs.length) throw new Error('쓸 수 있는 곡이 없습니다.');
   const weeks = new Set(songs.map(s => s.meta.week_start));
@@ -55,6 +62,7 @@ try {
   const out = { source: 'genrank', week_start: [...weeks][0], methodology_version: songs[0].meta.methodology_version, generated_at: new Date().toISOString(), songs: songs.map(({ meta, ...s }) => s) };
   const tmp = String(OUT.pathname ? decodeURIComponent(OUT.pathname) : OUT) + '.tmp';
   await writeFile(tmp, JSON.stringify(out, null, 1) + '\n');
+  await writeFile(tmp.replace(/songs\.json\.tmp$/, 'wide.json'), JSON.stringify({ week_start: out.week_start, songs: wide }) + '\n');
   await rename(tmp, tmp.slice(0, -4));
   console.log(`${songs.length}곡 저장, API ${calls}회 호출`);
 } catch (e) {

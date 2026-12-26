@@ -37,3 +37,21 @@ export function split(song) {
   });
   return best;
 }
+
+// ── 상위 50개 이름까지 넓혀 본 사실 (data/wide.json, 빌드할 때만 쓴다) ──
+
+/** 한 AI만 유독 많이 말한 이름. */
+export function loner(wide) {
+  let best = null;
+  for (const r of wide.rows) {
+    const m = r.mentions.map((n, i) => ({ n, ai: wide.ais[i].name, trials: wide.ais[i].trials })).filter(x => x.trials >= 8).sort((a, b) => b.n / b.trials - a.n / a.trials);
+    if (m.length < 3 || m[0].n < 4) continue;
+    const gap = m[0].n / m[0].trials - m[1].n / m[1].trials;
+    if (!best || gap > best.gap) best = { row: r, top: m[0], next: m[1], rest: m.slice(1).reduce((s, x) => s + x.n, 0), restTrials: m.slice(1).reduce((s, x) => s + x.trials, 0), gap };
+  }
+  return best;
+}
+/** 모든 AI가 한 번이라도 말한 이름들. */
+export const agreed = wide => ({ names: wide.rows.filter(r => r.mentions.every(n => n > 0)), of: wide.rows.length });
+/** 8주 전 상위 10개 가운데 지금도 상위 10개인 이름 수. */
+export const survivors = wide => ({ stay: wide.first.filter(id => wide.last.includes(id)).length, of: wide.first.length });
