@@ -29,25 +29,34 @@ button:active{translate:0 2px}
 :focus-visible,input:focus-visible+span{outline:4px solid var(--blue);outline-offset:2px}
 .go{display:flex;gap:8px;margin:4px 0 14px}.go .main{flex:2;font-size:20px;min-height:60px}.go button{flex:1}
 .how{font-size:15px;margin-bottom:6px}
+.kinds{list-style:none;margin:8px 0;padding:0;font-size:15px}.kinds li{display:flex;gap:10px;align-items:center;margin:6px 0}
+.k{flex:none;width:44px;height:28px;border:3px solid var(--ink);display:grid;place-items:center}
+.k::before{content:"";width:18px;height:18px;background:currentColor}
+.k.star{background:var(--ink);color:#ffe14d;border-color:#ffe14d;outline:2px solid var(--ink)}.k.star::before{clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.k.up{background:var(--red)}.k.up::before{clip-path:polygon(50% 0,100% 55%,70% 55%,70% 100%,30% 100%,30% 55%,0 55%)}
 .sync{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:14px;margin-top:8px}
 .sync input{flex:1 1 160px;height:44px;margin:0 0 0 10px;accent-color:var(--blue)}
 .source{font-size:14px;margin-top:14px;padding-top:12px;border-top:2px solid var(--ink)}
 a{color:inherit;font-weight:700;text-underline-offset:3px}
-#hud{position:fixed;inset:0 0 auto;pointer-events:none;max-width:none}
+#hud{background:var(--ink);position:fixed;inset:0 0 auto;pointer-events:none;max-width:none}
 .top{display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:8px 8px 8px 16px}
-.top b{flex:1;font-size:15px}
-#combo{font-weight:700;color:var(--yellow)}
+.top span{flex:1;font-size:15px;font-weight:700}
+.top b{font:400 24px/1 "Gasoek One","IBM Plex Sans KR",sans-serif;color:var(--yellow);font-variant-numeric:tabular-nums}
+.top b:empty{display:none}
 .top button{pointer-events:auto;min-height:44px;padding:4px 14px;border-color:#fff}
 #bar{display:block;height:5px;background:#fff;transform-origin:0 0;transform:scaleX(0)}
-#call{width:max-content;max-width:calc(100% - 32px);margin:14px auto 0;background:#fff;border:3px solid var(--ink);padding:6px 14px;font-weight:700;text-align:center;opacity:0;transition:opacity .15s}
+#gauge{display:block;height:18px;background:var(--ink);position:relative;border-top:2px solid var(--ink);--full:0}
+#gauge::before{content:"";position:absolute;inset:2px;background:#ffe14d;transform-origin:0 0;transform:scaleX(var(--full));transition:transform .15s}
+#gauge::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 3px),var(--ink) calc(25% - 3px) 25%)}
+#gauge.hot::before{background:var(--red);transition:none}#gauge.hot::after{display:none}
+#call{position:absolute;left:50%;top:100%;translate:-50% 0;width:max-content;max-width:calc(100% - 32px);margin:12px 0 0;background:#fff;border:3px solid var(--ink);padding:6px 14px;font-weight:700;text-align:center;opacity:0;transition:opacity .15s}
 #call.on{opacity:1}
 #paused{position:fixed;inset:0;display:grid;place-items:center;background:#17141cb3;padding:20px}
 #paused div{background:#fff;padding:24px;display:grid;gap:10px;min-width:260px;text-align:center;font-weight:700}
 #result{background:#fff}
 .score{background:var(--yellow);padding:30px 20px 22px;border-bottom:4px solid var(--ink)}
 .score h2{font-size:18px}
-.score strong{font-size:clamp(96px,32vw,168px);line-height:.95}
-.score span{font-weight:700;font-size:24px;margin-left:6px}
+.score strong{font-size:clamp(56px,19vw,112px);line-height:1.2}
 #result .sheet{border:0;padding-top:0}
 #braid svg{display:block;width:100%;height:auto;margin-top:8px}
 #flips{list-style:none;padding:0;margin:10px 0 0}

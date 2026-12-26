@@ -8,9 +8,15 @@
 
 | GenRank.com API v2 | 게임에서 하는 일 | 코드 |
 |---|---|---|
-| `GET /categories/{key}/history` 의 `rank` | 줄의 자리와 음 높이. 순위가 엇갈리면 줄이 교차하고 화살표 음(3배)이 나온다 | `js/chart.js` `overtakes`, `laneAt` |
-| 같은 응답의 `score` | 점수가 높은 브랜드일수록 음이 많다 | `js/chart.js` `buildChart` |
+| `GET /categories/{key}/history` 의 `rank` | 줄의 자리와 음 높이. 순위가 엇갈리면 줄이 교차하고 화살표 타일(3배)이 나온다 | `js/chart.js` `overtakes`, `laneAt` |
+| 같은 응답의 `score` | 한 주의 타일을 점수 비중대로 나눠 받는다. 점수가 높은 브랜드일수록 타일이 많다 | `js/chart.js` `buildChart` |
 | `GET /categories/{key}/matrix` 의 `mentions / trials` | 마지막 여섯 마디. AI 한 곳이 한 마디씩 맡아 많이 언급한 브랜드를 많이 친다 | `js/chart.js` `buildChart` |
+
+## 게임 규칙
+
+- 뒤로 갈수록 타일이 많아지고 빨리 떨어지며, 반주에 악기가 늘어난다. 난이도 곡선은 `js/chart.js`의 `LEVELS`
+- 별 타일 4개를 모으면 두 마디 동안 보너스 타임. 줄을 가리지 않고 점수 2배, 빈 곳을 두드려도 20점 (`js/score.js`)
+- 10, 25, 50콤보에 점수가 2, 3, 4배. 난이도, 별, 콤보는 게임 규칙이며 GenRank.com의 수치가 아니다
 
 순위와 점수는 고치지 않고 그대로 옮깁니다. 한 곡에는 상위 10개 중 8주 동안 순서가 가장 많이 바뀐 네 브랜드가 나오므로 카테고리 전체를 대표하지 않습니다. AI가 추천한 순위이며 품질이나 판매 순위가 아닙니다.
 

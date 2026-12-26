@@ -34,12 +34,18 @@ export class Band {
     for (let bar = 0; bar < bars; bar++) {
       const t = bar * BAR;
       const root = this.chordAt(t, chart)[0] - 24;
+      const heat = Math.max(0, bar - 1) / (bars - 2);   // 0 → 1, 뒤로 갈수록 악기가 늘어난다
       for (let q = 0; q < 4; q++) {
         if (bar === 0) { this.tick(q * BEAT, q === 0); continue; }
-        this.kick(t + q * BEAT);
-        this.hat(t + (q + .5) * BEAT, .1);
-        if (q % 2) this.snare(t + q * BEAT);
-        this.bass(t + q * BEAT, root); this.bass(t + (q + .5) * BEAT, root + (q === 3 ? 12 : 0));
+        const b = t + q * BEAT;
+        this.kick(b);
+        this.bass(b, root);
+        if (heat > .1) this.hat(b + BEAT / 2, .1);
+        if (heat > .22 && q % 2) this.snare(b);
+        if (heat > .36) this.bass(b + BEAT / 2, root + (q === 3 ? 12 : 0));
+        if (heat > .5) { this.hat(b + BEAT / 4, .05); this.hat(b + BEAT * .75, .05); }
+        if (heat > .64) this.tone(this.chordAt(t)[q % 3] + 12, b + BEAT / 2, VOICES[4], .05);
+        if (heat > .85) this.kick(b + BEAT * .75);
       }
     }
     new Set(chart.flips.map(f => f.t)).forEach(t => this.sweep(t - BEAT));
@@ -58,13 +64,30 @@ export class Band {
   chordAt(t) { return CHORDS[Math.max(0, Math.floor((t - BAR) / (BAR * 2) + 1e-6)) % 4]; }
 
   /** 순위가 높은 줄일수록 높은 음. AI 마디에서는 AI마다 음색이 다르다. */
-  play(note, at) {
-    const ch = this.chordAt(note.t);
+  play(note, at, sharp = true) {
+    const t = at ?? this.now(), ch = this.chordAt(note.t);
     const midi = [ch[2] + 12, ch[1] + 12, ch[0] + 12, ch[1]][note.lane];
-    const v = VOICES[note.ai ?? 0];
-    this.tone(midi, at ?? this.now(), v, note.gold ? .34 : .24);
-    if (note.gold) this.tone(midi + 12, (at ?? this.now()) + .05, VOICES[3], .2);
+    this.hiss(t, sharp ? .3 : .16, .035, 2600, 'bandpass');          // 때리는 소리
+    this.tone(midi, t, VOICES[note.ai ?? 0], .26);
+    if (sharp) this.tone(midi + 12, t, VOICES[3], .1);
+    if (note.gold) { [0, 7, 12].forEach((d, i) => this.tone(midi + d, t + i * .055, VOICES[0], .22)); this.hat(t, .3, .35); }
   }
+  star(n, t = this.now()) { [0, 4, 7].forEach((d, i) => this.tone(76 + n * 2 + d, t + i * .045, VOICES[3], .22)); }
+  /** 보너스 타임: 두 마디 동안 빠른 분산화음을 얹는다. */
+  bonus(len, t = this.now()) {
+    this.kick(t); this.hat(t, .4, .7);
+    const step = BEAT / 4;
+    for (let i = 0; i * step < len; i++) {
+      const ch = this.chordAt(t + i * step);
+      this.tone(ch[i % 3] + (Math.floor(i / 3) % 2 ? 24 : 12), t + i * step, VOICES[1], .07);
+    }
+  }
+  drum(lane, t = this.now()) {
+    const ch = this.chordAt(t);
+    this.hiss(t, .22, .04, 1800, 'bandpass'); this.tone([ch[0] + 24, ch[2] + 12, ch[1] + 12, ch[0] + 12][lane], t, VOICES[0], .16);
+  }
+  thud(t = this.now()) { this.hiss(t, .06, .03, 500, 'bandpass'); }
+  crack(t = this.now()) { const o = this.ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 92; this.shape(o, t, .16, .1); this.run(o, t, .1); }
 
   tone(midi, t, v, vol) {
     const o = this.ctx.createOscillator(), f = this.ctx.createBiquadFilter();
@@ -102,5 +125,6 @@ export class Band {
   run(src, t, len) {
     const a = Math.max(this.t0 + t, this.ctx.currentTime);
     src.start(a); src.stop(a + len + .02); this.live.push(src);
+    src.onended = () => this.live.splice(this.live.indexOf(src) >>> 0, 1);
   }
 }

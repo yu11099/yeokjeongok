@@ -1,15 +1,20 @@
-// 네 줄 리본과 음표를 캔버스에 그린다.
-import { laneAt, BEAT } from './chart.js';
+// 네 줄 리본, 타일, 타격 효과를 캔버스에 그린다.
+import { laneAt, travel, timeAt, BEAT } from './chart.js';
 
 export const COLORS = ['#ff5130', '#2f5bff', '#ffc61a', '#12b5a0'];
-const INK = '#17141c';
-const ON = ['#17141c', '#ffffff', '#17141c', '#17141c'];
+const INK = '#17141c', WHITE = '#fff', STAR = '#ffe14d';
+const ON = [INK, WHITE, INK, INK];
+const TITLE = '"Gasoek One","IBM Plex Sans KR",sans-serif', BODY = '"IBM Plex Sans KR",sans-serif';
+const MAX_BITS = 220;
 
 export class Stage {
-  constructor(canvas) {
-    this.cv = canvas; this.g = canvas.getContext('2d');
-    this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(canvas); this.fit();
-    this.flash = [0, 0, 0, 0]; this.pops = [];
+  constructor(canvas, calm) {
+    this.cv = canvas; this.g = canvas.getContext('2d'); this.calm = calm;
+    this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(canvas); this.fit(); this.clear();
+  }
+  clear() {
+    this.bits = []; this.rings = []; this.words = []; this.press = [0, 0, 0, 0]; this.beam = [0, 0, 0, 0];
+    this.shake = 0; this.bump = 0; this.wash = 0; this.last = performance.now();
   }
   fit() {
     const d = Math.min(2, devicePixelRatio || 1);
@@ -17,94 +22,178 @@ export class Stage {
     this.cv.width = this.w * d; this.cv.height = this.h * d; this.g.setTransform(d, 0, 0, d, 0, 0);
   }
   get line() { return this.h - Math.min(132, this.h * .19); }
+  get col() { return this.w / 4; }
 
-  pop(note, t) { this.pops.push({ note, t }); }
+  // ── 효과 ──────────────────────────────────────────
+  hit(note, lane, { gain, bonus }) {
+    const x = (lane + .5) * this.col, y = this.line, sharp = note.hit === 'perfect', big = note.gold || note.star;
+    this.press[lane] = 1; this.beam[lane] = sharp ? 1 : .6; this.bump = 1;
+    this.shatter(x, y, COLORS[note.brand], big ? 26 : sharp ? 14 : 8, big ? 1.5 : 1, note.star || bonus);
+    this.rings.push({ x, y, life: 1, r: big ? 1.7 : 1, c: note.star ? STAR : WHITE });
+    if (big) { this.rings.push({ x, y, life: 1.25, r: 2.4, c: COLORS[note.brand] }); this.shake = 9; } else if (sharp) this.shake = Math.max(this.shake, 3);
+    this.words.push({ x, y: y - 46, life: 1, a: note.gold ? '역전!' : sharp ? '딱!' : '좋음', b: '+' + gain, big });
+  }
+  drum(lane) {
+    const x = (lane + .5) * this.col;
+    this.press[lane] = 1; this.beam[lane] = .7;
+    this.shatter(x, this.line, STAR, 7, 1, true);
+    this.rings.push({ x, y: this.line, life: .8, r: .9, c: STAR });
+  }
+  empty(lane) { this.press[lane] = 1; }
+  miss() { this.shake = Math.max(this.shake, 2); }
+  shout(text) { this.words.push({ x: this.w / 2, y: this.h * .46, life: 1.5, a: text, big: true, mid: true }); this.wash = 1; this.shake = 10; }
 
-  draw(song, chart, t, playing) {
-    const { g, w, h } = this, col = w / 4, line = this.line, speed = h * .4;
-    g.fillStyle = INK; g.fillRect(0, 0, w, h);
-    const time = y => t + (line - y) / speed;
-    const yOf = n => line - (n - t) * speed;
-
-    // 앞지르는 줄이 위로 지나가도록, 곧 올라갈 줄을 나중에 그린다.
-    const soon = t + BEAT * 2;
-    const by = [0, 1, 2, 3].sort((a, b) =>
-      (laneAt(chart, b, soon) - laneAt(chart, b, soon - BEAT * 4)) - (laneAt(chart, a, soon) - laneAt(chart, a, soon - BEAT * 4)));
-    for (const b of by) {
-      g.beginPath();
-      for (let y = h + 10; y >= -10; y -= 8) g.lineTo(laneAt(chart, b, time(y)) * col, y);
-      for (let y = -10; y <= h + 10; y += 8) g.lineTo((laneAt(chart, b, time(y)) + 1) * col, y);
-      g.closePath(); g.fillStyle = COLORS[b]; g.fill();
-      g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
-    }
-
-    // 주마다 실제 카테고리 순위를 리본 위에 적는다.
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    chart.sections.forEach(s => {
-      const y = yOf(s.t);
-      if (y < -90 || y > line + 60) return;
-      g.fillStyle = INK; g.globalAlpha = .28; g.fillRect(0, y - 1, w, 2); g.globalAlpha = 1;
-      if (s.kind !== 'week') return;
-      song.brands.forEach((br, b) => {
-        g.fillStyle = ON[b]; g.globalAlpha = .5;
-        g.font = `400 ${Math.min(34, col * .34)}px "Gasoek One", "IBM Plex Sans KR", sans-serif`;
-        g.fillText(br.ranks[s.week] + '위', (chart.orders[s.week][b] + .5) * col, y - BEAT * .5 * speed * .72);
-        g.globalAlpha = 1;
-      });
-    });
-
-    if (playing) {
-      const r = Math.min(col * .36, 34);
-      for (const n of chart.notes) {
-        if (n.hit && n.hit !== 'miss') continue;
-        const y = yOf(n.t);
-        if (y > h + 40) continue;
-        if (y < -40) break;
-        const x = (n.lane + .5) * col;
-        g.globalAlpha = n.hit === 'miss' ? .3 : 1;
-        g.beginPath(); g.ellipse(x, y + 5, r, r * .62, 0, 0, 7); g.fillStyle = INK; g.fill();
-        g.beginPath(); g.ellipse(x, y, r, r * .62, 0, 0, 7); g.fillStyle = '#fff'; g.fill();
-        g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
-        if (n.gold) { // 앞지른 순간: 위쪽 화살표
-          g.fillStyle = INK; g.beginPath();
-          g.moveTo(x, y - r * .4); g.lineTo(x + r * .5, y + r * .12); g.lineTo(x + r * .2, y + r * .12);
-          g.lineTo(x + r * .2, y + r * .4); g.lineTo(x - r * .2, y + r * .4); g.lineTo(x - r * .2, y + r * .12);
-          g.lineTo(x - r * .5, y + r * .12); g.fill();
-        }
-        g.globalAlpha = 1;
-      }
-    }
-
-    // 치는 자리
-    g.fillStyle = INK; g.fillRect(0, line - 3, w, 6);
-    const padY = line + 10, padH = h - padY - 10;
-    for (const b of by) {
-      const x = laneAt(chart, b, t) * col, lane = chart.orders ? Math.round(laneAt(chart, b, t)) : 0;
-      const down = Math.max(0, 1 - (t - this.flash[lane]) / .14) * (this.flash[lane] ? 1 : 0);
-      g.fillStyle = INK; g.fillRect(x + 4, padY + 4, col - 8, padH);
-      g.fillStyle = down > 0 ? '#fff' : COLORS[b]; g.fillRect(x + 4, padY + 4 * down, col - 8, padH - 5);
-      g.lineWidth = 3; g.strokeStyle = INK; g.strokeRect(x + 4, padY + 4 * down, col - 8, padH - 5);
-      g.fillStyle = down > 0 ? INK : ON[b];
-      this.label(song.brands[b].name, x + col / 2, padY + padH / 2, col - 18);
-    }
-
-    this.pops = this.pops.filter(p => t - p.t < .35 && t >= p.t);
-    for (const p of this.pops) {
-      const k = (t - p.t) / .35, x = (p.note.lane + .5) * col;
-      g.globalAlpha = 1 - k; g.lineWidth = 6 * (1 - k) + 1; g.strokeStyle = '#fff';
-      g.beginPath(); g.ellipse(x, line, col * (.3 + k * .45), col * (.2 + k * .3), 0, 0, 7); g.stroke();
-      g.globalAlpha = 1;
+  shatter(x, y, color, n, power, stars) {
+    if (this.calm) return;
+    for (let i = 0; i < n && this.bits.length < MAX_BITS; i++) {
+      const a = -Math.PI / 2 + (Math.random() - .5) * 2.5, v = (220 + Math.random() * 420) * power;
+      this.bits.push({ x: x + (Math.random() - .5) * this.col * .6, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: 5 + Math.random() * 9, r: Math.random() * 6, vr: (Math.random() - .5) * 16, life: 1, c: i % 3 ? color : WHITE, star: stars && i % 2 === 0 });
     }
   }
 
+  step() {
+    const now = performance.now(), dt = Math.min(.05, (now - this.last) / 1000); this.last = now;
+    const fade = (k, r) => Math.max(0, k - dt * r);
+    this.press = this.press.map(v => fade(v, 7)); this.beam = this.beam.map(v => fade(v, 4.5));
+    this.shake = fade(this.shake, 42); this.bump = fade(this.bump, 6); this.wash = fade(this.wash, 2.2);
+    for (const b of this.bits) { b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 1500 * dt; b.r += b.vr * dt; b.life -= dt * 1.5; }
+    this.bits = this.bits.filter(b => b.life > 0 && b.y < this.h + 20);
+    this.rings.forEach(r => { r.life -= dt * 3.2; }); this.rings = this.rings.filter(r => r.life > 0);
+    this.words.forEach(r => { r.life -= dt * 1.7; r.y -= dt * (r.mid ? 14 : 62); }); this.words = this.words.filter(r => r.life > 0);
+  }
+
+  // ── 한 장면 ───────────────────────────────────────
+  draw(song, chart, t, playing, state = {}) {
+    this.step();
+    const { g, w, h, col, line } = this, here = travel(chart, t), bonus = state.bonus || 0;
+    const yOf = n => line - (travel(chart, n) - here) * h, time = y => timeAt(chart, here + (line - y) / h);
+    g.save();
+    g.fillStyle = INK; g.fillRect(0, 0, w, h);
+    if (this.shake > .3 && !this.calm) g.translate((Math.random() - .5) * this.shake, (Math.random() - .5) * this.shake);
+
+    // 앞지르는 줄이 위로 지나가도록 나중에 그린다.
+    const by = [0, 1, 2, 3], ahead = b => laneAt(chart, b, t + BEAT * 2) - laneAt(chart, b, t - BEAT * 2);
+    by.sort((a, b) => ahead(b) - ahead(a));
+    const ys = []; for (let y = h + 12; y >= -12; y -= 10) ys.push([y, time(y)]);
+    for (const b of by) {
+      const xs = ys.map(([y, s]) => [laneAt(chart, b, s) * col, y]);
+      g.beginPath(); xs.forEach(([x, y]) => g.lineTo(x, y)); xs.reverse().forEach(([x, y]) => g.lineTo(x + col, y)); g.closePath();
+      g.fillStyle = COLORS[b]; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
+    }
+
+    if (bonus) this.rays(t);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const s of chart.sections) {
+      const y = yOf(s.t);
+      if (y < -120 || y > line + 60) continue;
+      g.globalAlpha = .28; g.fillStyle = INK; g.fillRect(0, y - 1, w, 2);
+      if (s.kind === 'week') song.brands.forEach((br, b) => {
+        g.globalAlpha = .45; g.fillStyle = ON[b]; g.font = `400 ${Math.min(30, col * .3)}px ${TITLE}`;
+        g.fillText(br.ranks[s.week] + '위', (chart.orders[s.week][b] + .5) * col, y - 34);
+      });
+      g.globalAlpha = 1;
+    }
+
+    // 맞힌 줄이 위로 번쩍인다.
+    this.beam.forEach((v, i) => {
+      if (!v) return;
+      const f = g.createLinearGradient(0, line, 0, line - h * .55);
+      f.addColorStop(0, `rgba(255,255,255,${.75 * v})`); f.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = f; g.fillRect(i * col, line - h * .55, col, h * .55);
+    });
+
+    if (playing && state.combo >= 5) this.combo(state);
+    if (playing) for (const n of chart.notes) {
+      if (n.hit === 'perfect' || n.hit === 'good' || n.hit === 'free') continue;
+      const y = yOf(n.t);
+      if (y > h + 40) continue;
+      if (y < -50) break;
+      this.tile((n.lane + .5) * col, y, n, bonus);
+    }
+
+    g.fillStyle = INK; g.fillRect(-20, line - 4, w + 40, 8);
+    this.pads(song, chart, t, by, bonus);
+    this.effects();
+    g.restore();
+    if (bonus) { g.lineWidth = 12; g.strokeStyle = STAR; g.strokeRect(0, 0, w, h); }
+    if (this.wash > 0) { g.globalAlpha = this.wash * .55; g.fillStyle = STAR; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
+  }
+
+  tile(x, y, n, bonus) {
+    const { g, col } = this, w = col * .82, h = 40, L = x - w / 2, T = y - h / 2, late = n.hit === 'miss';
+    g.globalAlpha = late ? .25 : 1;
+    g.fillStyle = INK; g.fillRect(L, T + 6, w, h);
+    g.fillStyle = bonus ? STAR : n.star ? INK : WHITE; g.fillRect(L, T, w, h);
+    g.lineWidth = 3; g.strokeStyle = n.star && !bonus ? STAR : INK; g.strokeRect(L, T, w, h);
+    if (n.gold && !bonus) {
+      g.fillStyle = COLORS[n.brand]; g.fillRect(L + 5, T + 5, w - 10, h - 10); g.fillStyle = INK;
+      g.beginPath(); [[0, -13], [16, 3], [6, 3], [6, 13], [-6, 13], [-6, 3], [-16, 3]].forEach(([a, b]) => g.lineTo(x + a, y + b)); g.fill();
+    } else if (n.star || bonus) { g.fillStyle = bonus ? INK : STAR; this.star(x, y, 14); }
+    g.globalAlpha = 1;
+  }
+  star(x, y, r, turn = 0) {
+    const { g } = this; g.beginPath();
+    for (let i = 0; i < 10; i++) { const a = turn - Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+    g.closePath(); g.fill();
+  }
+  rays(t) {
+    const { g, w, line } = this, cx = w / 2, turn = this.calm ? 0 : t * .5;
+    g.save(); g.beginPath(); g.rect(0, 0, w, line); g.clip(); g.globalAlpha = .26; g.fillStyle = WHITE;
+    for (let i = 0; i < 12; i++) { const a = turn + i * Math.PI / 6; g.beginPath(); g.moveTo(cx, line); g.lineTo(cx + Math.cos(a) * 1600, line + Math.sin(a) * 1600); g.lineTo(cx + Math.cos(a + .24) * 1600, line + Math.sin(a + .24) * 1600); g.fill(); }
+    g.restore();
+  }
+  combo({ combo, times }) {
+    const { g, w, h } = this, size = Math.min(110, w * .26) * (1 + this.bump * .16);
+    g.globalAlpha = .34 + this.bump * .3; g.lineJoin = 'round';
+    this.outlined(String(combo), w / 2, h * .3, `400 ${size}px ${TITLE}`, 12);
+    this.outlined(times > 1 ? `콤보 · 점수 ${times}배` : '콤보', w / 2, h * .3 + size * .62, `700 18px ${BODY}`, 6);
+    g.globalAlpha = 1;
+  }
+  outlined(text, x, y, font, width, fill = WHITE) {
+    const { g } = this; g.font = font; g.lineJoin = 'round'; g.lineWidth = width; g.strokeStyle = INK; g.strokeText(text, x, y); g.fillStyle = fill; g.fillText(text, x, y);
+  }
+
+  pads(song, chart, t, by, bonus) {
+    const { g, h, col, line } = this, top = line + 12, tall = h - top - 10;
+    for (const b of by) {
+      const at = laneAt(chart, b, t), x = at * col, p = this.press[Math.round(at)], sink = p * 7, sq = p * 4;
+      g.fillStyle = INK; g.fillRect(x + 4, top + 8, col - 8, tall - 6);
+      g.fillStyle = COLORS[b]; g.fillRect(x + 4 + sq, top + sink, col - 8 - sq * 2, tall - 8);
+      if (p) { g.globalAlpha = p * .8; g.fillStyle = bonus ? STAR : WHITE; g.fillRect(x + 4 + sq, top + sink, col - 8 - sq * 2, tall - 8); g.globalAlpha = 1; }
+      g.lineWidth = 3; g.strokeStyle = INK; g.strokeRect(x + 4 + sq, top + sink, col - 8 - sq * 2, tall - 8);
+      g.fillStyle = p > .4 ? INK : ON[b];
+      this.label(song.brands[b].name, x + col / 2, top + sink + tall / 2 - 4, col - 18);
+    }
+  }
+
+  effects() {
+    const { g, col } = this;
+    for (const r of this.rings) {
+      const k = 1 - Math.min(1, r.life), s = r.r * col * (.35 + k * .7);
+      g.globalAlpha = Math.min(1, r.life); g.lineWidth = 2 + 9 * r.life; g.strokeStyle = r.c; g.strokeRect(r.x - s, r.y - s * .5, s * 2, s);
+    }
+    for (const b of this.bits) {
+      g.globalAlpha = Math.min(1, b.life * 2); g.fillStyle = b.c;
+      if (b.star) { g.fillStyle = INK; this.star(b.x, b.y, b.s * 1.35, b.r); g.fillStyle = STAR; this.star(b.x, b.y, b.s, b.r); continue; }
+      g.save(); g.translate(b.x, b.y); g.rotate(b.r); g.lineWidth = 2; g.strokeStyle = INK; g.strokeRect(-b.s / 2, -b.s / 2, b.s, b.s); g.fillRect(-b.s / 2, -b.s / 2, b.s, b.s); g.restore();
+    }
+    for (const r of this.words) {
+      g.globalAlpha = Math.min(1, r.life * 1.6);
+      const size = r.mid ? Math.min(44, this.w * .11) : r.big ? 26 : 20;
+      const x = Math.max(size * 1.6, Math.min(this.w - size * 1.6, r.x));
+      this.outlined(r.a, x, r.y, `700 ${size}px ${BODY}`, 7, r.big ? STAR : WHITE);
+      if (r.b) this.outlined(r.b, x, r.y + size, `700 14px ${BODY}`, 5);
+    }
+    g.globalAlpha = 1;
+  }
+
   label(text, x, y, max) {
-    const g = this.g;
+    const { g } = this;
     let size = 17;
-    const set = () => { g.font = `700 ${size}px "IBM Plex Sans KR", sans-serif`; };
+    const set = () => { g.font = `700 ${size}px ${BODY}`; };
     set();
-    const lines = g.measureText(text).width > max && text.length > 3
-      ? (text.includes(' ') ? [text.slice(0, text.indexOf(' ')), text.slice(text.indexOf(' ') + 1)]
-        : [text.slice(0, Math.ceil(text.length / 2)), text.slice(Math.ceil(text.length / 2))]) : [text];
+    const cut = text.includes(' ') ? text.indexOf(' ') : Math.ceil(text.length / 2);
+    const lines = g.measureText(text).width > max && text.length > 3 ? [text.slice(0, cut), text.slice(cut).trim()] : [text];
     while (size > 12 && lines.some(l => g.measureText(l).width > max)) { size--; set(); }
     lines.forEach((l, i) => {
       while (l.length > 2 && g.measureText(l).width > max) l = l.slice(0, -2) + '…';

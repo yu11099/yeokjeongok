@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { buildChart, laneAt, judge, tally, overtakes, josa, BEAT } from '../js/chart.js';
+import { buildChart, laneAt, judge, tally, overtakes, josa, travel, timeAt, deal, BEAT } from '../js/chart.js';
 
 const data = JSON.parse(await readFile(new URL('../data/songs.json', import.meta.url)));
 for (const song of data.songs) for (const level of ['easy', 'full']) test(`${song.key} ${level}`, () => {
@@ -12,9 +12,12 @@ for (const song of data.songs) for (const level of ['easy', 'full']) test(`${son
   for (const n of c.notes) { const k = n.lane + '@' + n.t.toFixed(3); assert.ok(!seen.has(k), '같은 자리에 겹친 음이 없다'); seen.add(k); }
   for (const f of c.flips) assert.ok(!c.notes.some(n => n.t > f.t - BEAT + 1e-6 && n.t < f.t - 1e-6), '자리를 바꾸는 동안 음이 없다');
   c.notes.forEach(n => assert.equal(judge(c.notes, n.lane, n.t + .02), n));
-  assert.equal(tally(c).score, 100);
+  assert.equal(tally(c).rate, 100);
+  const per = Array.from({ length: 8 }, (_, w) => c.notes.filter(n => n.week === w && !n.gold && n.ai === undefined).length);
+  per.forEach((n, w) => assert.ok(!w || n >= per[w - 1], '타일이 줄지 않는다 ' + per)); assert.ok(per[7] >= per[0] * 2, '끝은 처음의 두 배 이상 ' + per);
+  for (const t of [0, 9, c.end]) assert.ok(Math.abs(timeAt(c, travel(c, t)) - t) < 1e-9);
 });
-test('안 치면 0점', () => assert.equal(tally(buildChart(data.songs[0])).score, 0));
+test('안 치면 0점', () => assert.equal(tally(buildChart(data.songs[0])).rate, 0));
 test('다른 줄, 늦은 탭은 안 맞는다', () => {
   const c = buildChart(data.songs[0]), n = c.notes[0];
   assert.equal(judge(c.notes, (n.lane + 1) % 4, n.t - .3), null);
@@ -22,3 +25,4 @@ test('다른 줄, 늦은 탭은 안 맞는다', () => {
 });
 test('역전 방향', () => assert.deepEqual(overtakes([{ ranks: [3, 1] }, { ranks: [2, 2] }], 1), [{ week: 1, up: 0, down: 1 }]));
 test('조사', () => { assert.equal(josa('구름면', '이', '가'), '구름면이'); assert.equal(josa('레고', '을', '를'), '레고를'); });
+test('비중대로 나눈다', () => { const d = deal([3, 1, 0, 0], 8); assert.equal(d.filter(x => x === 0).length, 6); assert.equal(d.filter(x => x === 2).length, 0); });
