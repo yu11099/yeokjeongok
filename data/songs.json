@@ -2,7 +2,7 @@
  "source": "genrank",
  "week_start": "2026-12-27",
  "methodology_version": "7.3",
- "generated_at": "2026-12-26T18:53:34.288Z",
+ "generated_at": "2026-12-26T19:01:54.955Z",
  "songs": [
   {
    "key": "products-fashion-shoes",
@@ -279,566 +279,6 @@
       {
        "trials": 32,
        "mentions": 0
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "key": "products-food-instant",
-   "name": "라면 및 간편식",
-   "url": "https://www.genrank.com/ko-kr/c/products-food-instant",
-   "flips": 18,
-   "weeks": [
-    {
-     "week_start": "2026-11-08",
-     "methodology_version": "4.2"
-    },
-    {
-     "week_start": "2026-11-15",
-     "methodology_version": "4.3"
-    },
-    {
-     "week_start": "2026-11-22",
-     "methodology_version": "4.3"
-    },
-    {
-     "week_start": "2026-11-29",
-     "methodology_version": "4.3"
-    },
-    {
-     "week_start": "2026-12-06",
-     "methodology_version": "7.0"
-    },
-    {
-     "week_start": "2026-12-13",
-     "methodology_version": "7.1"
-    },
-    {
-     "week_start": "2026-12-20",
-     "methodology_version": "7.2"
-    },
-    {
-     "week_start": "2026-12-27",
-     "methodology_version": "7.3"
-    }
-   ],
-   "brands": [
-    {
-     "id": "d7327e62-7005-4118-85d0-e511bb8df4b4",
-     "slug": "오뚜기밥",
-     "name": "오뚜기밥",
-     "ranks": [
-      10,
-      7,
-      5,
-      7,
-      5,
-      4,
-      5,
-      4
-     ],
-     "scores": [
-      46.3668,
-      53.3818,
-      67.3767,
-      58.9844,
-      75.635,
-      70.5812,
-      71.738,
-      78.8071
-     ]
-    },
-    {
-     "id": "c3fad8e1-0f46-46f3-b20e-f41173c7c243",
-     "slug": "cj제일제당",
-     "name": "CJ제일제당",
-     "ranks": [
-      30,
-      5,
-      17,
-      12,
-      11,
-      7,
-      6,
-      5
-     ],
-     "scores": [
-      28.2044,
-      59.4418,
-      41.2837,
-      43.6525,
-      51.2149,
-      56.6913,
-      67.6444,
-      77.5501
-     ]
-    },
-    {
-     "id": "3c641b27-5918-4f6a-8fee-54f319c906d6",
-     "slug": "gs25",
-     "name": "GS25",
-     "ranks": [
-      14,
-      9,
-      10,
-      5,
-      6,
-      9,
-      7,
-      6
-     ],
-     "scores": [
-      40.5176,
-      52.25,
-      49.045,
-      63.2552,
-      66.3106,
-      51.0067,
-      66.5047,
-      72.38
-     ]
-    },
-    {
-     "id": "7a38800c-36d8-4ec1-8caf-b9da97396d23",
-     "slug": "신라면-더-레드",
-     "name": "신라면 더 레드",
-     "ranks": [
-      7,
-      15,
-      6,
-      6,
-      8,
-      8,
-      9,
-      9
-     ],
-     "scores": [
-      52.6798,
-      43.3036,
-      55.7636,
-      63.1545,
-      57.0254,
-      53.229,
-      52.4526,
-      51.9082
-     ]
-    }
-   ],
-   "window": {
-    "from_week": "2026-12-06",
-    "to_week": "2026-12-27"
-   },
-   "ais": [
-    {
-     "id": "openai/gpt-6-luna",
-     "name": "GPT-6 Luna",
-     "cells": [
-      {
-       "trials": 32,
-       "mentions": 3
-      },
-      {
-       "trials": 32,
-       "mentions": 2
-      },
-      {
-       "trials": 32,
-       "mentions": 4
-      },
-      {
-       "trials": 32,
-       "mentions": 2
-      }
-     ]
-    },
-    {
-     "id": "serpapi/naver-ai-overview",
-     "name": "Naver AI Briefing",
-     "cells": [
-      {
-       "trials": 32,
-       "mentions": 4
-      },
-      {
-       "trials": 32,
-       "mentions": 2
-      },
-      {
-       "trials": 32,
-       "mentions": 3
-      },
-      {
-       "trials": 32,
-       "mentions": 2
-      }
-     ]
-    },
-    {
-     "id": "anthropic/claude-haiku-5.5",
-     "name": "Claude Haiku 5.5",
-     "cells": [
-      {
-       "trials": 32,
-       "mentions": 3
-      },
-      {
-       "trials": 32,
-       "mentions": 6
-      },
-      {
-       "trials": 32,
-       "mentions": 3
-      },
-      {
-       "trials": 32,
-       "mentions": 4
-      }
-     ]
-    },
-    {
-     "id": "google/gemini-3.5-flash-lite",
-     "name": "Gemini 3.5 Flash-Lite",
-     "cells": [
-      {
-       "trials": 32,
-       "mentions": 8
-      },
-      {
-       "trials": 32,
-       "mentions": 12
-      },
-      {
-       "trials": 32,
-       "mentions": 4
-      },
-      {
-       "trials": 32,
-       "mentions": 4
-      }
-     ]
-    },
-    {
-     "id": "serpapi/google-ai-overview",
-     "name": "Google AI Overviews",
-     "cells": [
-      {
-       "trials": 32,
-       "mentions": 4
-      },
-      {
-       "trials": 32,
-       "mentions": 1
-      },
-      {
-       "trials": 32,
-       "mentions": 5
-      },
-      {
-       "trials": 32,
-       "mentions": 5
-      }
-     ]
-    },
-    {
-     "id": "serpapi/naver-ai-mode",
-     "name": "Naver AI Tab",
-     "cells": [
-      {
-       "trials": 32,
-       "mentions": 7
-      },
-      {
-       "trials": 32,
-       "mentions": 0
-      },
-      {
-       "trials": 32,
-       "mentions": 0
-      },
-      {
-       "trials": 32,
-       "mentions": 0
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "key": "products-food-coffee",
-   "name": "커피",
-   "url": "https://www.genrank.com/ko-kr/c/products-food-coffee",
-   "flips": 16,
-   "weeks": [
-    {
-     "week_start": "2026-11-08",
-     "methodology_version": "4.2"
-    },
-    {
-     "week_start": "2026-11-15",
-     "methodology_version": "4.3"
-    },
-    {
-     "week_start": "2026-11-22",
-     "methodology_version": "4.3"
-    },
-    {
-     "week_start": "2026-11-29",
-     "methodology_version": "4.3"
-    },
-    {
-     "week_start": "2026-12-06",
-     "methodology_version": "7.0"
-    },
-    {
-     "week_start": "2026-12-13",
-     "methodology_version": "7.1"
-    },
-    {
-     "week_start": "2026-12-20",
-     "methodology_version": "7.2"
-    },
-    {
-     "week_start": "2026-12-27",
-     "methodology_version": "7.3"
-    }
-   ],
-   "brands": [
-    {
-     "id": "b557293f-367b-434c-88a3-cf06f963bd3d",
-     "slug": "메가커피",
-     "name": "메가커피",
-     "ranks": [
-      7,
-      10,
-      10,
-      13,
-      13,
-      11,
-      6,
-      5
-     ],
-     "scores": [
-      36.249,
-      36.0522,
-      31.6076,
-      32.9781,
-      34.2812,
-      40.9588,
-      47.6112,
-      43.5681
-     ]
-    },
-    {
-     "id": "95b567ab-34d1-4b2f-b2a5-2f2cd18cb6da",
-     "slug": "brazil-cerrado-coffee-bean",
-     "name": "Brazil Cerrado coffee bean",
-     "ranks": [
-      20,
-      12,
-      39,
-      16,
-      11,
-      14,
-      8,
-      6
-     ],
-     "scores": [
-      23.5658,
-      29.5765,
-      15.5449,
-      28.5176,
-      39.406,
-      35.4056,
-      43.8718,
-      42.9101
-     ]
-    },
-    {
-     "id": "2c441e63-29f9-4098-ad0e-30a228c02e07",
-     "slug": "컴포즈커피",
-     "name": "컴포즈커피",
-     "ranks": [
-      22,
-      14,
-      12,
-      9,
-      10,
-      9,
-      7,
-      9
-     ],
-     "scores": [
-      23.231,
-      27.974,
-      27.9017,
-      37.7866,
-      39.4695,
-      44.1109,
-      44.4018,
-      36.6828
-     ]
-    },
-    {
-     "id": "a07d6819-1ceb-4a02-ac8f-af1dd20cb9bf",
-     "slug": "폴바셋",
-     "name": "폴바셋",
-     "ranks": [
-      16,
-      21,
-      11,
-      12,
-      15,
-      13,
-      13,
-      10
-     ],
-     "scores": [
-      29.1359,
-      22.1934,
-      28.0068,
-      33.8331,
-      32.6655,
-      37.6433,
-      37.2736,
-      36.1783
-     ]
-    }
-   ],
-   "window": {
-    "from_week": "2026-12-06",
-    "to_week": "2026-12-27"
-   },
-   "ais": [
-    {
-     "id": "openai/gpt-6-luna",
-     "name": "GPT-6 Luna",
-     "cells": [
-      {
-       "trials": 32,
-       "mentions": 1
-      },
-      {
-       "trials": 32,
-       "mentions": 2
-      },
-      {
-       "trials": 32,
-       "mentions": 1
-      },
-      {
-       "trials": 32,
-       "mentions": 1
-      }
-     ]
-    },
-    {
-     "id": "serpapi/naver-ai-overview",
-     "name": "Naver AI Briefing",
-     "cells": [
-      {
-       "trials": 32,
-       "mentions": 4
-      },
-      {
-       "trials": 32,
-       "mentions": 0
-      },
-      {
-       "trials": 32,
-       "mentions": 4
-      },
-      {
-       "trials": 32,
-       "mentions": 3
-      }
-     ]
-    },
-    {
-     "id": "anthropic/claude-haiku-5.5",
-     "name": "Claude Haiku 5.5",
-     "cells": [
-      {
-       "trials": 32,
-       "mentions": 0
-      },
-      {
-       "trials": 32,
-       "mentions": 3
-      },
-      {
-       "trials": 32,
-       "mentions": 0
-      },
-      {
-       "trials": 32,
-       "mentions": 0
-      }
-     ]
-    },
-    {
-     "id": "google/gemini-3.5-flash-lite",
-     "name": "Gemini 3.5 Flash-Lite",
-     "cells": [
-      {
-       "trials": 32,
-       "mentions": 4
-      },
-      {
-       "trials": 32,
-       "mentions": 4
-      },
-      {
-       "trials": 32,
-       "mentions": 4
-      },
-      {
-       "trials": 32,
-       "mentions": 5
-      }
-     ]
-    },
-    {
-     "id": "serpapi/google-ai-overview",
-     "name": "Google AI Overviews",
-     "cells": [
-      {
-       "trials": 32,
-       "mentions": 4
-      },
-      {
-       "trials": 32,
-       "mentions": 3
-      },
-      {
-       "trials": 32,
-       "mentions": 4
-      },
-      {
-       "trials": 32,
-       "mentions": 5
-      }
-     ]
-    },
-    {
-     "id": "serpapi/naver-ai-mode",
-     "name": "Naver AI Tab",
-     "cells": [
-      {
-       "trials": 32,
-       "mentions": 1
-      },
-      {
-       "trials": 32,
-       "mentions": 0
-      },
-      {
-       "trials": 32,
-       "mentions": 1
-      },
-      {
-       "trials": 32,
-       "mentions": 1
       }
      ]
     }
@@ -1125,286 +565,6 @@
    ]
   },
   {
-   "key": "products-food-snacks",
-   "name": "스낵 및 과자",
-   "url": "https://www.genrank.com/ko-kr/c/products-food-snacks",
-   "flips": 13,
-   "weeks": [
-    {
-     "week_start": "2026-11-08",
-     "methodology_version": "4.2"
-    },
-    {
-     "week_start": "2026-11-15",
-     "methodology_version": "4.3"
-    },
-    {
-     "week_start": "2026-11-22",
-     "methodology_version": "4.3"
-    },
-    {
-     "week_start": "2026-11-29",
-     "methodology_version": "4.3"
-    },
-    {
-     "week_start": "2026-12-06",
-     "methodology_version": "7.0"
-    },
-    {
-     "week_start": "2026-12-13",
-     "methodology_version": "7.1"
-    },
-    {
-     "week_start": "2026-12-20",
-     "methodology_version": "7.2"
-    },
-    {
-     "week_start": "2026-12-27",
-     "methodology_version": "7.3"
-    }
-   ],
-   "brands": [
-    {
-     "id": "809b9346-7116-4258-b057-bf80665b2897",
-     "slug": "orion-pocachip-original",
-     "name": "Orion Pocachip Original",
-     "ranks": [
-      6,
-      5,
-      9,
-      6,
-      4,
-      5,
-      4,
-      3
-     ],
-     "scores": [
-      46.0697,
-      51.4468,
-      40.0103,
-      43.0706,
-      51.5628,
-      46.8392,
-      52.5814,
-      59.4673
-     ]
-    },
-    {
-     "id": "108f28ed-859f-49e7-a5e8-83dc79cb96db",
-     "slug": "포카칩",
-     "name": "포카칩",
-     "ranks": [
-      2,
-      2,
-      4,
-      4,
-      6,
-      7,
-      3,
-      4
-     ],
-     "scores": [
-      74.2857,
-      67.9703,
-      51.8931,
-      48.0061,
-      44.3311,
-      41.1926,
-      55.1292,
-      56.6671
-     ]
-    },
-    {
-     "id": "86766e20-f3f1-4e4c-be2b-0671dd9c8030",
-     "slug": "프롬잇-프로틴칩",
-     "name": "프롬잇 프로틴칩",
-     "ranks": [
-      17,
-      7,
-      8,
-      5,
-      5,
-      4,
-      5,
-      5
-     ],
-     "scores": [
-      29.1776,
-      44.552,
-      41.1319,
-      46.2001,
-      49.183,
-      52.667,
-      52.1879,
-      52.38
-     ]
-    },
-    {
-     "id": "8ce10468-1c9b-45f4-9b33-5307f26c48cc",
-     "slug": "초코하임",
-     "name": "초코하임",
-     "ranks": [
-      4,
-      4,
-      3,
-      3,
-      3,
-      3,
-      6,
-      6
-     ],
-     "scores": [
-      55.7731,
-      54.7029,
-      57.5901,
-      57.772,
-      59.7934,
-      56.8573,
-      49.6365,
-      49.7305
-     ]
-    }
-   ],
-   "window": {
-    "from_week": "2026-12-06",
-    "to_week": "2026-12-27"
-   },
-   "ais": [
-    {
-     "id": "openai/gpt-6-luna",
-     "name": "GPT-6 Luna",
-     "cells": [
-      {
-       "trials": 32,
-       "mentions": 6
-      },
-      {
-       "trials": 32,
-       "mentions": 5
-      },
-      {
-       "trials": 32,
-       "mentions": 3
-      },
-      {
-       "trials": 32,
-       "mentions": 2
-      }
-     ]
-    },
-    {
-     "id": "serpapi/naver-ai-overview",
-     "name": "Naver AI Briefing",
-     "cells": [
-      {
-       "trials": 32,
-       "mentions": 1
-      },
-      {
-       "trials": 32,
-       "mentions": 0
-      },
-      {
-       "trials": 32,
-       "mentions": 3
-      },
-      {
-       "trials": 32,
-       "mentions": 3
-      }
-     ]
-    },
-    {
-     "id": "anthropic/claude-haiku-5.5",
-     "name": "Claude Haiku 5.5",
-     "cells": [
-      {
-       "trials": 32,
-       "mentions": 1
-      },
-      {
-       "trials": 32,
-       "mentions": 6
-      },
-      {
-       "trials": 32,
-       "mentions": 0
-      },
-      {
-       "trials": 32,
-       "mentions": 4
-      }
-     ]
-    },
-    {
-     "id": "google/gemini-3.5-flash-lite",
-     "name": "Gemini 3.5 Flash-Lite",
-     "cells": [
-      {
-       "trials": 32,
-       "mentions": 3
-      },
-      {
-       "trials": 32,
-       "mentions": 2
-      },
-      {
-       "trials": 32,
-       "mentions": 4
-      },
-      {
-       "trials": 32,
-       "mentions": 4
-      }
-     ]
-    },
-    {
-     "id": "serpapi/google-ai-overview",
-     "name": "Google AI Overviews",
-     "cells": [
-      {
-       "trials": 32,
-       "mentions": 3
-      },
-      {
-       "trials": 32,
-       "mentions": 1
-      },
-      {
-       "trials": 32,
-       "mentions": 3
-      },
-      {
-       "trials": 32,
-       "mentions": 1
-      }
-     ]
-    },
-    {
-     "id": "serpapi/naver-ai-mode",
-     "name": "Naver AI Tab",
-     "cells": [
-      {
-       "trials": 32,
-       "mentions": 0
-      },
-      {
-       "trials": 32,
-       "mentions": 2
-      },
-      {
-       "trials": 32,
-       "mentions": 2
-      },
-      {
-       "trials": 32,
-       "mentions": 0
-      }
-     ]
-    }
-   ]
-  },
-  {
    "key": "products-fashion-bags",
    "name": "핸드백 및 지갑",
    "url": "https://www.genrank.com/ko-kr/c/products-fashion-bags",
@@ -1679,6 +839,846 @@
       {
        "trials": 32,
        "mentions": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "products-home-vacuums",
+   "name": "청소기 및 로봇청소기",
+   "url": "https://www.genrank.com/ko-kr/c/products-home-vacuums",
+   "flips": 13,
+   "weeks": [
+    {
+     "week_start": "2026-11-08",
+     "methodology_version": "4.2"
+    },
+    {
+     "week_start": "2026-11-15",
+     "methodology_version": "4.3"
+    },
+    {
+     "week_start": "2026-11-22",
+     "methodology_version": "4.3"
+    },
+    {
+     "week_start": "2026-11-29",
+     "methodology_version": "4.3"
+    },
+    {
+     "week_start": "2026-12-06",
+     "methodology_version": "7.0"
+    },
+    {
+     "week_start": "2026-12-13",
+     "methodology_version": "7.1"
+    },
+    {
+     "week_start": "2026-12-20",
+     "methodology_version": "7.2"
+    },
+    {
+     "week_start": "2026-12-27",
+     "methodology_version": "7.3"
+    }
+   ],
+   "brands": [
+    {
+     "id": "b1e00c62-180d-4eb2-a46b-cb26f3a29d6b",
+     "slug": "로보락-s10-maxv-ultra",
+     "name": "로보락 S10 MaxV Ultra",
+     "ranks": [
+      6,
+      5,
+      2,
+      3,
+      2,
+      1,
+      1,
+      1
+     ],
+     "scores": [
+      55.9708,
+      60.3728,
+      72.4677,
+      67.1445,
+      66.0384,
+      69.4603,
+      66.9153,
+      68.3394
+     ]
+    },
+    {
+     "id": "6d79d0e9-55b2-44c1-b93c-75f511fe6efb",
+     "slug": "dyson-2",
+     "name": "Dyson",
+     "ranks": [
+      3,
+      4,
+      3,
+      4,
+      5,
+      4,
+      3,
+      3
+     ],
+     "scores": [
+      71.5831,
+      68.3032,
+      66.6644,
+      63.9986,
+      59.0579,
+      57.0854,
+      57.0854,
+      57.6061
+     ]
+    },
+    {
+     "id": "617dd1a9-a860-4c8f-8cef-e05aac7737f9",
+     "slug": "lg전자-코드제로-a5",
+     "name": "LG전자 코드제로 A5",
+     "ranks": [
+      4,
+      8,
+      6,
+      5,
+      3,
+      3,
+      5,
+      5
+     ],
+     "scores": [
+      60.1484,
+      51.034,
+      53.2751,
+      57.8697,
+      60.7897,
+      59.2011,
+      51.0694,
+      45.3398
+     ]
+    },
+    {
+     "id": "c3e7a21a-e944-438b-acd0-09ec23793a60",
+     "slug": "samsung-electronics-2",
+     "name": "Samsung Electronics",
+     "ranks": [
+      2,
+      2,
+      4,
+      2,
+      4,
+      5,
+      4,
+      7
+     ],
+     "scores": [
+      76.3991,
+      82.2098,
+      64.3496,
+      67.5484,
+      59.9645,
+      51.3476,
+      52.7584,
+      42.2355
+     ]
+    }
+   ],
+   "window": {
+    "from_week": "2026-12-06",
+    "to_week": "2026-12-27"
+   },
+   "ais": [
+    {
+     "id": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "cells": [
+      {
+       "trials": 32,
+       "mentions": 4
+      },
+      {
+       "trials": 32,
+       "mentions": 4
+      },
+      {
+       "trials": 32,
+       "mentions": 2
+      },
+      {
+       "trials": 32,
+       "mentions": 1
+      }
+     ]
+    },
+    {
+     "id": "serpapi/naver-ai-overview",
+     "name": "Naver AI Briefing",
+     "cells": [
+      {
+       "trials": 32,
+       "mentions": 1
+      },
+      {
+       "trials": 32,
+       "mentions": 3
+      },
+      {
+       "trials": 32,
+       "mentions": 0
+      },
+      {
+       "trials": 32,
+       "mentions": 3
+      }
+     ]
+    },
+    {
+     "id": "anthropic/claude-haiku-5.5",
+     "name": "Claude Haiku 5.5",
+     "cells": [
+      {
+       "trials": 32,
+       "mentions": 3
+      },
+      {
+       "trials": 32,
+       "mentions": 4
+      },
+      {
+       "trials": 32,
+       "mentions": 8
+      },
+      {
+       "trials": 32,
+       "mentions": 0
+      }
+     ]
+    },
+    {
+     "id": "google/gemini-3.5-flash-lite",
+     "name": "Gemini 3.5 Flash-Lite",
+     "cells": [
+      {
+       "trials": 32,
+       "mentions": 4
+      },
+      {
+       "trials": 32,
+       "mentions": 4
+      },
+      {
+       "trials": 32,
+       "mentions": 5
+      },
+      {
+       "trials": 32,
+       "mentions": 4
+      }
+     ]
+    },
+    {
+     "id": "serpapi/google-ai-overview",
+     "name": "Google AI Overviews",
+     "cells": [
+      {
+       "trials": 32,
+       "mentions": 3
+      },
+      {
+       "trials": 32,
+       "mentions": 4
+      },
+      {
+       "trials": 32,
+       "mentions": 1
+      },
+      {
+       "trials": 32,
+       "mentions": 4
+      }
+     ]
+    },
+    {
+     "id": "serpapi/naver-ai-mode",
+     "name": "Naver AI Tab",
+     "cells": [
+      {
+       "trials": 32,
+       "mentions": 6
+      },
+      {
+       "trials": 32,
+       "mentions": 1
+      },
+      {
+       "trials": 32,
+       "mentions": 0
+      },
+      {
+       "trials": 32,
+       "mentions": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "products-electronics-peripherals",
+   "name": "키보드, 마우스 및 주변기기",
+   "url": "https://www.genrank.com/ko-kr/c/products-electronics-peripherals",
+   "flips": 12,
+   "weeks": [
+    {
+     "week_start": "2026-11-08",
+     "methodology_version": "4.2"
+    },
+    {
+     "week_start": "2026-11-15",
+     "methodology_version": "4.3"
+    },
+    {
+     "week_start": "2026-11-22",
+     "methodology_version": "4.3"
+    },
+    {
+     "week_start": "2026-11-29",
+     "methodology_version": "4.3"
+    },
+    {
+     "week_start": "2026-12-06",
+     "methodology_version": "7.0"
+    },
+    {
+     "week_start": "2026-12-13",
+     "methodology_version": "7.1"
+    },
+    {
+     "week_start": "2026-12-20",
+     "methodology_version": "7.2"
+    },
+    {
+     "week_start": "2026-12-27",
+     "methodology_version": "7.3"
+    }
+   ],
+   "brands": [
+    {
+     "id": "cdb8bb56-8480-4fec-9a72-e24adb485aea",
+     "slug": "mk295",
+     "name": "MK295",
+     "ranks": [
+      6,
+      7,
+      9,
+      7,
+      6,
+      4,
+      3,
+      4
+     ],
+     "scores": [
+      52.2671,
+      45.7925,
+      35.5774,
+      41.0315,
+      73.1012,
+      83.3647,
+      78.8867,
+      73.754
+     ]
+    },
+    {
+     "id": "4cf1ad2c-949b-4800-82f3-537195ad3b35",
+     "slug": "로지텍-mx-vertical",
+     "name": "로지텍 MX Vertical",
+     "ranks": [
+      4,
+      5,
+      4,
+      4,
+      5,
+      5,
+      6,
+      5
+     ],
+     "scores": [
+      70.9855,
+      68.8572,
+      76.4828,
+      73.9936,
+      73.9951,
+      70.5999,
+      61.8956,
+      70.1712
+     ]
+    },
+    {
+     "id": "204652dd-894d-466b-bdc4-3068d8fa423b",
+     "slug": "logitech-g-pro-x-superlight-2-2",
+     "name": "Logitech G Pro X Superlight 2",
+     "ranks": [
+      5,
+      6,
+      6,
+      6,
+      7,
+      6,
+      5,
+      6
+     ],
+     "scores": [
+      66.9763,
+      63.5305,
+      67.4767,
+      67.6455,
+      71.2427,
+      67.6414,
+      64.5478,
+      64.4552
+     ]
+    },
+    {
+     "id": "b3e9682e-f3a5-41d0-b093-ca6795ddf27f",
+     "slug": "wooting-80he-2",
+     "name": "Wooting 80HE",
+     "ranks": [
+      7,
+      4,
+      5,
+      5,
+      3,
+      7,
+      7,
+      7
+     ],
+     "scores": [
+      50.633,
+      75.7684,
+      70.974,
+      73.76,
+      90.5849,
+      64.202,
+      46.408,
+      44.3403
+     ]
+    }
+   ],
+   "window": {
+    "from_week": "2026-12-06",
+    "to_week": "2026-12-27"
+   },
+   "ais": [
+    {
+     "id": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "cells": [
+      {
+       "trials": 24,
+       "mentions": 5
+      },
+      {
+       "trials": 24,
+       "mentions": 4
+      },
+      {
+       "trials": 24,
+       "mentions": 2
+      },
+      {
+       "trials": 24,
+       "mentions": 3
+      }
+     ]
+    },
+    {
+     "id": "serpapi/naver-ai-overview",
+     "name": "Naver AI Briefing",
+     "cells": [
+      {
+       "trials": 24,
+       "mentions": 1
+      },
+      {
+       "trials": 24,
+       "mentions": 3
+      },
+      {
+       "trials": 24,
+       "mentions": 4
+      },
+      {
+       "trials": 24,
+       "mentions": 3
+      }
+     ]
+    },
+    {
+     "id": "anthropic/claude-haiku-5.5",
+     "name": "Claude Haiku 5.5",
+     "cells": [
+      {
+       "trials": 24,
+       "mentions": 3
+      },
+      {
+       "trials": 24,
+       "mentions": 4
+      },
+      {
+       "trials": 24,
+       "mentions": 3
+      },
+      {
+       "trials": 24,
+       "mentions": 3
+      }
+     ]
+    },
+    {
+     "id": "google/gemini-3.5-flash-lite",
+     "name": "Gemini 3.5 Flash-Lite",
+     "cells": [
+      {
+       "trials": 24,
+       "mentions": 6
+      },
+      {
+       "trials": 24,
+       "mentions": 4
+      },
+      {
+       "trials": 24,
+       "mentions": 7
+      },
+      {
+       "trials": 24,
+       "mentions": 2
+      }
+     ]
+    },
+    {
+     "id": "serpapi/google-ai-overview",
+     "name": "Google AI Overviews",
+     "cells": [
+      {
+       "trials": 24,
+       "mentions": 2
+      },
+      {
+       "trials": 24,
+       "mentions": 4
+      },
+      {
+       "trials": 24,
+       "mentions": 5
+      },
+      {
+       "trials": 24,
+       "mentions": 2
+      }
+     ]
+    },
+    {
+     "id": "serpapi/naver-ai-mode",
+     "name": "Naver AI Tab",
+     "cells": [
+      {
+       "trials": 24,
+       "mentions": 7
+      },
+      {
+       "trials": 24,
+       "mentions": 3
+      },
+      {
+       "trials": 24,
+       "mentions": 1
+      },
+      {
+       "trials": 24,
+       "mentions": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "products-home-lighting",
+   "name": "조명",
+   "url": "https://www.genrank.com/ko-kr/c/products-home-lighting",
+   "flips": 12,
+   "weeks": [
+    {
+     "week_start": "2026-11-08",
+     "methodology_version": "4.2"
+    },
+    {
+     "week_start": "2026-11-15",
+     "methodology_version": "4.3"
+    },
+    {
+     "week_start": "2026-11-22",
+     "methodology_version": "4.3"
+    },
+    {
+     "week_start": "2026-11-29",
+     "methodology_version": "4.3"
+    },
+    {
+     "week_start": "2026-12-06",
+     "methodology_version": "7.0"
+    },
+    {
+     "week_start": "2026-12-13",
+     "methodology_version": "7.1"
+    },
+    {
+     "week_start": "2026-12-20",
+     "methodology_version": "7.2"
+    },
+    {
+     "week_start": "2026-12-27",
+     "methodology_version": "7.3"
+    }
+   ],
+   "brands": [
+    {
+     "id": "19183c7d-6ad6-4429-8d5f-ffd227b496bb",
+     "slug": "이케아",
+     "name": "이케아",
+     "ranks": [
+      2,
+      2,
+      2,
+      4,
+      4,
+      4,
+      2,
+      2
+     ],
+     "scores": [
+      57.6946,
+      51.5714,
+      49.5903,
+      36.9559,
+      42.5797,
+      46.342,
+      69.5248,
+      70.8531
+     ]
+    },
+    {
+     "id": "31f7b72f-2f71-4aaa-8e5f-93f82e04f6f2",
+     "slug": "루이스폴센",
+     "name": "루이스폴센",
+     "ranks": [
+      5,
+      5,
+      4,
+      2,
+      2,
+      2,
+      3,
+      3
+     ],
+     "scores": [
+      40.8495,
+      32.7177,
+      41.6781,
+      41.6192,
+      47.2533,
+      63.0036,
+      59.5673,
+      63.2639
+     ]
+    },
+    {
+     "id": "28552fa6-e6c1-4a3c-91ab-364891d4b64e",
+     "slug": "아르테미데",
+     "name": "아르테미데",
+     "ranks": [
+      7,
+      3,
+      3,
+      3,
+      5,
+      3,
+      4,
+      4
+     ],
+     "scores": [
+      37.9706,
+      48.9954,
+      42.3117,
+      37.1279,
+      40.8795,
+      46.4951,
+      53.2814,
+      51.4363
+     ]
+    },
+    {
+     "id": "0dd62e8e-461a-476a-b264-8d2827c2ce11",
+     "slug": "스피아노",
+     "name": "스피아노",
+     "ranks": [
+      24,
+      10,
+      6,
+      5,
+      3,
+      5,
+      5,
+      7
+     ],
+     "scores": [
+      16.5853,
+      24.312,
+      28.2076,
+      35.8944,
+      46.4137,
+      36.9663,
+      36.5814,
+      31.563
+     ]
+    }
+   ],
+   "window": {
+    "from_week": "2026-12-06",
+    "to_week": "2026-12-27"
+   },
+   "ais": [
+    {
+     "id": "openai/gpt-6-luna",
+     "name": "GPT-6 Luna",
+     "cells": [
+      {
+       "trials": 32,
+       "mentions": 4
+      },
+      {
+       "trials": 32,
+       "mentions": 3
+      },
+      {
+       "trials": 32,
+       "mentions": 3
+      },
+      {
+       "trials": 32,
+       "mentions": 3
+      }
+     ]
+    },
+    {
+     "id": "serpapi/naver-ai-overview",
+     "name": "Naver AI Briefing",
+     "cells": [
+      {
+       "trials": 32,
+       "mentions": 5
+      },
+      {
+       "trials": 32,
+       "mentions": 4
+      },
+      {
+       "trials": 32,
+       "mentions": 4
+      },
+      {
+       "trials": 32,
+       "mentions": 1
+      }
+     ]
+    },
+    {
+     "id": "anthropic/claude-haiku-5.5",
+     "name": "Claude Haiku 5.5",
+     "cells": [
+      {
+       "trials": 32,
+       "mentions": 2
+      },
+      {
+       "trials": 32,
+       "mentions": 1
+      },
+      {
+       "trials": 32,
+       "mentions": 2
+      },
+      {
+       "trials": 32,
+       "mentions": 2
+      }
+     ]
+    },
+    {
+     "id": "google/gemini-3.5-flash-lite",
+     "name": "Gemini 3.5 Flash-Lite",
+     "cells": [
+      {
+       "trials": 32,
+       "mentions": 5
+      },
+      {
+       "trials": 32,
+       "mentions": 6
+      },
+      {
+       "trials": 32,
+       "mentions": 3
+      },
+      {
+       "trials": 32,
+       "mentions": 3
+      }
+     ]
+    },
+    {
+     "id": "serpapi/google-ai-overview",
+     "name": "Google AI Overviews",
+     "cells": [
+      {
+       "trials": 32,
+       "mentions": 2
+      },
+      {
+       "trials": 32,
+       "mentions": 3
+      },
+      {
+       "trials": 32,
+       "mentions": 3
+      },
+      {
+       "trials": 32,
+       "mentions": 1
+      }
+     ]
+    },
+    {
+     "id": "serpapi/naver-ai-mode",
+     "name": "Naver AI Tab",
+     "cells": [
+      {
+       "trials": 32,
+       "mentions": 4
+      },
+      {
+       "trials": 32,
+       "mentions": 2
+      },
+      {
+       "trials": 32,
+       "mentions": 3
+      },
+      {
+       "trials": 32,
+       "mentions": 2
       }
      ]
     }
