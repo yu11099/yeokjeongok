@@ -300,7 +300,11 @@
      "slug": "sneakers-offer-value-money-ko",
      "text": "가성비 좋은 스니커즈는?"
     }
-   ]
+   ],
+   "fact": {
+    "title": "AI 6곳이 모두 말한 이름은 50개 중 2개뿐",
+    "proof": "호카 본디 9, 아디다스 Samba OG. 최근 4주"
+   }
   },
   {
    "key": "places-travel-mountains",
@@ -598,7 +602,11 @@
      "slug": "travel-mountains-best-general-2",
      "text": "겨울 눈꽃 산행하기 좋은 산 어디야?"
     }
-   ]
+   ],
+   "fact": {
+    "title": "AI 6곳 중 Claude Haiku 5.5만 말한 이름, 계룡산",
+    "proof": "Claude Haiku 5.5 20번 중 6번, 나머지 5곳 100번 중 0번. 최근 4주"
+   }
   },
   {
    "key": "products-fashion-bags",
@@ -896,7 +904,11 @@
      "slug": "fashion-bags-best-cross-bags",
      "text": "여행용 미니 크로스백 추천해 줘"
     }
-   ]
+   ],
+   "fact": {
+    "title": "스탠드오일, 거의 Gemini 3.5 Flash-Lite만 말했다",
+    "proof": "Gemini 3.5 Flash-Lite 32번 중 10번, 나머지 5곳 160번 중 7번. 최근 4주"
+   }
   },
   {
    "key": "products-home-vacuums",
@@ -1194,7 +1206,11 @@
      "slug": "home-vacuums-best-wet-dry-mop",
      "text": "물걸레 청소기 괜찮은 거 추천해 줘"
     }
-   ]
+   ],
+   "fact": {
+    "title": "클래파 미니 핸디스틱 청소기, 거의 Naver AI Tab만 말했다",
+    "proof": "Naver AI Tab 32번 중 9번, 나머지 5곳 160번 중 2번. 최근 4주"
+   }
   },
   {
    "key": "products-electronics-peripherals",
@@ -1492,7 +1508,11 @@
      "slug": "electronics-peripherals-best-general-3",
      "text": "손목 편한 버티컬 마우스 추천해 줘"
     }
-   ]
+   ],
+   "fact": {
+    "title": "AI 6곳이 모두 말한 이름은 50개 중 4개뿐",
+    "proof": "Lift, MK295, 로지텍 MX Vertical, Logitech G Pro X Superlight 2. 최근 4주"
+   }
   },
   {
    "key": "products-home-lighting",
@@ -1790,7 +1810,11 @@
      "slug": "budget-friendly-home-lighting-options-ko",
      "text": "가성비 좋은 조명은?"
     }
-   ]
+   ],
+   "fact": {
+    "title": "AI 6곳 중 Claude Haiku 5.5만 말한 이름, 솜솜스퀘어 3색 LED 원형 스탠드",
+    "proof": "Claude Haiku 5.5 32번 중 5번, 나머지 5곳 160번 중 0번. 최근 4주"
+   }
   }
  ]
 }

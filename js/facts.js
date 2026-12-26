@@ -55,3 +55,24 @@ export function loner(wide) {
 export const agreed = wide => ({ names: wide.rows.filter(r => r.mentions.every(n => n > 0)), of: wide.rows.length });
 /** 8주 전 상위 10개 가운데 지금도 상위 10개인 이름 수. */
 export const survivors = wide => ({ stay: wide.first.filter(id => wide.last.includes(id)).length, of: wide.first.length });
+
+/** 곡마다 가장 의외인 사실 하나. { title, proof, value } */
+export function surprise(song, wide) {
+  const list = [], r = rivals(song);
+  if (r) list.push({ value: .3 + r.n * .03, title: `${r.a.name} ⇄ ${r.b.name}, 8주 동안 ${r.n}번 자리바꿈`, proof: `${r.a.ranks.join(' ')}위 / ${r.b.ranks.join(' ')}위` });
+  if (wide) {
+    const l = loner(wide), a = agreed(wide), s = survivors(wide), others = wide.ais.length - 1;
+    if (l) list.push({
+      value: (l.rest === 0 ? .9 : .5) + l.gap * .4,
+      title: l.rest === 0 ? `AI ${wide.ais.length}곳 중 ${l.top.ai}만 말한 이름, ${l.row.name}` : `${l.row.name}, 거의 ${l.top.ai}만 말했다`,
+      proof: `${l.top.ai} ${l.top.trials}번 중 ${l.top.n}번, 나머지 ${others}곳 ${l.restTrials}번 중 ${l.rest}번. 최근 4주`,
+    });
+    if (a.of >= 30) list.push({
+      value: 1.05 - a.names.length * .08,
+      title: `AI ${wide.ais.length}곳이 모두 말한 이름은 ${a.of}개 중 ${a.names.length ? a.names.length + '개뿐' : '하나도 없다'}`,
+      proof: a.names.length ? `${a.names.slice(0, 4).map(n => n.name).join(', ')}. 최근 4주` : '최근 4주',
+    });
+    if (s.of === 10) list.push({ value: 1 - s.stay * .06, title: `8주 전 상위 10개 중 ${s.of - s.stay}개가 밀려났다`, proof: `그대로 남은 이름 ${s.stay}개` });
+  }
+  return list.sort((x, y) => y.value - x.value);
+}

@@ -3,23 +3,27 @@
 //   node scripts/build.mjs --og     공유 그림까지 (@resvg/resvg-js 필요)
 import { readFile, writeFile, rm, mkdir } from 'node:fs/promises';
 import { overtakes } from '../js/chart.js';
-import { braid, esc, day, COLORS } from '../js/braid.js';
-import { rivals, steady, leap, split } from '../js/facts.js';
+import { braid, esc, day, file, COLORS } from '../js/braid.js';
+import { rivals, steady, leap, split, surprise } from '../js/facts.js';
 
 const SITE = 'https://yu11099.github.io/yeokjeongok/', GR = 'https://www.genrank.com/ko-kr/';
 const root = new URL('../', import.meta.url), at = p => new URL(p, root);
 const data = JSON.parse(await readFile(at('data/songs.json'), 'utf8'));
+const wide = await readFile(at('data/wide.json'), 'utf8').then(JSON.parse).catch(() => null);
+const found = new Map(data.songs.map(s => [s, surprise(s, wide?.week_start === data.week_start ? wide.songs[s.key] : null)]));
+// 결과 화면이 읽을 곡별 대표 사실을 songs.json에 함께 적는다.
+data.songs.forEach(s => { const f = found.get(s)[0]; s.fact = f && { title: f.title, proof: f.proof }; });
+await writeFile(at('data/songs.json'), JSON.stringify(data, null, 1) + '\n');
 const real = data.source === 'genrank';
 const short = iso => iso.split('-').slice(1).map(Number).join('.');
 const flips = s => s.weeks.reduce((n, _, w) => n + overtakes(s.brands, w).length, 0);
-const file = slug => slug.replace(/[^\p{L}\p{N}-]+/gu, '-');
 const brandUrl = b => `${GR}e/${encodeURIComponent(b.slug)}`;
 const link = b => real ? `<a href="${brandUrl(b)}">${esc(b.name)}</a>` : esc(b.name);
 const credit = s => real ? `<a href="${s.url}">출처: GenRank.com ${esc(s.name)}</a> ${day(data.week_start)} 주 측정` : '연습용 가상 데이터';
 
 /** 사실 한 줄과 그 근거. */
 function facts(s) {
-  const r = rivals(s), l = leap(s), p = split(s), t = steady(s), out = [];
+  const r = rivals(s), l = leap(s), p = split(s), t = steady(s), out = found.get(s).filter(x => !x.title.includes('⇄')).slice(0, 3).map(x => [esc(x.title), esc(x.proof)]);
   if (r) out.push([`${esc(r.a.name)} ⇄ ${esc(r.b.name)}, 8주 동안 ${r.n}번 자리바꿈`, `${link(r.a)} ${r.a.ranks.join(' · ')}위<br>${link(r.b)} ${r.b.ranks.join(' · ')}위`]);
   if (p) out.push([`AI마다 가장 갈린 이름은 ${esc(p.brand.name)}`, `${esc(p.hi.name)} 답변 ${p.hi.trials}개 중 ${p.hi.mentions}번, ${esc(p.lo.name)} 답변 ${p.lo.trials}개 중 ${p.lo.mentions}번. 최근 4주. ${link(p.brand)}`]);
   if (l) out.push([`${esc(l.brand.name)}, 한 주 만에 ${l.from}위에서 ${l.to}위`, `${day(l.week)} 주. ${link(l.brand)}`]);
@@ -116,7 +120,7 @@ const week = `<!--week-->
 <section id="week">
 <h2>지난주와 다른 답</h2>
 <p>AI에게 뭘 살지 물었는데 지난주와 답이 달랐다면. ${real ? day(data.week_start) + ' 주까지 ' : ''}8주 동안 뒤집힌 순간입니다.</p>
-${data.songs.map((s, i) => { const r = rivals(s); return `<article style="--c:${COLORS[i % 4]}"><h3><a href="s/${s.key}/">${esc(s.name)}</a><b>${flips(s)}</b></h3><p>${r ? `${link(r.a)} ⇄ ${link(r.b)} ${r.n}번` : ''}</p><p class="src">${real ? `<a href="${s.url}">출처: GenRank.com</a> ${day(data.week_start)} 주` : '가상 데이터'}</p></article>`; }).join('\n')}
+${data.songs.map((s, i) => { return `<article style="--c:${COLORS[i % 4]}"><h3><a href="s/${s.key}/">${esc(s.name)}</a><b>${flips(s)}</b></h3><p>${s.fact ? `<strong>${esc(s.fact.title)}</strong><br>${esc(s.fact.proof)}` : ''}</p><p class="src">${real ? `<a href="${s.url}">출처: GenRank.com</a> ${day(data.week_start)} 주` : '가상 데이터'}</p></article>`; }).join('\n')}
 </section>
 <!--/week-->`;
 const home = await readFile(at('index.html'), 'utf8');

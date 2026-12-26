@@ -1,5 +1,6 @@
 /* 네 브랜드의 색이 화면을 채운다. 조작부는 전부 같은 테두리, 같은 간격(8), 같은 높이(56)를 쓴다. */
 @font-face{font-family:"Gasoek One";src:url(../fonts/title.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Gasoek Full";src:url(../fonts/GasoekOne.woff2) format("woff2");font-display:swap}
 :root{color-scheme:light;--ink:#17141c;--red:#ff5130;--blue:#2f5bff;--yellow:#ffc61a;--star:#ffe14d;--h:56px;--show:"Gasoek One","IBM Plex Sans KR",sans-serif}
 *{box-sizing:border-box;min-width:0;margin:0}
 html,body{height:100%}
@@ -46,11 +47,12 @@ a{color:inherit;text-underline-offset:3px}
 /* 첫 화면 아래로 내리면 나오는 이번 주 기록 */
 #week{position:relative;background:#fff;border-top:3px solid var(--ink);padding:28px max(16px,calc(50vw - 464px)) 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px}
 #week h2,#week>p{grid-column:1/-1}
-#week h2{font:400 34px/1.1 var(--show)}
+#week h2{font:400 34px/1.1 "Gasoek Full",sans-serif}
 #week article{border:3px solid var(--ink);padding:14px;background:var(--c)}
 #week article h3{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:20px;line-height:1.2}
 #week article b{font:400 34px/1 var(--show)}
 #week article p{background:#fff;padding:6px 8px;margin-top:8px;font-size:15px}
+#week article strong{font-size:16px;line-height:1.35}
 #week .src{font-size:13px}
 body:not(.home) #week{display:none}
 #hud{max-width:520px;margin:auto;position:fixed;inset:0 0 auto;background:var(--ink);color:#fff;pointer-events:none}
@@ -82,7 +84,7 @@ body:not(.home) #week{display:none}
 @keyframes blink{50%{opacity:0}}
 #about{font-size:13px;margin-top:4px}
 
-#result{background:#fff;min-height:560px;max-width:520px}
+#result{background:#fff;height:auto;min-height:100%;max-width:520px}
 .score{background:var(--yellow);border-bottom:3px solid var(--ink);padding:28px 16px 24px;text-align:center;position:relative}
 .score p{font-weight:700;font-size:18px}
 .score strong{display:block;font:400 clamp(52px,17vw,84px)/1.15 var(--show)}
@@ -96,7 +98,15 @@ dl div+div{border-left:3px solid var(--ink)}
 dt{font-size:13px}
 dd{font:400 26px/1.2 var(--show)}
 #braid{flex:1;display:grid;place-items:center;padding:16px}
-#braid svg{width:100%;height:auto;max-height:38vh}
+#braid svg{width:100%;height:auto;max-height:27vh}
+#keep{border:0;padding:0 16px 14px}
+#keep legend{width:100%;text-align:center;font-size:14px;padding-bottom:6px}
+#keep div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#keep button{height:52px;padding:2px;font-size:13px;line-height:1.15;overflow-wrap:anywhere;opacity:.95}
+#keep button:nth-child(2){color:#fff}
+#keep [aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}
+#watch{display:flex;align-items:center;gap:10px;background:var(--star);border:3px solid var(--ink);border-bottom:0;padding:9px 14px;font-weight:700;text-decoration:none;font-size:15px}
+#watch i{width:16px;height:16px;border:3px solid var(--ink);flex:none}
 #found{padding:0 16px 14px;text-align:center;font-weight:700}
 #found small{display:block;font-weight:500;font-size:14px}
 #result .go .main{flex:1 1 0;width:auto}

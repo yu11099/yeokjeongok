@@ -4,6 +4,8 @@ import { orderOf, overtakes } from './chart.js';
 export const COLORS = ['#ff5130', '#2f5bff', '#ffc61a', '#12b5a0'];
 const INK = '#17141c';
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+/** 이름 페이지의 폴더 이름 */
+export const file = slug => slug.replace(/[^\p{L}\p{N}-]+/gu, '-');
 export const day = iso => { const [, m, d] = iso.split('-').map(Number); return `${m}월 ${d}일`; };
 
 /** marks: 역전마다 잡았는지(true/false/null). 없으면 표시하지 않는다. */

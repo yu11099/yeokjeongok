@@ -3,8 +3,7 @@ import { Score, STARS, BONUS, LIVES } from './score.js';
 import { assign, parse, usable, name as keyName } from './keys.js';
 import { Band } from './audio.js';
 import { Stage } from './stage.js';
-import { braid, esc, day } from './braid.js';
-import { rivals } from './facts.js';
+import { braid, esc, day, file, COLORS } from './braid.js';
 
 const $ = id => document.getElementById(id);
 const band = new Band();
@@ -47,6 +46,7 @@ function ready() {
   pick(Math.max(0, data.songs.findIndex(s => s.key === location.hash.slice(1))), true);
   const alone = data.songs.length < 2;
   $('prev').disabled = $('next').disabled = alone;
+  watch();
   $('ready').hidden = $('set').hidden = false;
 }
 
@@ -194,7 +194,7 @@ function hud(t) {
   $('gauge').setAttribute('aria-label', full ? '보너스 타임' : `별 ${score.stars}개, ${STARS}개를 모으면 보너스 타임`);
 }
 
-function home() { band.stop(); mode = 'home'; chart = buildChart(song, level()); record(); show('home'); }
+function home() { band.stop(); mode = 'home'; chart = buildChart(song, level()); record(); watch(); show('home'); }
 
 // ── 결과 ───────────────────────────────────────────────
 function finish(out = false) {
@@ -211,10 +211,33 @@ function finish(out = false) {
   $('rCombo').textContent = score.best;
   $('rFlip').textContent = `${r.flips.filter(f => f.caught).length}/${r.flips.length}`;
   $('braid').innerHTML = braid(song, r.flips.map(f => f.caught));
-  const v = rivals(song);
-  $('found').innerHTML = v ? `${esc(v.a.name)} ⇄ ${esc(v.b.name)}, ${v.n}번 자리바꿈<small>${esc(v.a.ranks.join(' '))}위 / ${esc(v.b.ranks.join(' '))}위</small>` : '';
+  $('found').innerHTML = song.fact ? `${esc(song.fact.title)}<small>${esc(song.fact.proof)}</small>` : '';
+  keep();
   $('more').href = `s/${song.key}/`;
   $('copy').querySelector('use').setAttribute('href', '#i-copy');
+}
+
+// 지켜볼 이름 하나를 기억해 두고, 새 주가 나오면 첫 화면에서 순위 변화를 보여 준다.
+const nextDay = () => day(new Date(Date.parse(data.week_start) + 8 * 864e5).toISOString().slice(0, 10));   // 갱신하는 월요일
+function watching() { try { const w = JSON.parse(store.get('watch')); return w && w.id && w.name ? w : null; } catch { return null; } }
+function keep() {
+  const w = watching();
+  $('keep').querySelector('legend').textContent = w && song.brands.some(b => b.id === w.id) ? `${nextDay()} 첫 화면에서 순위를 알려 줍니다` : '다음 주에 볼 이름';
+  $('keep').querySelector('div').replaceChildren(...song.brands.map((b, i) => {
+    const x = document.createElement('button'), on = w?.id === b.id;
+    x.textContent = b.name; x.style.background = COLORS[i]; x.setAttribute('aria-pressed', on);
+    x.onclick = () => { store.set('watch', on ? '' : JSON.stringify({ id: b.id, name: b.name, slug: b.slug, key: song.key, rank: b.ranks.at(-1), week: data.week_start })); keep(); };
+    return x;
+  }));
+}
+function watch() {
+  const w = watching(), s = w && data.songs.find(x => x.key === w.key), i = s ? s.brands.findIndex(b => b.id === w.id) : -1;
+  $('watch').hidden = !w;
+  if (!w) return;
+  const now = i < 0 ? null : s.brands[i].ranks.at(-1), fresh = w.week !== data.week_start;
+  $('watch').firstChild.style.background = i < 0 ? '#fff' : COLORS[i];
+  $('watch').lastChild.textContent = now === null ? `${w.name}, 이번 주 순위 보기` : fresh ? `${w.name} ${w.rank}위 → ${now}위` : `${w.name} ${now}위, ${nextDay()}에 다시`;
+  $('watch').href = now === null ? `https://www.genrank.com/ko-kr/e/${encodeURIComponent(w.slug)}` : `s/${w.key}/${encodeURIComponent(file(w.slug))}/`;
 }
 
 // ── 입력 ───────────────────────────────────────────────

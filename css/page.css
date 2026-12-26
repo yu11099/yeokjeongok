@@ -1,5 +1,4 @@
 /* 곡과 이름마다 열리는 정적 페이지. 게임과 같은 색, 같은 테두리를 쓴다. */
-@font-face{font-family:"Gasoek Full";src:url(../fonts/GasoekOne.woff2) format("woff2");font-display:swap}
 .doc{--show:"Gasoek Full","IBM Plex Sans KR",sans-serif;background:var(--yellow);overflow-y:auto}
 .doc header{display:block;flex:none;background:var(--ink);padding:10px 16px;text-align:left}
 .logo{font:400 28px/1.3 var(--show);color:#fff;text-decoration:none}
