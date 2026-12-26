@@ -89,7 +89,7 @@ async function begin(listen) {
   $('status').textContent = '';
   band.start(chart);
   if (auto) chart.notes.forEach(n => band.play(n, n.t));
-  stage.clear(); hearts(true); mode = 'play'; show('hud'); scrollTo(0, 0);
+  stage.clear(); hearts(true); mode = 'play'; show('hud'); document.activeElement?.blur(); scrollTo(0, 0);
 }
 
 const clock = () => band.now() - offset / 1000;
@@ -116,6 +116,9 @@ function hurt(lane, t) {
   chart.notes.forEach(n => { n.hit ??= n.t < t ? 'miss' : 'rest'; });
   setTimeout(() => { if (mode === 'over') finish(true); }, 1100);
 }
+
+/** 점수가 깎이는 순간 숫자가 붉게 눌린다. */
+function dip() { $('points').getAnimations().forEach(a => a.cancel()); if (!calm) $('points').animate([{ color: '#ff5130', scale: .8 }, {}], 350); }
 
 function hearts(reset) {
   const box = $('lives');
@@ -154,8 +157,10 @@ function frame() {
     if (n.t > t + .01) break;
     if (n.hit) continue;
     if (auto) { n.hit = 'perfect'; strike(n, n.lane, t); }
-    else if (t - n.t > WINDOW.good && score.pass(n, t)) {
-      stage.miss(); band.crack();
+    else if (t - n.t > WINDOW.good) {
+      const lost = score.pass(n, t);
+      if (lost === null) continue;
+      stage.miss(n.lane, lost); band.crack(); if (lost) dip();
       if (score.strict) { hurt(n.lane, t); if (mode !== 'play') return; }
     }
   }
@@ -220,10 +225,15 @@ function braid(flips) {
 }
 
 // ── 입력 ───────────────────────────────────────────────
-$('stage').addEventListener('pointerdown', e => { e.preventDefault(); press(Math.max(0, Math.min(3, Math.floor(e.clientX / stage.w * 4)))); });
+$('stage').addEventListener('pointerdown', e => { e.preventDefault(); press(stage.laneOf(e.clientX)); });
 addEventListener('keydown', e => {
   const i = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'].indexOf(e.code);
   if (i >= 0 && !e.repeat) press(i);
+  if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat && document.activeElement === document.body && $('panel').hidden) {
+    e.preventDefault();
+    if (mode === 'home' && data?.songs?.length) begin(false); else if (mode === 'result') begin(false); else if (mode === 'paused') $('resume').onclick();
+  }
+  if (mode === 'home' && document.activeElement === document.body && song && $('panel').hidden) { if (e.code === 'ArrowLeft') pick(index - 1); if (e.code === 'ArrowRight') pick(index + 1); }
   if (e.code === 'Escape') { if (mode === 'play') halt(); else if (!$('panel').hidden) $('close').onclick(); }
 });
 async function halt() { if (mode !== 'play') return; mode = 'paused'; await band.ctx.suspend(); $('paused').hidden = false; }

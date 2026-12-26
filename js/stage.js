@@ -5,7 +5,8 @@ export const COLORS = ['#ff5130', '#2f5bff', '#ffc61a', '#12b5a0'];
 const INK = '#17141c', WHITE = '#fff', STAR = '#ffe14d', FLIP = '#ff2e93';   // FLIP: 역전 타일에만 쓰는 색
 const ON = [INK, WHITE, INK, INK];
 const TITLE = '"Gasoek One","IBM Plex Sans KR",sans-serif', BODY = '"IBM Plex Sans KR",sans-serif';
-const MAX_BITS = 220;
+const MAX_BITS = 220, FIELD = 520;   // FIELD: 넓은 화면에서 연주하는 폭
+const KEYS = matchMedia('(hover:hover) and (pointer:fine)').matches ? ['D', 'F', 'J', 'K'] : null;
 
 export class Stage {
   constructor(canvas, calm) {
@@ -18,9 +19,14 @@ export class Stage {
   }
   fit() {
     const d = Math.min(2, devicePixelRatio || 1);
-    this.w = this.cv.clientWidth; this.h = this.cv.clientHeight;
-    this.cv.width = this.w * d; this.cv.height = this.h * d; this.g.setTransform(d, 0, 0, d, 0, 0);
+    this.full = this.cv.clientWidth; this.h = this.cv.clientHeight;
+    this.cv.width = this.full * d; this.cv.height = this.h * d; this.g.setTransform(d, 0, 0, d, 0, 0); this.frame(this.playing);
   }
+  /** 첫 화면은 전체 폭, 연주 중에는 가운데 FIELD 폭만 쓴다. */
+  frame(playing) {
+    this.playing = playing; this.w = playing ? Math.min(FIELD, this.full) : this.full; this.x0 = (this.full - this.w) / 2;
+  }
+  laneOf(x) { return Math.max(0, Math.min(3, Math.floor((x - this.x0) / this.col))); }
   get line() { return this.h - Math.min(132, this.h * .19); }
   get col() { return this.w / 4; }
 
@@ -50,7 +56,10 @@ export class Stage {
   }
   empty(lane) { this.press[lane] = 1; }
   hurt(lane) { this.pain = 1; this.shake = 16; this.bad[lane] = 1; }
-  miss() { this.shake = Math.max(this.shake, 2); }
+  miss(lane, lost) {
+    this.shake = Math.max(this.shake, 4);
+    if (lost) this.words.push({ x: (lane + .5) * this.col, y: this.line - 30, life: .9, a: '-' + lost, lost: true });
+  }
   shout(text) { this.words = this.words.filter(r => !r.mid); this.words.push({ x: this.w / 2, y: this.h * .46, life: 1.5, a: text, big: true, mid: true }); this.wash = 1; this.shake = 10; }
 
   shatter(x, y, color, n, power, stars) {
@@ -77,10 +86,13 @@ export class Stage {
   // ── 한 장면 ───────────────────────────────────────
   draw(song, chart, t, playing, state = {}) {
     this.step();
+    if (this.playing !== playing) this.frame(playing);
     const { g, w, h, col, line } = this, here = travel(chart, t), bonus = state.bonus || 0;
     const yOf = n => line - (travel(chart, n) - here) * h, time = y => timeAt(chart, here + (line - y) / h);
+    g.fillStyle = INK; g.fillRect(0, 0, this.full, h);
+    g.save(); g.translate(this.x0, 0);
+    if (this.x0) { g.beginPath(); g.rect(0, 0, w, h); g.clip(); }
     g.save();
-    g.fillStyle = INK; g.fillRect(0, 0, w, h);
     if (this.shake > .3 && !this.calm) g.translate((Math.random() - .5) * this.shake, (Math.random() - .5) * this.shake);
 
     if (this.zoom && !this.calm) { const z = 1 + this.zoom * .045; g.translate(w / 2, line); g.scale(z, z); g.translate(-w / 2, -line); }
@@ -142,6 +154,7 @@ export class Stage {
     if (edge > 0) { g.globalAlpha = edge; g.lineWidth = 26; g.strokeStyle = '#d40022'; g.strokeRect(0, 0, w, h); g.globalAlpha = 1; }
     if (this.pain > 0) { g.globalAlpha = this.pain * .3; g.fillStyle = '#d40022'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
     if (this.wash > 0) { g.globalAlpha = this.wash * .55; g.fillStyle = STAR; g.fillRect(0, 0, w, h); g.globalAlpha = 1; }
+    g.restore();
   }
 
   /** 마디 선에 붙는 날짜나 AI 이름 */
@@ -226,7 +239,9 @@ export class Stage {
         continue;
       }
       g.fillStyle = p > .4 ? INK : ON[b];
-      this.label(song.brands[b].name, x + col / 2, top + sink + tall / 2 - 4, col - 18);
+      const mid = top + sink + tall / 2 - 4;
+      this.label(song.brands[b].name, x + col / 2, KEYS ? mid + 18 : mid, col - 18);
+      if (KEYS) { g.font = `700 26px ${BODY}`; g.fillText(KEYS[Math.round(at)], x + col / 2, mid - 16); }
     }
   }
 
@@ -249,7 +264,7 @@ export class Stage {
       g.globalAlpha = Math.min(1, r.life * 1.6);
       const size = r.flip ? 38 + Math.max(0, r.life - 1.2) * 50 : r.mid ? Math.min(52, this.w * .13) : r.big ? 26 : 20;
       const x = Math.max(size * 1.6, Math.min(this.w - size * 1.6, r.x));
-      this.outlined(r.a, x, r.y, `700 ${size}px ${BODY}`, 7, r.flip ? '#ff9ccb' : r.big ? STAR : WHITE);
+      this.outlined(r.a, x, r.y, `700 ${size}px ${BODY}`, 7, r.lost ? '#ff8a80' : r.flip ? '#ff9ccb' : r.big ? STAR : WHITE);
     }
     g.globalAlpha = 1;
   }

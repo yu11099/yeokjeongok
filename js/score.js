@@ -3,6 +3,7 @@ import { BAR } from './chart.js';
 
 export const STARS = 5;            // 별 타일 다섯 개를 모으면
 export const BONUS = BAR * 2;      // 두 마디 동안 보너스 타임
+const MISS = 50;                   // 놓친 타일 하나에 잃는 점수(단계만큼 곱한다)
 const GRACE = .8;                  // 끝난 직후에는 두드리던 손을 봐준다
 export const LIVES = 5;
 const SAFE = .7;                   // 목숨을 잃은 직후, 한 번의 실수로 두 개를 잃지 않게
@@ -39,9 +40,12 @@ export class Score {
     return true;
   }
 
-  /** 지나간 타일. 보너스 타임이면 콤보가 끊기지 않는다. */
+  /** 지나간 타일. 잃은 점수를 돌려준다. 보너스 타임이면 null이고 콤보도 끊기지 않는다. */
   pass(note, t) {
-    if (this.inBonus(note.t) || (t >= this.from && t < this.until + GRACE)) { note.hit = 'free'; return false; }
-    note.hit = 'miss'; this.combo = 0; return true;
+    if (this.inBonus(note.t) || (t >= this.from && t < this.until + GRACE)) { note.hit = 'free'; return null; }
+    note.hit = 'miss'; this.combo = 0;
+    const lost = Math.min(this.points, MISS * ((note.stage ?? 0) + 1));
+    this.points -= lost;
+    return lost;
   }
 }
