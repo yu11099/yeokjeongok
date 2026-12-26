@@ -4,65 +4,83 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>역전곡</title>
-<meta name="claude:search" content="A one-minute Korean rhythm game. Four coloured ribbons are brands, eight weeks of ranking history become the song, and when one brand overtakes another their lanes swap places. Tap falling tiles on a phone or press D F J K; it speeds up, and star tiles open a bonus time. Includes a listen-only mode and a results page of every overtake.">
+<meta name="claude:search" content="A one-minute Korean rhythm game. Four coloured ribbons are brands, eight weeks of ranking history become the song, and when one brand overtakes another their lanes swap places. Tap falling tiles or press D F J K; it speeds up, and star tiles open a bonus time. A pared-back start screen, icon controls and a one-screen result.">
 <meta name="description" content="지난 8주 동안 AI 추천 순위가 뒤집힌 순간을 손으로 치는 1분 리듬게임. 순위가 바뀌면 줄도 자리를 바꿉니다.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<canvas id="stage" aria-label="네 줄 리듬게임 화면"></canvas>
+<canvas id="stage" aria-label="네 줄 리듬게임. 키보드는 D, F, J, K"></canvas>
+
+<svg hidden>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3v18l15-9z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M16 3v18L5 12z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M8 3v18l11-9z"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M2 6h9V3h5v3h6v3h-6v3h-5V9H2zM2 15h4v-3h5v3h11v3H11v3H6v-3H2z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 2 2 11h3v10h5v-6h4v6h5V11h3z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M12 2l6 6h-4v7h-4V8H6zM3 13h4v5h10v-5h4v9H3z"/></symbol>
+  <symbol id="i-done" viewBox="0 0 24 24"><path d="M9 20 2 13l3-3 4 4L19 4l3 3z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 2l7 7 7-7 3 3-7 7 7 7-3 3-7-7-7 7-3-3 7-7-7-7z"/></symbol>
+</svg>
 
 <main id="home">
-  <header>
-    <h1>역전곡</h1>
-    <p>지난 8주, AI가 추천한 순위가 뒤집힌 순간을 손으로 치는 1분 리듬게임</p>
-  </header>
-  <div class="sheet">
-    <p id="status" role="status">곡을 불러오는 중입니다</p>
-    <button id="retry" hidden>다시 불러오기</button>
+  <button id="set" class="icon" aria-label="설정" hidden><svg><use href="#i-set"/></svg></button>
+  <header><h1>역전곡</h1><p>AI 추천 순위로 치는 리듬게임</p></header>
+  <div class="dock">
+    <p id="status" role="status"></p>
+    <button id="retry" hidden>다시 시도</button>
     <div id="ready" hidden>
-      <fieldset id="songs"><legend>곡 고르기</legend></fieldset>
-      <fieldset id="levels"><legend>난이도</legend>
-        <label><input type="radio" name="level" value="easy" checked><span>보통</span></label>
-        <label><input type="radio" name="level" value="full"><span>어려움</span></label>
-      </fieldset>
-      <div class="go">
-        <button id="play" class="main">연주하기</button>
-        <button id="listen">듣기만</button>
+      <div class="pick">
+        <button id="prev" class="icon" aria-label="이전 곡"><svg><use href="#i-prev"/></svg></button>
+        <strong id="name" aria-live="polite"></strong>
+        <button id="next" class="icon" aria-label="다음 곡"><svg><use href="#i-next"/></svg></button>
       </div>
-      <p class="how">타일이 검은 선에 닿을 때 그 줄을 누르세요. 뒤로 갈수록 빨라지고 많아집니다.</p>
-      <ul class="kinds">
-        <li><i class="k star"></i>별 타일 4개를 모으면 보너스 타임. 아무 줄이나 마구 두드리세요</li>
-        <li><i class="k up"></i>다른 브랜드를 앞지른 순간. 점수 3배</li>
-      </ul>
-      <p class="how keys">키보드는 D, F, J, K</p>
-      <label class="sync">박자 맞추기 <output id="offOut">0</output>ms
-        <input id="off" type="range" min="-150" max="200" step="10" value="0"></label>
+      <div class="level" role="radiogroup" aria-label="난이도">
+        <label><input type="radio" id="lv-easy" name="level" value="easy" checked><span>보통</span></label>
+        <label><input type="radio" id="lv-full" name="level" value="full"><span>어려움</span></label>
+      </div>
+      <button id="play" class="main"><svg><use href="#i-play"/></svg>시작</button>
     </div>
-    <p id="source" class="source"></p>
+    <p class="source"></p>
   </div>
 </main>
 
 <div id="hud" hidden>
-  <div class="top"><span id="where"></span><b id="points">0</b><button id="quit" aria-label="그만하기">그만</button></div>
-  <i id="bar"></i><i id="gauge" role="img"></i>
-  <p id="call" aria-live="off"></p>
+  <i id="bar"></i>
+  <div class="top">
+    <span id="where"></span>
+    <b id="points">0</b>
+    <button id="pause" class="icon" aria-label="일시정지"><svg><use href="#i-pause"/></svg></button>
+  </div>
+  <i id="gauge" role="img"></i>
 </div>
 
-<div id="paused" hidden><div><p>잠시 멈췄습니다</p><button id="resume" class="main">이어서 하기</button><button id="leave">처음으로</button></div></div>
+<div id="paused" class="veil" hidden><div class="box">
+  <button id="resume" class="main"><svg><use href="#i-play"/></svg>계속</button>
+  <button id="leave">나가기</button>
+</div></div>
+
+<div id="panel" class="veil" hidden><div class="box" role="dialog" aria-label="설정">
+  <div class="line"><label for="off">박자 <output id="offOut">0</output>ms</label>
+  <button id="close" class="icon" aria-label="닫기"><svg><use href="#i-close"/></svg></button></div>
+  <input id="off" type="range" min="-150" max="200" step="10" value="0">
+  <button id="listen">자동 연주</button>
+  <p id="about"></p>
+</div></div>
 
 <main id="result" hidden>
-  <div class="score"><h2 id="rTitle"></h2><p><strong id="rScore"></strong></p><p id="rCount"></p></div>
-  <div class="sheet">
-    <h3>8주 동안의 자리바꿈</h3>
-    <div id="braid"></div>
-    <ul id="flips"></ul>
-    <h3>AI마다 달랐던 브랜드</h3>
-    <p id="split"></p>
-    <div class="go"><button id="again" class="main">다시 치기</button><button id="other">다른 곡</button></div>
-    <button id="copy">결과 복사하기</button>
-    <p id="rSource" class="source"></p>
+  <div class="score"><p id="rTitle"></p><strong id="rScore"></strong><em id="rBest" hidden>최고 기록</em></div>
+  <dl><div><dt>정확도</dt><dd id="rRate"></dd></div><div><dt>콤보</dt><dd id="rCombo"></dd></div><div><dt>역전</dt><dd id="rFlip"></dd></div></dl>
+  <div id="braid"></div>
+  <div class="foot">
+    <div class="go">
+      <button id="again" class="main"><svg><use href="#i-play"/></svg>다시</button>
+      <button id="other" class="icon" aria-label="처음으로"><svg><use href="#i-home"/></svg></button>
+      <button id="copy" class="icon" aria-label="결과 복사"><svg><use href="#i-copy"/></svg></button>
+    </div>
+    <p class="source"></p>
   </div>
 </main>
 <script type="module" src="js/main.js"></script>

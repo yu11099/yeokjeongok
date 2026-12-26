@@ -145,24 +145,3 @@ export function tally(chart) {
   });
   return { rate: all ? Math.round(((count.perfect + count.good * .6) / all) * 100) : 0, count, flips };
 }
-
-/** AI마다 언급률 차이가 가장 큰 브랜드. */
-export function mostSplit(song) {
-  let best = null;
-  song.brands.forEach((brand, b) => {
-    const r = song.ais.map(ai => ({ name: ai.name, ...ai.cells[b] })).filter(c => c.trials > 0);
-    if (r.length < 2) return;
-    r.sort((x, y) => y.mentions / y.trials - x.mentions / x.trials);
-    const hi = r[0], lo = r[r.length - 1];
-    const gap = hi.mentions / hi.trials - lo.mentions / lo.trials;
-    if (!best || gap > best.gap) best = { brand: brand.name, hi, lo, gap };
-  });
-  return best;
-}
-
-export function josa(word, withFinal, without) {
-  const c = word.charCodeAt(word.length - 1);
-  if (c >= 0xac00 && c <= 0xd7a3) return word + ((c - 0xac00) % 28 ? withFinal : without);
-  if (/[0-9]$/.test(word)) return word + ('013678'.includes(word.at(-1)) ? withFinal : without);
-  return word + (/[lmnr]$/i.test(word) ? withFinal : without);
-}

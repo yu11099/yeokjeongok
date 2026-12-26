@@ -25,13 +25,13 @@ export class Stage {
   get col() { return this.w / 4; }
 
   // ── 효과 ──────────────────────────────────────────
-  hit(note, lane, { gain, bonus }) {
+  hit(note, lane, bonus) {
     const x = (lane + .5) * this.col, y = this.line, sharp = note.hit === 'perfect', big = note.gold || note.star;
     this.press[lane] = 1; this.beam[lane] = sharp ? 1 : .6; this.bump = 1;
     this.shatter(x, y, COLORS[note.brand], big ? 26 : sharp ? 14 : 8, big ? 1.5 : 1, note.star || bonus);
     this.rings.push({ x, y, life: 1, r: big ? 1.7 : 1, c: note.star ? STAR : WHITE });
     if (big) { this.rings.push({ x, y, life: 1.25, r: 2.4, c: COLORS[note.brand] }); this.shake = 9; } else if (sharp) this.shake = Math.max(this.shake, 3);
-    this.words.push({ x, y: y - 46, life: 1, a: note.gold ? '역전!' : sharp ? '딱!' : '좋음', b: '+' + gain, big });
+    if (sharp || note.gold) this.words.push({ x, y: y - 46, life: 1, a: note.gold ? '역전!' : '딱!', big });
   }
   drum(lane) {
     const x = (lane + .5) * this.col;
@@ -83,7 +83,7 @@ export class Stage {
 
     if (bonus) this.rays(t);
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (const s of chart.sections) {
+    if (playing) for (const s of chart.sections) {
       const y = yOf(s.t);
       if (y < -120 || y > line + 60) continue;
       g.globalAlpha = .28; g.fillStyle = INK; g.fillRect(0, y - 1, w, 2);
@@ -111,8 +111,7 @@ export class Stage {
       this.tile((n.lane + .5) * col, y, n, bonus);
     }
 
-    g.fillStyle = INK; g.fillRect(-20, line - 4, w + 40, 8);
-    this.pads(song, chart, t, by, bonus);
+    if (playing) { g.fillStyle = INK; g.fillRect(-20, line - 4, w + 40, 8); this.pads(song, chart, t, by, bonus); }
     this.effects();
     g.restore();
     if (bonus) { g.lineWidth = 12; g.strokeStyle = STAR; g.strokeRect(0, 0, w, h); }
@@ -146,7 +145,7 @@ export class Stage {
     const { g, w, h } = this, size = Math.min(110, w * .26) * (1 + this.bump * .16);
     g.globalAlpha = .34 + this.bump * .3; g.lineJoin = 'round';
     this.outlined(String(combo), w / 2, h * .3, `400 ${size}px ${TITLE}`, 12);
-    this.outlined(times > 1 ? `콤보 · 점수 ${times}배` : '콤보', w / 2, h * .3 + size * .62, `700 18px ${BODY}`, 6);
+    if (times > 1) this.outlined(`×${times}`, w / 2, h * .3 + size * .7, `700 26px ${BODY}`, 6);
     g.globalAlpha = 1;
   }
   outlined(text, x, y, font, width, fill = WHITE) {
@@ -182,7 +181,6 @@ export class Stage {
       const size = r.mid ? Math.min(44, this.w * .11) : r.big ? 26 : 20;
       const x = Math.max(size * 1.6, Math.min(this.w - size * 1.6, r.x));
       this.outlined(r.a, x, r.y, `700 ${size}px ${BODY}`, 7, r.big ? STAR : WHITE);
-      if (r.b) this.outlined(r.b, x, r.y + size, `700 14px ${BODY}`, 5);
     }
     g.globalAlpha = 1;
   }

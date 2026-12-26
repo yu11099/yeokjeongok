@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { buildChart, laneAt, judge, tally, overtakes, josa, travel, timeAt, deal, BEAT } from '../js/chart.js';
+import { buildChart, laneAt, judge, tally, overtakes, travel, timeAt, deal, BEAT } from '../js/chart.js';
 
 const data = JSON.parse(await readFile(new URL('../data/songs.json', import.meta.url)));
 for (const song of data.songs) for (const level of ['easy', 'full']) test(`${song.key} ${level}`, () => {
@@ -24,5 +24,4 @@ test('다른 줄, 늦은 탭은 안 맞는다', () => {
   assert.equal(judge([{ t: 1, lane: 0 }], 0, 1.2), null);
 });
 test('역전 방향', () => assert.deepEqual(overtakes([{ ranks: [3, 1] }, { ranks: [2, 2] }], 1), [{ week: 1, up: 0, down: 1 }]));
-test('조사', () => { assert.equal(josa('구름면', '이', '가'), '구름면이'); assert.equal(josa('레고', '을', '를'), '레고를'); });
 test('비중대로 나눈다', () => { const d = deal([3, 1, 0, 0], 8); assert.equal(d.filter(x => x === 0).length, 6); assert.equal(d.filter(x => x === 2).length, 0); });
