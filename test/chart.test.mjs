@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { buildChart, laneAt, judge, tally, overtakes, travel, timeAt, stageAt, deal } from '../js/chart.js';
-import { cast } from '../js/tunes.js';
+import { cast, read } from '../js/tunes.js';
 
 const data = JSON.parse(await readFile(new URL('../data/songs.json', import.meta.url)));
 cast(data.songs);
@@ -16,7 +16,9 @@ for (const song of data.songs) for (const level of ['easy', 'full']) test(`${son
   c.notes.forEach(n => assert.equal(judge(c.notes, n.lane, n.t + .02), n));
   assert.equal(tally(c).rate, 100);
   const per = Array.from({ length: 8 }, (_, w) => c.notes.filter(n => n.week === w && !n.gold && n.ai === undefined).length);
-  per.forEach((n, w) => assert.ok(!w || n >= per[w - 1] - 1, '타일이 줄지 않는다 ' + per)); assert.ok(per[7] >= per[0] * 2, '끝은 처음의 두 배 이상 ' + per);
+  // 타일 수는 멜로디를 따라 오르내리지만, 후반이 전반보다 많다
+  const sum = a => a.reduce((x, y) => x + y, 0);
+  assert.ok(sum(per.slice(4)) >= sum(per.slice(0, 4)), String(per)); assert.ok(per.every(n => n >= 3 && n <= 24), String(per));
   const near = (lane, gap) => c.notes.some((n, i) => c.notes.slice(i + 1).some(m => (lane ? m.lane === n.lane : m.t - n.t > 1e-6) && m.t - n.t < gap));
   assert.ok(!near(true, .199), '한 줄을 너무 빠르게 연달아 치지 않는다');
   if (level === 'easy') assert.ok(!near(false, .199), '보통은 촘촘한 음을 시키지 않는다');
@@ -39,13 +41,23 @@ test('속도는 단계 안에서 일정하고 단계마다 오른다', () => {
 test('난이도가 달라도 노래는 같고 치는 수만 는다', () => data.songs.forEach(song => {
   const a = buildChart(song, 'easy'), b = buildChart(song, 'full');
   assert.equal(a.id, b.id); assert.equal(a.beat, b.beat); assert.equal(a.end, b.end);
-  assert.ok(b.notes.length > a.notes.length * 1.4);
-  assert.ok(b.notes.some(n => n.two), '두 손으로 치는 타일이 있다');
+  assert.ok(b.notes.length > a.notes.length * 1.2, `${song.tune} ${a.notes.length} ${b.notes.length}`);
+  assert.ok(b.notes.some(n => n.two) && !a.notes.some(n => n.two));
 }));
-test('타일은 모두 16분음표 자리에 있고, 보통은 8분음표보다 잘지 않다', () => data.songs.forEach(song => {
-  for (const [lv, unit] of [['easy', 2], ['full', 4]]) { const c = buildChart(song, lv); c.notes.forEach(n => { const x = n.t / c.beat * unit; assert.ok(Math.abs(x - Math.round(x)) < 1e-6); }); }
+test('타일은 멜로디의 음이 시작하는 자리에만 있다', () => data.songs.forEach(song => {
+  for (const lv of ['easy', 'full']) {
+    const c = buildChart(song, lv), at = new Set(read(song.tune).map(n => n.slot)), busy = new Set(read(song.tune).map(n => n.bar));
+    c.notes.filter(n => !n.gold).forEach(n => {
+      const slot = Math.round(n.t / c.beat * 4);
+      assert.ok(at.has(slot) || !busy.has(Math.floor(slot / 16)), `${song.tune} ${slot}`);
+    });
+  }
 }));
-test('보통은 절반 넘게 정박을 친다', () => data.songs.forEach(song => {
-  const c = buildChart(song, 'easy'), on = c.notes.filter(n => Math.abs(n.t / c.beat - Math.round(n.t / c.beat)) < 1e-6);
-  assert.ok(on.length > c.notes.length / 2);
+test('모두 맞히면 멜로디가 빈틈없이 이어진다', () => data.songs.forEach(song => {
+  for (const lv of ['easy', 'full']) {
+    const c = buildChart(song, lv), heads = c.notes.filter(n => n.from !== undefined);
+    assert.equal(c.opening, heads[0].from);
+    heads.forEach((n, i) => { assert.ok(n.from < n.mid && n.mid <= n.to); if (i) assert.equal(heads[i - 1].to, n.from); });
+    assert.ok(heads.at(-1).to >= c.end);
+  }
 }));

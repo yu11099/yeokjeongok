@@ -1,14 +1,15 @@
 # 음악
 
 [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5) turbo 모델(MIT)로 만든 연주곡이다. 사람이 연주하거나 녹음한 소리가 아니다.
+`back`은 드럼과 베이스, `lead`는 멜로디이고 함께 틀면 한 곡이 된다.
 
-| 파일 | seed | 요청한 빠르기 | 지시문 |
+| 곡 | seed | 요청한 빠르기 | 지시문 |
 |---|---|---|---|
-| walk.mp3 | 134 | 118 | upbeat funk pop, four-on-the-floor kick, big clap on 2 and 4, crisp hi-hats, groovy slap bass, funky guitar chops, catchy bouncy synth lead hook, playful and energetic, loud punchy drums up front, tight steady groove, clean modern mix, rhythm game music, instrumental, no vocals |
-| ridge.mp3 | 117 | 108 | epic heroic adventure anthem, big taiko drums and driving rock drum kit, soaring brass and string melody, bright acoustic guitar strumming, triumphant and open like a mountain summit, loud punchy drums up front, tight steady groove, clean modern mix, rhythm game music, instrumental, no vocals |
-| city.mp3 | 134 | 112 | night drive japanese city pop, tight disco drums with snappy snare on 2 and 4, melodic slap bass, shimmering electric piano chords, catchy glossy synth lead and saxophone hook, stylish and glamorous, loud punchy drums up front, tight steady groove, clean modern mix, rhythm game music, instrumental, no vocals |
-| gadget.mp3 | 134 | 128 | quirky electro swing chiptune, bouncy four-on-the-floor kick, finger snaps and claps, staccato brass stabs, silly 8-bit lead melody, comical and mischievous robot dance, loud punchy drums up front, tight steady groove, clean modern mix, rhythm game music, instrumental, no vocals |
-| night.mp3 | 324 | 136 | dark energetic synthwave electro house, dry pounding kick on every beat, sharp clap on 2 and 4, eighth-note hi-hats, driving synth bass, sharp catchy saw lead hook, neon midnight chase, loud punchy drums up front, tight steady groove, clean modern mix, rhythm game music, instrumental, no vocals |
-| lamp.mp3 | 117 | 110 | warm cozy future bass, punchy kick and crisp snare on 2 and 4, plucky music box bells melody, lush sidechained synth chords, dreamy and heartwarming, uplifting drop, loud punchy drums up front, tight steady groove, clean modern mix, rhythm game music, instrumental, no vocals |
+| walk | 537 | 116 | playful upbeat funk pop, solo lead: bright bouncy electric piano playing a catchy riff, punchy kick and clap groove, groovy bass, sparse arrangement with only drums, bass and one solo lead instrument, clear single-note lead melody up front, memorable repeating hook with syncopated rhythm and rests, no pads, no chords, no strumming, dry clean mix, instrumental, no vocals |
+| ridge | 537 | 104 | adventurous uplifting folk, solo lead: plucked zither gayageum playing a soaring pentatonic tune, big drums, steady bass, sparse arrangement with only drums, bass and one solo lead instrument, clear single-note lead melody up front, memorable repeating hook with syncopated rhythm and rests, no pads, no chords, no strumming, dry clean mix, instrumental, no vocals |
+| city | 537 | 110 | stylish night city pop, solo lead: glassy bell electric piano playing a romantic jazzy tune, tight disco drums, slap bass, sparse arrangement with only drums, bass and one solo lead instrument, clear single-note lead melody up front, memorable repeating hook with syncopated rhythm and rests, no pads, no chords, no strumming, dry clean mix, instrumental, no vocals |
+| gadget | 537 | 124 | funny mischievous chiptune, solo lead: 8-bit square wave playing a bouncy staccato tune, crisp drums and claps, tuba-like bass, sparse arrangement with only drums, bass and one solo lead instrument, clear single-note lead melody up front, memorable repeating hook with syncopated rhythm and rests, no pads, no chords, no strumming, dry clean mix, instrumental, no vocals |
+| night | 537 | 132 | dark driving synthwave, solo lead: sharp plucked synth playing a fast catchy arpeggio-like tune, pounding kick, big clap, rolling bass, sparse arrangement with only drums, bass and one solo lead instrument, clear single-note lead melody up front, memorable repeating hook with syncopated rhythm and rests, no pads, no chords, no strumming, dry clean mix, instrumental, no vocals |
+| lamp | 537 | 100 | cozy dreamy pop, solo lead: music box celesta playing a sweet lullaby-like tune, soft punchy kick and snare, round bass, sparse arrangement with only drums, bass and one solo lead instrument, clear single-note lead melody up front, memorable repeating hook with syncopated rhythm and rests, no pads, no chords, no strumming, dry clean mix, instrumental, no vocals |
 
-원본에서 24마디를 잘라 중고음을 올린 뒤 mp3 128kbps로 저장했다(`scripts/beats.py`).
+원본에서 24마디를 잘라 중고음을 올린 뒤 mp3 112kbps로 저장했다(`scripts/beats.py`).

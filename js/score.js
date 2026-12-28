@@ -3,7 +3,7 @@
 export const STARS = 5;            // 별 타일 다섯 개를 모으면
 export const BONUS = 4;            // 보너스 타임(초). 게임에서는 그 곡의 두 마디
 const MISS = 50;                   // 놓친 타일 하나에 잃는 점수(단계만큼 곱한다)
-const GRACE = .8;                  // 끝난 직후에는 두드리던 손을 봐준다
+export const GRACE = .8;                  // 끝난 직후에는 두드리던 손을 봐준다
 export const LIVES = 5;
 const SAFE = .7;                   // 목숨을 잃은 직후, 한 번의 실수로 두 개를 잃지 않게
 

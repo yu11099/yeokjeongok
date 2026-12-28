@@ -1,6 +1,6 @@
 import { buildChart, judge, tally, stageAt, WINDOW } from './chart.js';
 import { cast } from './tunes.js';
-import { Score, STARS, LIVES } from './score.js';
+import { Score, STARS, GRACE, LIVES } from './score.js';
 import { assign, parse, usable, name as keyName } from './keys.js';
 import { Band } from './audio.js';
 import { Stage } from './stage.js';
@@ -111,7 +111,7 @@ async function begin(listen) {
   if (turn !== wait || on !== song || mode !== from) return;
   auto = listen; heard = [-9, -9, -9, -9]; rung = 0;
   chart = buildChart(song, level()); score = new Score(chart.bar * 2);
-  band.start(chart, music);
+  band.start(chart, music, auto);
   stage.clear(); hearts(true); mode = 'play'; show('hud'); document.activeElement?.blur(); scrollTo(0, 0);
 }
 
@@ -162,8 +162,8 @@ function strike(n, lane, t) {
   const bonus = score.inBonus(t), r = score.hit(n, t);
   stage.hit(n, lane, bonus);
   buzz(n.gold ? [30, 20, 70] : n.star ? 25 : 12);
-  if (n.star && !bonus) band.star(r.start ? STARS : score.stars);
-  if (r.start) { hearts(); band.bonus(); stage.shout('마구 두드려!'); buzz([40, 40, 80]); }
+  if (n.star && !bonus) band.star();
+  if (r.start) { hearts(); band.bonus(chart.notes, score.until + GRACE); stage.shout('마구 두드려!'); buzz([40, 40, 80]); }
 }
 
 function frame() {
