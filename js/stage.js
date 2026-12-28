@@ -1,5 +1,5 @@
 // 네 줄 리본, 타일, 타격 효과를 캔버스에 그린다.
-import { laneAt, travel, timeAt, stageAt, BEAT } from './chart.js';
+import { laneAt, travel, timeAt, stageAt } from './chart.js';
 
 export const COLORS = ['#ff5130', '#2f5bff', '#ffc61a', '#12b5a0'];
 const INK = '#17141c', WHITE = '#fff', STAR = '#ffe14d', FLIP = '#ff2e93';   // FLIP: 역전 타일에만 쓰는 색
@@ -85,7 +85,7 @@ export class Stage {
 
   // ── 한 장면 ───────────────────────────────────────
   draw(song, chart, t, playing, state = {}) {
-    this.step();
+    this.step(); this.beat = chart.beat;
     if (this.playing !== playing) this.frame(playing);
     const { g, w, h, col, line } = this, here = travel(chart, t), bonus = state.bonus || 0;
     const yOf = n => line - (travel(chart, n) - here) * h, time = y => timeAt(chart, here + (line - y) / h);
@@ -98,7 +98,7 @@ export class Stage {
     if (this.zoom && !this.calm) { const z = 1 + this.zoom * .045; g.translate(w / 2, line); g.scale(z, z); g.translate(-w / 2, -line); }
 
     // 앞지르는 줄이 위로 지나가도록 나중에 그린다.
-    const by = [0, 1, 2, 3], ahead = b => laneAt(chart, b, t + BEAT * 2) - laneAt(chart, b, t - BEAT * 2);
+    const by = [0, 1, 2, 3], ahead = b => laneAt(chart, b, t + chart.beat * 2) - laneAt(chart, b, t - chart.beat * 2);
     by.sort((a, b) => ahead(b) - ahead(a));
     const ys = []; for (let y = h + 12; y >= -12; y -= 10) ys.push([y, time(y)]);
     for (const b of by) {
@@ -176,7 +176,7 @@ export class Stage {
   /** 역전 타일: 더 크고, 좌우로 흔들리고, 화살표가 위로 흐른다. */
   flipTile(x, y, n, t) {
     const { g, col } = this, late = n.hit === 'miss', still = this.calm || late;
-    const w = col * .94, h = 60, beat = (t % BEAT) / BEAT, puff = still ? 1 : 1.07 - beat * .07;
+    const w = col * .94, h = 60, beat = (t % this.beat) / this.beat, puff = still ? 1 : 1.07 - beat * .07;
     g.save(); g.translate(x, y);
     if (!still) { g.rotate(Math.sin(t * 15) * .085); g.scale(puff, puff); }
     g.globalAlpha = late ? .25 : 1;

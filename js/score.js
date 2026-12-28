@@ -1,20 +1,19 @@
 // 점수, 콤보, 별 게이지, 보너스 타임. 화면·소리와 분리한다. (test/score.test.mjs)
-import { BAR } from './chart.js';
 
 export const STARS = 5;            // 별 타일 다섯 개를 모으면
-export const BONUS = BAR * 2;      // 두 마디 동안 보너스 타임
+export const BONUS = 4;            // 보너스 타임(초). 게임에서는 그 곡의 두 마디
 const MISS = 50;                   // 놓친 타일 하나에 잃는 점수(단계만큼 곱한다)
 const GRACE = .8;                  // 끝난 직후에는 두드리던 손을 봐준다
 export const LIVES = 5;
 const SAFE = .7;                   // 목숨을 잃은 직후, 한 번의 실수로 두 개를 잃지 않게
 
 export class Score {
-  constructor() {
-    Object.assign(this, { lives: LIVES, hurtAt: -9, points: 0, combo: 0, best: 0, stars: 0, from: -9, until: -9, bonuses: 0, drums: 0 });
+  constructor(bonus = BONUS) {
+    Object.assign(this, { span: bonus, lives: LIVES, hurtAt: -9, points: 0, combo: 0, best: 0, stars: 0, from: -9, until: -9, bonuses: 0, drums: 0 });
   }
   get times() { return this.combo >= 50 ? 4 : this.combo >= 25 ? 3 : this.combo >= 10 ? 2 : 1; }
   inBonus(t) { return t >= this.from && t < this.until; }
-  left(t) { return this.inBonus(t) ? (this.until - t) / BONUS : 0; }
+  left(t) { return this.inBonus(t) ? (this.until - t) / this.span : 0; }
 
   /** 단계가 높을수록 한 타일의 점수가 크다: 1단계 1배부터 5단계 5배까지. */
   hit(note, t) {
@@ -24,7 +23,7 @@ export class Score {
     this.points += gain;
     let start = false;
     if (note.star && !bonus && ++this.stars >= STARS) {
-      this.stars = 0; this.from = t; this.until = t + BONUS; this.bonuses++; start = true;
+      this.stars = 0; this.from = t; this.until = t + this.span; this.bonuses++; start = true;
       this.lives = Math.min(LIVES, this.lives + 1);
     }
     return { gain, start, up: this.times > before };

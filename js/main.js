@@ -1,5 +1,6 @@
-import { buildChart, judge, tally, stageAt, WINDOW, BEAT } from './chart.js';
-import { Score, STARS, BONUS, LIVES } from './score.js';
+import { buildChart, judge, tally, stageAt, WINDOW } from './chart.js';
+import { cast } from './tunes.js';
+import { Score, STARS, LIVES } from './score.js';
 import { assign, parse, usable, name as keyName } from './keys.js';
 import { Band } from './audio.js';
 import { Stage } from './stage.js';
@@ -34,6 +35,7 @@ async function load() {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     data = await r.json();
     if (!data.songs?.length) throw new Error('empty');
+    cast(data.songs);
     $('status').textContent = '';
     ready();
   } catch (e) {
@@ -96,13 +98,12 @@ const level = () => document.querySelector('[name=level]:checked').value;
 
 // ── 연주 ───────────────────────────────────────────────
 async function begin(listen) {
-  auto = listen; score = new Score(); heard = [-9, -9, -9, -9]; rung = 0;
-  chart = buildChart(song, level());
+  auto = listen; heard = [-9, -9, -9, -9]; rung = 0;
+  chart = buildChart(song, level()); score = new Score(chart.bar * 2);
   try { await band.open(); } catch { /* 소리가 막혀도 아래에서 확인 */ }
   if (band.ctx?.state !== 'running') { $('status').textContent = '한 번 더 눌러 주세요'; return; }
   $('status').textContent = '';
-  band.start(chart);
-  if (auto) chart.notes.forEach(n => band.play(n, n.t));
+  band.start(chart, auto);
   stage.clear(); hearts(true); mode = 'play'; show('hud'); document.activeElement?.blur(); scrollTo(0, 0);
 }
 
@@ -114,7 +115,7 @@ function press(lane) {
   if (mode !== 'play' || auto) return;
   const t = clock(), bonus = score.inBonus(t);
   const n = judge(chart.notes, bonus ? null : lane, t);
-  if (n) { heard[lane] = t; band.play(n, undefined, n.hit === 'perfect'); strike(n, lane, t); return; }
+  if (n) { heard[lane] = t; band.play(n, n.hit === 'perfect'); strike(n, lane, t); return; }
   if (bonus) { score.drum(stageAt(chart, t)); band.drum(lane); stage.drum(lane); buzz(8); return; }
   stage.empty(lane); band.thud();
   // 첫 타일이 오기 전, 마지막 타일 뒤, 방금 맞힌 줄의 떨린 손은 봐준다.
@@ -153,8 +154,8 @@ function strike(n, lane, t) {
   const bonus = score.inBonus(t), r = score.hit(n, t);
   stage.hit(n, lane, bonus);
   buzz(n.gold ? [30, 20, 70] : n.star ? 25 : 12);
-  if (n.star && !bonus) band.star(r.start ? STARS : score.stars);
-  if (r.start) { hearts(); band.bonus(BONUS); stage.shout('마구 두드려!'); buzz([40, 40, 80]); }
+  if (n.star && !bonus) band.star(r.start ? STARS : score.stars, n);
+  if (r.start) { hearts(); band.bonus(score.span, chart.notes.filter(x => !x.hit && x.t < score.until)); stage.shout('마구 두드려!'); buzz([40, 40, 80]); }
 }
 
 function frame() {
@@ -181,7 +182,7 @@ function frame() {
       if (mode !== 'play') return;
     }
   }
-  const next = stageAt(chart, t + BEAT * .5);
+  const next = stageAt(chart, t + chart.beat * .5);
   if (next > rung) { rung = next; stage.shout(`${rung + 1}단계`); buzz([20, 30, 20, 30, 60]); }
   stage.draw(song, chart, t, true, view(t));
   hud(t);

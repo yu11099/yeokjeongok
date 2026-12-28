@@ -14,11 +14,27 @@
 
 | GenRank.com API v2 | 게임에서 하는 일 | 코드 |
 |---|---|---|
-| `GET /categories/{key}/history` 의 `rank` | 줄의 자리와 음 높이. 순위가 엇갈리면 줄이 교차하고 화살표 타일(3배)이 나온다 | `js/chart.js` `overtakes`, `laneAt` |
-| 같은 응답의 `score` | 한 주의 타일을 점수 비중대로 나눠 받는다. 점수가 높은 브랜드일수록 타일이 많다 | `js/chart.js` `buildChart` |
+| `GET /categories/{key}/history` 의 `rank` | 줄의 자리. 순위가 높은 줄이 멜로디의 높은 음을 맡고, 순위가 엇갈리면 줄이 교차하며 화살표 타일(3배)이 나온다 | `js/chart.js` `overtakes`, `share` |
+| 같은 응답의 `score` | 한 주의 멜로디를 점수 비중대로 나눠 받는다. 점수가 높은 브랜드일수록 많은 음을 연주한다 | `js/chart.js` `deal`, `share` |
 | `GET /categories/{key}/questions` | 결과와 곡별 페이지의 "내 AI에게도 묻기"가 순위를 만든 실제 질문을 복사한다 | `js/main.js`, `scripts/build.mjs` |
 | `history`의 지난주와 이번 주 `rank` | 첫 화면의 네 칸. 이번 주 순위와 오르내린 계단 수 | `js/draw.js` `lanes` |
-| `GET /categories/{key}/matrix` 의 `mentions / trials` | 마지막 여섯 마디. AI 한 곳이 한 마디씩 맡아 많이 언급한 브랜드를 많이 친다 | `js/chart.js` `buildChart` |
+| `GET /categories/{key}/matrix` 의 `mentions / trials` | 마지막 여섯 마디. AI 한 곳이 자기 음색으로 한 마디씩 맡고, 많이 언급한 브랜드가 많은 음을 받는다 | `js/chart.js` `buildChart` |
+
+## 여섯 곡
+
+| 곡 | 분위기 | 빠르기 |
+|---|---|---|
+| 신발 | 걸음에 맞춰 튀는 펑크 | 112 |
+| 산 | 다섯 음으로 넓게 트인 행진 | 96 |
+| 핸드백 | 밤거리의 시티팝 | 104 |
+| 청소기 | 부지런한 기계의 장난스러운 행진 | 126 |
+| 키보드 | 새벽의 어두운 신스 | 134 |
+| 조명 | 불을 하나씩 끄는 밤의 오르골 | 84 |
+
+- 멜로디, 화음, 반주를 새로 지어 `js/tunes.js`에 글자 악보로 적었다. 음원 없이 `js/audio.js`가 합성한다.
+- 타일 하나가 멜로디의 한 음이다. 맞히면 그 음이 나고, 놓치면 그 자리가 빈다.
+- 순위가 뒤집히기 직전 한 박은 드럼과 베이스가 멈추고, 역전 타일을 치는 순간 화음이 터진다.
+- 어려움은 노래를 바꾸지 않는다. 같은 멜로디에서 직접 치는 음이 약 110개에서 180개로 늘어난다. 보통에서 치지 않는 음은 앞 타일에 딸려 나온다. 두 난이도에서 나는 음이 같은지 `test/chart.test.mjs`가 확인한다.
 
 ## 순위표만 봐서는 모르는 사실
 
