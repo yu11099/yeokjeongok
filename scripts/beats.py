@@ -3,6 +3,7 @@
 3) 게임 길이(23마디)만큼 잘라 music/<이름>.mp3로 저장하고 4) 16분음표 칸마다 킥·박수·멜로디의 세기를 js/beats.js에 적는다."""
 import json, os, re, subprocess, sys
 import numpy as np, librosa, soundfile as sf
+from scipy.signal import find_peaks
 
 SR, HOP, BARS, PAD = 44100, 256, 23, .1
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -52,20 +53,43 @@ def analyse(path, near):
     start = max(starts, key=worth)
     return dict(y=y2, bpm=bpm, clear=clear, slip=np.array(slip) * 1000, first=first, bar=bar, start=start, worth=worth(start), count=count, loud=loud[start:start + BARS], phrase=phrase, kick=kick, snap=snap, tune=tune, harm=harm, C=C, t=t)
 
-MAJ = [np.isin(np.arange(12), [(r + d) % 12 for d in (0, 4, 7)]) for r in range(12)]; MIN = [np.isin(np.arange(12), [(r + d) % 12 for d in (0, 3, 7)]) for r in range(12)]
 NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+
+def peaks(harm):
+    """또렷한 봉우리만 음으로 센다. [(시각, [(음, 크기), ...]), ...]"""
+    S = np.abs(librosa.stft(harm, n_fft=16384, win_length=8192, hop_length=1024)); f = SR / 16384; lo, hi = int(180 / f), int(2100 / f); out = []
+    for col in S.T:
+        x = 20 * np.log10(col[:hi] + 1e-6); p, _ = find_peaks(x, prominence=15); p = p[p >= lo]; p = p[np.argsort(-col[p])[:7]]
+        m = 69 + 12 * np.log2(np.maximum(p, 1) * f / 440); out.append([(int(round(a)), float(col[q]) ** .5) for a, q in zip(m, p) if abs(a - round(a)) < .35])
+    return out
+
+def tones(frames, a, b):
+    c = np.zeros(12)
+    for fr in frames[int(a * SR / 1024):max(int(a * SR / 1024) + 1, int(b * SR / 1024))]:
+        for m, v in fr: c[m % 12] += v
+    return c
 
 def export(name, a):
     six = a['bar'] / 16; t0 = a['first'] + a['start'] * a['bar']; slots = t0 + np.arange(BARS * 16) * six
     def level(v):
         x = np.array([v[(a['t'] >= s - .03) & (a['t'] <= s + .035)].max(initial=0) for s in slots]); x = x - np.percentile(x, 15)
         return ''.join(str(int(q)) for q in np.clip(np.round(x / np.percentile(x, 95) * 9), 0, 9))
-    Q = np.abs(librosa.cqt(a['harm'], sr=SR, hop_length=512, fmin=librosa.note_to_hz('C4'), n_bins=36))
-    high = ''.join(np.base_repr(int(Q[:, int(s * SR / 512) + 2:int((s + six) * SR / 512) + 3].mean(1).argmax()), 36).lower() for s in slots)
-    chords = []
+    # 조: 일곱 음 안에 가장 많이 들어가는 곳(비슷하면 다섯 음으로 가른다). 화음과 멜로디는 이 조 안에서만 고른다.
+    frames = peaks(a['harm']); end = t0 + BARS * a['bar']; whole = tones(frames, t0, end); whole /= whole.sum()
+    scale = lambda r, x: [(r + d) % 12 for d in x]; SEVEN, FIVE = (0, 2, 4, 5, 7, 9, 11), (0, 2, 4, 7, 9)
+    key = max(range(12), key=lambda r: whole[scale(r, SEVEN)].sum() + .5 * whole[scale(r, FIVE)].sum()); fit = whole[scale(key, SEVEN)].sum()
+    triads = [((key + d) % 12, m) for d, m in ((0, 0), (2, 1), (4, 1), (5, 0), (7, 0), (9, 1))]; chords = []
     for h in range(BARS * 2):
-        c = a['C'][:, int((t0 + h * a['bar'] / 2) * SR / 1024):int((t0 + (h + 1) * a['bar'] / 2) * SR / 1024)].mean(1); c = c / (np.linalg.norm(c) + 1e-9)
-        r = [c @ m / 3 ** .5 for m in MAJ + MIN]; q = int(np.argmax(r)); chords.append(NAMES[q % 12] + ('m' if q > 11 else ''))
+        c = tones(frames, t0 + h * a['bar'] / 2, t0 + (h + 1) * a['bar'] / 2)
+        r, m = max(triads, key=lambda q: c[[q[0], (q[0] + 3 + (1 - q[1])) % 12, (q[0] + 7) % 12]] @ np.array([1.2, 1, 1])); chords.append(NAMES[r] + ('m' if m else ''))
+    high, prev = [], 12
+    for s in slots:
+        v = {}
+        for fr in frames[int((s + .02) * SR / 1024):int((s + max(six, .12)) * SR / 1024) + 1]:
+            for m, x in fr:
+                if 60 <= m < 96 and m % 12 in scale(key, SEVEN): v[m - 60] = v.get(m - 60, 0) + x
+        prev = max(v, key=v.get) if v else prev; high.append(np.base_repr(prev, 36).lower())
+    high = ''.join(high); print(name, '조', NAMES[key], '조 안의 음 %.0f%%' % (fit * 100))
     y = a['y'] if a['y'].ndim > 1 else np.stack([a['y']] * 2)
     cut = y[:, int(t0 * SR):int((t0 + (BARS + 1) * a['bar']) * SR)].copy()
     # 휴대폰 스피커는 저음을 못 낸다. 저음을 덜고 중고음을 올려, 같은 크기에서 멜로디와 박수가 들리게 한다.
@@ -76,7 +100,7 @@ def export(name, a):
     head = np.abs(cut[0][:int(SR * .5)]); mark = float(np.argmax(head > head.max() * .3) / SR)
     os.makedirs(f'{ROOT}/music', exist_ok=True); tmp = f'/tmp/{name}.wav'; sf.write(tmp, cut.T, SR)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-b:a', '128k', f'{ROOT}/music/{name}.mp3'], check=True)
-    return dict(bpm=round(a['bpm'], 3), start=PAD, mark=round(mark, 4), kick=level(a['kick']), snap=level(a['snap']), tune=level(a['tune']), high=high, chords=chords)
+    return dict(bpm=round(a['bpm'], 3), start=PAD, mark=round(mark, 4), kick=level(a['kick']), snap=level(a['snap']), tune=level(a['tune']), high=high, key=NAMES[key], chords=chords)
 
 if __name__ == '__main__':
     out, folder = f'{ROOT}/js/beats.js', sys.argv[1]

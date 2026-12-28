@@ -49,9 +49,9 @@ export class Band {
     const comp = c.createDynamicsCompressor(); comp.threshold.value = -12; comp.knee.value = 4; comp.ratio.value = 8; comp.attack.value = .002; comp.release.value = .1; comp.connect(gain(.66, c.destination));
     this.bus = gain(1.15, comp);
     this.fx = gain(1.5, this.bus);
-    // 음원 → 거름망(놓치면 먹먹해진다) → 음량
+    // 음원 → 거름망(놓치면 먹먹해진다) → 비켜서기(치는 순간 작아진다) → 음량
     this.vol = gain(.75, this.bus);
-    this.mute = c.createBiquadFilter(); this.mute.type = 'lowpass'; this.mute.frequency.value = 20000; this.mute.connect(this.vol);
+    this.mute = c.createBiquadFilter(); this.mute.type = 'lowpass'; this.mute.frequency.value = 20000; this.duck = gain(1, this.vol); this.mute.connect(this.duck);
     const src = c.createBufferSource(), t0 = c.currentTime + .12;
     src.buffer = music; src.connect(this.mute);
     const skip = markOf(music.getChannelData(0), music.sampleRate) - chart.tune.mark;   // 이 기기에서 앞에 붙은 빈 시간
@@ -84,18 +84,33 @@ export class Band {
     this.rise(t - b, b); this.boom(t, .8); this.hiss(t, .3, 1.1, 5000, 'highpass');
   }
 
-  /** 타일을 맞힌 소리. 그 자리의 드럼을 손으로 치는 느낌이 나게 킥, 박수, 스틱 소리로 나뉜다. */
+  /**
+   * 타일을 맞힌 소리. 그 순간의 멜로디 음을 또렷하게 튕기고, 그 자리의 드럼(북, 박수, 스틱)을 얹는다.
+   * 음악은 잠깐 비켜선다. 그래야 내가 낸 소리가 앞에 들린다.
+   */
   play(note, sharp = true) {
-    const t = this.now(), v = sharp ? 1 : .6;
+    const t = this.now(), v = sharp ? 1 : .7;
+    this.step(note.gold ? .3 : .45);
+    this.pluck(t, note.midi, v);
     if (note.gold) return this.burst(t);
-    if (note.sound === 'kick') { this.boom(t, .55 * v); this.hiss(t, .12 * v, .02, 3000, 'highpass'); }
-    else if (note.sound === 'snap') { this.hiss(t, .34 * v, .09, 1700, 'bandpass'); this.hiss(t + .012, .2 * v, .06, 2600, 'bandpass'); }
-    else { this.ping(t, 88, .05, .22 * v, 'triangle'); this.hiss(t, .16 * v, .025, 6000, 'highpass'); }
+    if (note.sound === 'kick') this.boom(t, .5 * v);
+    else if (note.sound === 'snap') { this.hiss(t, .3 * v, .08, 1700, 'bandpass'); this.hiss(t + .012, .18 * v, .05, 2600, 'bandpass'); }
+    else this.hiss(t, .2 * v, .03, 6000, 'highpass');
+  }
+  /** 실로폰처럼 튕기는 음. 앞머리의 '딱' 소리가 손끝과 맞물린다. */
+  pluck(t, m, v) {
+    this.hiss(t, .5 * v, .012, 3200, 'bandpass');
+    this.ping(t, m, .32, .34 * v, 'triangle'); this.ping(t, m, .12, .13 * v, 'square'); this.ping(t, m + 12, .16, .13 * v, 'sine');
+  }
+  /** 음악을 to만큼 줄였다가 되돌린다. */
+  step(to) {
+    const g = this.duck.gain, a = this.ctx.currentTime;
+    g.cancelScheduledValues(a); g.setValueAtTime(to, a); g.setValueAtTime(to, a + .06); g.linearRampToValueAtTime(1, a + .2);
   }
   /** 역전: 북과 심벌, 그 순간의 화음이 한꺼번에 터진다. */
   burst(t) {
     this.boom(t, .7); this.hiss(t, .24, .8, 5000, 'highpass'); this.hiss(t, .26, .12, 1500, 'bandpass');
-    chordAt(this.chart, t).forEach((m, i) => { this.ping(t, m, .5, .08, 'sawtooth'); this.ping(t + .03 * i, m + 12, .4, .05, 'square'); });
+    chordAt(this.chart, t).forEach((m, i) => { this.ping(t, m, .5, .1, 'sawtooth'); this.ping(t + .03 * i, m + 12, .4, .08, 'square'); });
   }
   /** 별: 그 순간의 화음을 높은 자리에서 반짝인다. */
   star(n) {
@@ -110,7 +125,7 @@ export class Band {
   /** 보너스 타임의 두드림. 어디를 눌러도 그 순간의 화음 안에서 울린다. */
   drum(lane) {
     const t = this.now(), ch = chordAt(this.chart, t);
-    this.ping(t, [ch[0] + 24, ch[2] + 12, ch[1] + 12, ch[0] + 12][lane], .14, .17, 'square');
+    this.step(.6); this.pluck(t, [ch[0] + 24, ch[2] + 12, ch[1] + 12, ch[0] + 12][lane], .7);
     if (lane % 2) this.hiss(t, .28, .06, 1700, 'bandpass'); else this.boom(t, .4);
   }
   thud(t = this.now()) { this.hiss(t, .12, .04, 400, 'bandpass'); }

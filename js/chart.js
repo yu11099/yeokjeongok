@@ -1,5 +1,5 @@
 // 순위 데이터 → 악보. 화면·소리와 분리된 순수 함수만 둔다. (test/chart.test.mjs)
-import { TUNES, read, cast, chord } from './tunes.js';
+import { TUNES, read, cast, chord, pitch } from './tunes.js';
 
 /** 그 주에 네 브랜드가 서는 자리. 왼쪽(0)일수록 순위가 높다. */
 export function orderOf(brands, week) {
@@ -59,7 +59,7 @@ function choose(cells, again, total, rule, taken = []) {
   // 어려움: 남은 수만큼 박수 자리를 두 손으로 친다.
   for (const c of [...out].sort((a, b) => b.snap - a.snap || a.t - b.t)) {
     if (out.length >= total) break;
-    if (c.step % 4 === 0) out.push({ ...c, high: c.high - 12, two: true });
+    if (c.step % 4 === 0) out.push({ ...c, high: c.high - 5, two: true });   // 아래 음을 함께 낸다
   }
   return out.map(c => ({ t: c.t, high: c.high, two: c.two, sound: c.snap >= c.kick && c.snap >= .45 ? 'snap' : c.kick >= .45 ? 'kick' : 'tick' })).sort((a, b) => a.t - b.t);
 }
@@ -108,7 +108,7 @@ export function buildChart(song, level = 'easy') {
     moved.forEach(f => flips.push({ ...f, t: t0 }));
     // 첫 박: 이번 주에 누군가를 앞지른 브랜드의 화살표 타일
     const up = [...new Set(moved.map(f => f.up))].slice(0, 2).sort((a, b) => orders[w][a] - orders[w][b]);
-    const gold = up.map(b => ({ t: t0, lane: orders[w][b], sound: 'kick' }));
+    const gold = up.map(b => ({ t: t0, lane: orders[w][b], sound: 'kick', high: score[(1 + fold(w) * 2) * 16].high }));
     // 마지막 한 박은 자리를 바꾸는 시간이라 비운다.
     const cells = cellsOf(1 + fold(w) * 2, 2, t0).map((c, i) => ({ ...c, rest: i >= 28 || (gold.length && i === 0) }));
     const pair = [fold(w) & ~1, fold(w) | 1].map(k => cellsOf(1 + k * 2, 2, 0));
@@ -136,7 +136,7 @@ export function buildChart(song, level = 'easy') {
   const dist = steps.map(() => 0);
   for (let i = 1; i < steps.length; i++) dist[i] = dist[i - 1] + (steps[i] - steps[i - 1]) * rule.speed[i - 1];
   const chart = { id, tune, beat, bar, notes, flips, sections, orders, weekLen, lead, tail, end: tail + ais.length * bar, weeks, speed: rule.speed, steps, dist };
-  notes.forEach(n => { n.stage = stageAt(chart, n.t); });
+  notes.forEach(n => { n.stage = stageAt(chart, n.t); n.midi = pitch(id, n.high, chordAt(chart, n.t)); });
   return chart;
 }
 

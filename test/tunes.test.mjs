@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
-import { TUNES, read, cast, chord, fileOf } from '../js/tunes.js';
+import { TUNES, read, cast, chord, fileOf, pitch } from '../js/tunes.js';
 import { markOf } from '../js/audio.js';
 
 for (const id of Object.keys(TUNES)) test(`음원과 박자표 ${id}`, async () => {
@@ -24,3 +24,12 @@ test('소리가 처음 터지는 자리를 찾는다', () => {
   const x = new Float32Array(44100); x[2000] = .1; x[4410] = .9;
   assert.ok(Math.abs(markOf(x, 44100) - .1) < 1e-6);
 });
+
+test('타일의 음은 곡의 조 안에 있고 귀에 띄는 높이다', () => Object.keys(TUNES).forEach(id => {
+  const key = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'].indexOf(TUNES[id].key), seen = new Set();
+  read(id).forEach((c, i) => {
+    const m = pitch(id, c.high, chord(TUNES[id].chords[Math.floor(i / 8)]));
+    assert.ok([0, 2, 4, 7, 9].includes((m - key + 120) % 12), `${id} ${m}`); assert.ok(m >= 72 && m <= 91); seen.add(m);
+  });
+  assert.ok(seen.size >= 4, id + ' 음이 여러 가지다');
+}));

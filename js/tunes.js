@@ -35,3 +35,12 @@ export function chord(name) {
   const [, n, acc, minor] = /^([A-G])(#?)(m?)$/.exec(name), root = 60 + NOTE[n] + (acc ? 1 : 0);
   return [root, root + (minor ? 3 : 4), root + 7];
 }
+
+const FIVE = [0, 2, 4, 7, 9];
+/** 타일이 낼 음: 그 순간의 멜로디 음을 귀에 잘 띄는 자리(미5~미6)로 옮긴다. 조에서 튀는 음은 화음 음으로 바꾼다. */
+export function pitch(id, high, chord) {
+  const key = NOTE[TUNES[id].key[0]] + (TUNES[id].key[1] ? 1 : 0), ok = m => FIVE.includes((m - key + 120) % 12);
+  let m = 76 + (((60 + high - 76) % 12) + 12) % 12;
+  if (!ok(m)) { const near = chord.flatMap(c => [c, c + 12, c + 24]).filter(ok); m = near.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a), near[0] ?? m); }
+  return m;
+}
