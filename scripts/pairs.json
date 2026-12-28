@@ -1,0 +1,6 @@
+[
+  { "key": "products-fashion-bags", "up": "잔스포츠", "down": "Chanel", "title": "책가방 잔스포츠가 샤넬보다 위" },
+  { "key": "places-travel-mountains", "up": "인왕산", "down": "지리산", "title": "338m 인왕산이 1,915m 지리산보다 위" },
+  { "key": "places-travel-mountains", "up": "아차산", "down": "한라산", "title": "동네 산 아차산이 한라산보다 위" },
+  { "key": "products-fashion-bags", "up": "잔스포츠", "down": "Gucci", "title": "책가방 잔스포츠가 구찌보다 위" }
+]

@@ -1,39 +1,53 @@
-/* 네 브랜드의 색이 화면을 채운다. 조작부는 전부 같은 테두리, 같은 간격(8), 같은 높이(56)를 쓴다. */
+/*
+  역전곡 화면 규칙
+  - 색은 네 줄의 색(빨강, 파랑, 노랑, 초록)과 먹색, 흰색뿐. 색은 언제나 "줄"을 뜻한다.
+  - 테두리 3px, 간격 8px, 누르는 것의 높이 56px(--h)를 모든 화면이 함께 쓴다.
+  - 휴대폰 세로가 기본. 아래 순서로 배치를 바꾼다.
+      높이 660px 이하 세로        제목과 여백을 줄여 시작 버튼까지 한 화면에
+      높이 500px 이하 가로        제목 왼쪽, 조작부 오른쪽 / 결과도 두 단
+      폭 840px 이상               결과 두 단, 기록 목록 세 단
+*/
 @font-face{font-family:"Gasoek One";src:url(../fonts/title.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Gasoek Full";src:url(../fonts/GasoekOne.woff2) format("woff2");font-display:swap}
-:root{color-scheme:light;--ink:#17141c;--red:#ff5130;--blue:#2f5bff;--yellow:#ffc61a;--star:#ffe14d;--h:56px;--show:"Gasoek One","IBM Plex Sans KR",sans-serif}
+:root{color-scheme:light;--ink:#17141c;--red:#ff5130;--blue:#2f5bff;--yellow:#ffc61a;--star:#ffe14d;--pink:#ff2e93;--h:56px;
+  --side:max(16px,env(safe-area-inset-left),env(safe-area-inset-right));--foot:max(16px,env(safe-area-inset-bottom));
+  --show:"Gasoek One","IBM Plex Sans KR",sans-serif;--full:"Gasoek Full","IBM Plex Sans KR",sans-serif}
 *{box-sizing:border-box;min-width:0;margin:0}
 html,body{height:100%}
-body{background:var(--ink);color:var(--ink);font:500 16px/1.4 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+html{overflow-x:clip}
+body{background:var(--ink);color:var(--ink);font:500 16px/1.4 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
-#stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 svg{width:22px;height:22px;fill:currentColor;flex:none}
+a{color:inherit;text-underline-offset:3px}
+#stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 
-button,.level{border:3px solid var(--ink);background:#fff;color:var(--ink);height:var(--h)}
-button{font:inherit;font-weight:700;font-size:18px;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;cursor:pointer;touch-action:manipulation}
-button.main{background:var(--red);font-size:20px}
-button.icon{width:var(--h);padding:0;flex:none}
-button:active{translate:0 2px}
+/* ── 누르는 것 ── */
+button,.btn,.level{border:3px solid var(--ink);background:#fff;color:var(--ink);height:var(--h)}
+button,.btn{font:inherit;font-weight:700;font-size:18px;line-height:1.2;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;cursor:pointer;touch-action:manipulation;text-decoration:none}
+.main{background:var(--red);font-size:20px}
+.icon{width:var(--h);padding:0;flex:none}
+button:active,.btn:active{translate:0 2px}
+button:disabled{cursor:default}
 :focus-visible,input:focus-visible+span{outline:4px solid var(--blue);outline-offset:-4px}
 
-main{position:relative;height:100%;min-height:500px;max-width:480px;margin:auto;display:flex;flex-direction:column}
-#home{padding:16px;height:calc(100% - 26px)}
+/* ── 첫 화면 ── */
+main{position:relative;max-width:480px;margin:auto;display:flex;flex-direction:column}
+#home{height:calc(100% - 26px);height:calc(100dvh - 26px);min-height:520px;padding:max(16px,env(safe-area-inset-top)) var(--side) 16px}
 #set{align-self:flex-end}
 header{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
 h1{font:400 clamp(84px,27vw,140px)/.95 var(--show);color:#fff;-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;white-space:nowrap}
 header p{background:var(--ink);color:#fff;font-weight:700;padding:5px 12px}
 .dock{background:#fff;border:3px solid var(--ink);padding:13px}
 #ready{display:grid;gap:8px}
-#status:empty{display:none}
 #status{text-align:center;font-weight:700;padding:12px}
-.pick{display:flex;align-items:center}
-.pick{height:64px}
+#status:empty{display:none}
+.pick{display:flex;align-items:center;height:var(--h)}
 .pick div{flex:1;text-align:center;padding:0 8px}
 .pick strong{display:block;font-size:22px;line-height:1.2}
-#rival{margin-left:10px;font-size:14px;font-weight:700;color:#c4175f}
-#best{display:inline-flex;align-items:center;gap:6px;margin-top:4px}
+#best{display:inline-flex;align-items:center;gap:6px;margin-top:2px}
 #best svg{width:18px;height:18px;fill:var(--yellow);stroke:var(--ink);stroke-width:3;paint-order:stroke;overflow:visible}
 #best b{font:400 20px/1 var(--show)}
+#rival{margin-left:10px;font-size:14px;font-weight:700;color:#c4175f}
 .level{display:flex}
 .level label{position:relative;flex:1}
 .level label+label{border-left:3px solid var(--ink)}
@@ -42,35 +56,52 @@ header p{background:var(--ink);color:#fff;font-weight:700;padding:5px 12px}
 .level input:checked+span{background:var(--yellow)}
 .source{font-size:13px;text-align:center;margin-top:10px}
 .source:empty{display:none}
-a{color:inherit;text-underline-offset:3px}
+#watch{display:flex;align-items:center;gap:10px;background:var(--star);border:3px solid var(--ink);border-bottom:0;padding:10px 14px;font-weight:700;text-decoration:none;font-size:15px}
+#watch i{width:16px;height:16px;border:3px solid var(--ink);flex:none}
 
-/* 첫 화면 아래로 내리면 나오는 이번 주 기록 */
-#week{position:relative;background:#fff;border-top:3px solid var(--ink);padding:28px max(16px,calc(50vw - 464px)) 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px}
-#week h2,#week>p{grid-column:1/-1}
-#week h2{font:400 34px/1.1 "Gasoek Full",sans-serif}
-#week article{border:3px solid var(--ink);padding:14px;background:var(--c)}
-#week article h3{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:20px;line-height:1.2}
-#week article b{font:400 34px/1 var(--show)}
-#week article p{background:#fff;padding:6px 8px;margin-top:8px;font-size:15px}
-#week article strong{font-size:16px;line-height:1.35}
+/* 이번 주 네 이름. 연주할 네 줄을 그대로 이어 붙인 띠 (첫 화면, 결과) */
+.lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:3px solid var(--ink)}
+.lanes button{flex-direction:column;gap:3px;height:76px;padding:0 3px;border:0;background:var(--c);color:var(--on)}
+.lanes button+button{border-left:3px solid var(--ink)}
+.lanes b{font:400 19px/1 var(--full)}
+.lanes small{font:700 13px/1 "IBM Plex Sans KR",sans-serif;margin-left:4px}
+.lanes span{font-size:13px;font-weight:700;line-height:1.2;height:2.4em;display:grid;place-items:center;overflow:hidden;overflow-wrap:anywhere}
+.lanes [aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:inset 0 9px 0 var(--c)}
+
+/* ── 첫 화면 아래: 이번 주 곡 목록. 줄이 화면을 가로지르고 그 아래에 이름과 사실이 붙는다 ── */
+#week{position:relative;background:#fff;border-top:3px solid var(--ink);padding:32px 0 calc(24px + var(--foot))}
+#week>h2,#week>p,#week li>*:not(.ribbon){padding-inline:max(var(--side),calc(50vw - 464px))}
+#week h2{font:400 38px/1.1 var(--full)}
+#week>p{margin:8px 0 24px;max-width:none}
+#week ol{list-style:none;padding:0}
+#week li{padding-bottom:28px}
+.ribbon{display:block;width:100%;height:72px}
+#week h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:400 27px/1.15 var(--full);margin-top:14px}
+#week h3 a{text-decoration:none}
+#week h3 b{font:400 27px/1 var(--full);white-space:nowrap;padding-right:3px}
+#week li p{margin-top:6px}
+#week strong{font-size:17px}
 #week .src{font-size:13px}
 body:not(.home) #week{display:none}
-#hud{max-width:520px;margin:auto;position:fixed;inset:0 0 auto;background:var(--ink);color:#fff;pointer-events:none}
+
+/* ── 연주 ── */
+#hud{max-width:520px;margin:auto;position:fixed;inset:0 0 auto;padding-top:env(safe-area-inset-top);background:var(--ink);color:#fff;pointer-events:none}
 #bar{display:block;height:4px;background:#fff;transform-origin:0 0;transform:scaleX(0)}
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px 8px 6px 12px}
 #lives{display:flex;gap:2px}
 #lives svg{width:17px;height:17px;fill:var(--red);transition:scale .2s,fill .2s}
 #lives .off{fill:#ffffff38;scale:.8}
 #lives .pop{animation:pop .4s}
-@keyframes pop{40%{scale:1.7}}
 #lives.last svg:first-child{animation:pop .7s infinite}
+@keyframes pop{40%{scale:1.7}}
 .top b{font:400 24px/1 var(--show);color:var(--yellow)}
 .top button{justify-self:end;pointer-events:auto;width:44px;height:44px;border:0;background:none;color:#fff}
-#gauge{display:block;height:14px;position:relative;--full:0}
-#gauge::before{content:"";position:absolute;inset:0 0 3px;background:var(--star);transform-origin:0 0;transform:scaleX(var(--full));transition:transform .15s}
+#gauge{display:block;height:14px;position:relative;--full-w:0}
+#gauge::before{content:"";position:absolute;inset:0 0 3px;background:var(--star);transform-origin:0 0;transform:scaleX(var(--full-w));transition:transform .15s}
 #gauge::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 3px),var(--ink) calc(20% - 3px) 20%)}
 #gauge.hot::before{background:var(--red);transition:none}#gauge.hot::after{display:none}
 
+/* ── 덮는 창 ── */
 .veil{position:fixed;inset:0;display:grid;place-items:center;background:#17141cb3;padding:16px}
 .box{background:#fff;border:3px solid var(--ink);padding:16px;display:grid;gap:8px;width:min(320px,100%)}
 .line{display:flex;align-items:center;justify-content:space-between}
@@ -84,34 +115,93 @@ body:not(.home) #week{display:none}
 @keyframes blink{50%{opacity:0}}
 #about{font-size:13px;margin-top:4px}
 
-#result{background:#fff;height:auto;min-height:100%;max-width:520px}
-.score{background:var(--yellow);border-bottom:3px solid var(--ink);padding:28px 16px 24px;text-align:center;position:relative}
-.score p{font-weight:700;font-size:18px}
-.score strong{display:block;font:400 clamp(52px,17vw,84px)/1.15 var(--show)}
+/* ── 결과: 점수 → 이 곡의 사실과 근거 → 내가 친 8주 → 다음에 할 일 ── */
+#result{background:#fff;min-height:100%;max-width:520px;padding-bottom:var(--foot)}
+.score{background:var(--yellow);border-bottom:3px solid var(--ink);padding:max(14px,env(safe-area-inset-top)) 16px 12px;text-align:center}
+.score p{font-weight:700}
+.score strong{display:block;font:400 clamp(52px,17vw,84px)/1.12 var(--show)}
+.score em{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-weight:700;font-size:14px;background:var(--ink);color:#fff;padding:3px 10px;margin-left:8px}
+.score em svg{width:16px;height:16px;fill:var(--yellow)}
 .score.out{background:var(--ink);color:#fff}
 .score.out strong{color:var(--red)}
-.score em svg{width:16px;height:16px;fill:var(--yellow)}
-.score em{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-weight:700;font-size:14px;background:var(--ink);color:#fff;padding:4px 10px}
-dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:3px solid var(--ink)}
-dl div{padding:12px 4px;text-align:center}
-dl div+div{border-left:3px solid var(--ink)}
-dt{font-size:13px}
-dd{font:400 26px/1.2 var(--show)}
-#braid{flex:1;display:grid;place-items:center;padding:16px}
-#braid svg{width:100%;height:auto;max-height:27vh}
-#keep{border:0;padding:0 16px 14px}
-#keep legend{width:100%;text-align:center;font-size:14px;padding-bottom:6px}
-#keep div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-#keep button{height:52px;padding:2px;font-size:13px;line-height:1.15;overflow-wrap:anywhere;opacity:.95}
-#keep button:nth-child(2){color:#fff}
-#keep [aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}
-#watch{display:flex;align-items:center;gap:10px;background:var(--star);border:3px solid var(--ink);border-bottom:0;padding:9px 14px;font-weight:700;text-decoration:none;font-size:15px}
-#watch i{width:16px;height:16px;border:3px solid var(--ink);flex:none}
-#found{padding:0 16px 14px;text-align:center;font-weight:700}
-#found small{display:block;font-weight:500;font-size:14px}
-#result .go .main{flex:1 1 0;width:auto}
-#more{flex:1 1 0;white-space:nowrap;display:grid;place-items:center;border:3px solid var(--ink);height:var(--h);font-size:18px;text-decoration:none}
-.go .icon{width:var(--h)}
-.foot{padding:0 16px 16px}
-.go{display:flex;gap:8px}
+.col{display:contents}
+#found{padding:15px 16px 0}
+#found h2{font:400 25px/1.2 var(--full);text-wrap:balance}
+#found small{display:block;font-size:14px;margin-top:6px}
+#braid{flex:1;display:grid;place-items:center;padding:12px 16px}
+#braid svg{width:100%;height:auto;max-height:22vh;min-height:110px}
+#braid path{stroke-dasharray:1;animation:draw 1.1s ease-out backwards}
+#braid polygon,#braid circle{animation:land .25s 1s backwards;transform-box:fill-box;transform-origin:center}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes land{from{scale:0}}
+#keep{border:0;padding:0 16px}
+#keep legend{font-weight:700;padding:0 0 6px}
+.go{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px;padding:12px 16px 0}
+.go+.go{grid-template-columns:1fr var(--h) var(--h);padding-top:8px}
+/* 짧은 화면에서도 다시, 처음으로, 도전장은 늘 아래에 붙어 있다 */
+.go+.go{position:sticky;bottom:0;background:#fff;padding-bottom:8px;z-index:1}
+#result .source{margin-top:2px}
+.ask{flex-direction:column;gap:0;text-align:center;overflow:hidden}
+.ask small{font-size:13px;font-weight:500;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ask.done{background:var(--yellow)}
+
+/* 근거 그림: AI별 막대. 0번은 빈 분홍 칸으로 남는다 */
+.bars{list-style:none;padding:0;margin-top:12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;border-bottom:0;text-align:center}
+.bars li{display:grid;grid-template-rows:74px auto;align-items:end;gap:4px}
+.bars i{grid-area:1/1;height:calc(var(--n)*52px);background:var(--blue);border:3px solid var(--ink)}
+.bars b{grid-area:1/1;z-index:1;font:400 19px/1 var(--full);margin-bottom:calc(var(--n)*52px + 3px)}
+.bars span{font-size:13px;line-height:1.15;min-height:2.3em}
+.bars .zero i{height:52px;background:#fff;border:3px dashed var(--pink)}
+.bars .zero b{color:var(--pink);font-size:30px;margin-bottom:11px}
+.bars .zero span{font-weight:700}
+/* 근거 그림: 두 이름의 8주 맞대결. 이긴 주만 칠한다 */
+.duel{margin-top:12px;display:grid;grid-template-columns:minmax(0,1.7fr) repeat(8,minmax(0,1fr));gap:4px 3px;align-items:center}
+.duel span{font-weight:700;font-size:15px;line-height:1.15;overflow-wrap:anywhere}
+.duel b{font:400 17px/34px var(--full);text-align:center;height:34px;color:#17141cb0}
+.duel .win{background:var(--blue);color:#fff}
+
+/* ── 낮은 휴대폰 ── */
+@media (max-height:660px) and (orientation:portrait){
+  h1{font-size:clamp(68px,21vw,96px);-webkit-text-stroke-width:10px}
+  header{gap:8px}
+  #home{min-height:500px}
+  .lanes button{height:68px}
+  .dock{padding:10px}
+}
+/* ── 가로로 든 휴대폰 ── */
+@media (max-height:500px) and (orientation:landscape){
+  #home,#result{max-width:none}
+  #home{height:auto;min-height:calc(100dvh - 20px);display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);grid-template-rows:auto 1fr;column-gap:24px;padding-top:12px}
+  header{grid-area:1/1/3/2}
+  #set{position:absolute;left:var(--side);top:12px}
+  h1{font-size:clamp(72px,16vw,120px)}
+  #watch{grid-column:2;padding-block:6px}
+  .dock{grid-column:2;align-self:center;padding:7px}
+  #ready{gap:5px}
+  .pick,.level,#play{height:50px}.pick .icon{width:50px;height:50px}
+  .lanes button{height:62px}
+  .source{margin-top:5px}
+}
+/* ── 가로 휴대폰과 넓은 화면: 결과를 왼쪽 읽을 것, 오른쪽 할 일 두 단으로 ── */
+@media (min-width:840px),(max-height:500px) and (orientation:landscape){
+  #result{max-width:1000px;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+  #result .score{grid-column:1/-1}
+  #result .col{display:block;padding-top:18px}
+  #found{padding-top:0}
+  .go+.go{position:static}
+  #braid{padding-bottom:20px}
+  #braid svg{max-height:none}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .score{display:flex;align-items:baseline;justify-content:center;gap:20px;padding-block:8px}
+  .score strong{font-size:40px;order:-1}
+}
+@media (min-width:840px){
+  #result{border:3px solid var(--ink);margin:max(24px,8vh) auto}
+  #week li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);column-gap:24px;padding-bottom:36px}
+  #week .ribbon{grid-column:1/-1;height:96px}
+  #week li>h3{grid-row:2/4;padding-right:0;font-size:32px;flex-direction:column;justify-content:start}
+  #week li>p{padding-left:0}
+  #week li>h3+p{margin-top:16px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

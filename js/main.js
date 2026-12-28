@@ -4,6 +4,7 @@ import { assign, parse, usable, name as keyName } from './keys.js';
 import { Band } from './audio.js';
 import { Stage } from './stage.js';
 import { braid, esc, day, file, COLORS } from './braid.js';
+import { lanes, proof } from './draw.js';
 
 const $ = id => document.getElementById(id);
 const band = new Band();
@@ -17,13 +18,14 @@ const store = {
 let heard = [-9, -9, -9, -9];   // 줄마다 마지막으로 맞힌 시각
 let stopAt = 0;                 // 목숨이 다한 시각
 let rung = 0;                   // 지금 단계
+let early = false;              // 순위가 오기 전에 시작을 눌렀는가
 let data, index = 0, song, chart, mode = 'home', auto = false, score = new Score(), offset = 0;
 const show = id => { document.body.classList.toggle('home', id === 'home'); ['home', 'hud', 'result', 'paused', 'panel'].forEach(x => { $(x).hidden = x !== id; }); };
 
 // ── 데이터 ─────────────────────────────────────────────
 async function load() {
-  $('retry').hidden = true;
-  $('status').textContent = '불러오는 중';
+  $('retry').hidden = true; $('ready').hidden = false;
+  $('status').textContent = '';
   const slow = setTimeout(() => { $('status').textContent = '조금 늦어지고 있습니다'; }, 3000);
   const cut = new AbortController();
   const limit = setTimeout(() => cut.abort(), 12000);
@@ -38,16 +40,19 @@ async function load() {
     $('status').textContent = e.message === 'empty'
       ? '이번 주에는 뒤집힌 순위가 없습니다'
       : '불러오지 못했습니다';
-    $('retry').hidden = false;
+    $('retry').hidden = false; $('ready').hidden = true; early = false; $('go').textContent = '시작';
   } finally { clearTimeout(slow); clearTimeout(limit); }
 }
 
 function ready() {
-  pick(Math.max(0, data.songs.findIndex(s => s.key === location.hash.slice(1))), true);
+  // 주소에 곡이 있으면 그 곡, 아니면 지켜보는 이름이 있는 곡부터 연다.
+  const at = key => data.songs.findIndex(s => s.key === key);
+  pick(Math.max(0, location.hash ? at(location.hash.slice(1)) : at(watching()?.key)), true);
   const alone = data.songs.length < 2;
   $('prev').disabled = $('next').disabled = alone;
   watch();
-  $('ready').hidden = $('set').hidden = false;
+  $('set').hidden = false; $('go').textContent = '시작';
+  if (early) { early = false; begin(false); }
 }
 
 // 도전장 주소(?beat=점수#곡)로 왔으면 그 곡에 상대 점수를 보여 준다.
@@ -60,6 +65,7 @@ function pick(i, first) {
   $('name').textContent = song.name;
   const beat = song.key === dare.key && dare.points > 0;
   $('rival').hidden = !beat; $('rival').textContent = beat ? `도전 ${dare.points.toLocaleString('ko-KR')}` : '';
+  $('lanes').innerHTML = lanes(song, watching()?.id);
   record();
   if (!first) history.replaceState(null, '', '#' + song.key);
   source();
@@ -189,7 +195,7 @@ function hud(t) {
   $('bar').parentNode.dataset.stage = rung + 1;
   $('points').textContent = score.points.toLocaleString('ko-KR');
   const full = score.left(t);
-  $('gauge').style.setProperty('--full', full || score.stars / STARS);
+  $('gauge').style.setProperty('--full-w', full || score.stars / STARS);
   $('gauge').classList.toggle('hot', full > 0);
   $('gauge').setAttribute('aria-label', full ? '보너스 타임' : `별 ${score.stars}개, ${STARS}개를 모으면 보너스 타임`);
 }
@@ -207,13 +213,10 @@ function finish(out = false) {
   $('rTitle').textContent = song.name;
   $('rScore').textContent = score.points.toLocaleString('ko-KR');
   $('rBest').hidden = !(before && beat);
-  $('rRate').textContent = r.rate + '%';
-  $('rCombo').textContent = score.best;
-  $('rFlip').textContent = `${r.flips.filter(f => f.caught).length}/${r.flips.length}`;
+  $('rLine').textContent = `${r.rate}% · ${score.best}콤보 · 역전 ${r.flips.filter(f => f.caught).length}/${r.flips.length}`;
+  $('found').innerHTML = song.fact ? `<h2>${esc(song.fact.title)}</h2>${proof(song.fact)}<small>${esc(song.fact.proof)}</small>` : '';
   $('braid').innerHTML = braid(song, r.flips.map(f => f.caught));
-  $('found').innerHTML = song.fact ? `${esc(song.fact.title)}<small>${esc(song.fact.proof)}</small>` : '';
-  keep();
-  $('more').href = `s/${song.key}/`;
+  keep(); askReset();
   $('copy').querySelector('use').setAttribute('href', '#i-copy');
 }
 
@@ -221,15 +224,25 @@ function finish(out = false) {
 const nextDay = () => day(new Date(Date.parse(data.week_start) + 8 * 864e5).toISOString().slice(0, 10));   // 갱신하는 월요일
 function watching() { try { const w = JSON.parse(store.get('watch')); return w && w.id && w.name ? w : null; } catch { return null; } }
 function keep() {
-  const w = watching();
-  $('keep').querySelector('legend').textContent = w && song.brands.some(b => b.id === w.id) ? `${nextDay()} 첫 화면에서 순위를 알려 줍니다` : '다음 주에 볼 이름';
-  $('keep').querySelector('div').replaceChildren(...song.brands.map((b, i) => {
-    const x = document.createElement('button'), on = w?.id === b.id;
-    x.textContent = b.name; x.style.background = COLORS[i]; x.setAttribute('aria-pressed', on);
-    x.onclick = () => { store.set('watch', on ? '' : JSON.stringify({ id: b.id, name: b.name, slug: b.slug, key: song.key, rank: b.ranks.at(-1), week: data.week_start })); keep(); };
-    return x;
-  }));
+  const w = watching(), here = song.brands.find(b => b.id === w?.id);
+  $('lanes').innerHTML = $('keep').lastElementChild.innerHTML = lanes(song, w?.id);
+  $('keep').firstElementChild.textContent = here ? `${here.name}, ${nextDay()}에 다시` : '다음 주에 볼 이름';
+  $('more').href = here ? `s/${song.key}/${encodeURIComponent(file(here.slug))}/` : `s/${song.key}/`;
 }
+function choose(e) {
+  const x = e.target.closest('button');
+  if (!x || !data) return;
+  const b = song.brands[x.dataset.i], on = x.getAttribute('aria-pressed') === 'true', box = e.currentTarget;
+  store.set('watch', on ? '' : JSON.stringify({ id: b.id, name: b.name, slug: b.slug, key: song.key, rank: b.ranks.at(-1), week: data.week_start }));
+  keep(); watch(); box.querySelector(`[data-i="${x.dataset.i}"]`).focus({ focusVisible: false });
+}
+$('lanes').onclick = choose; $('keep').lastElementChild.onclick = choose;
+
+// 순위가 나온 실제 질문을 복사해, 쓰는 AI에게 그대로 물어보게 한다.
+const askReset = () => { const q = song.questions?.[0]?.text; $('ask').hidden = !q; $('ask').classList.remove('done'); $('ask').firstChild.data = '내 AI에게도 묻기'; $('ask').lastChild.textContent = q ?? ''; };
+$('ask').onclick = async () => {
+  try { await navigator.clipboard.writeText(song.questions[0].text); $('ask').classList.add('done'); $('ask').firstChild.data = '질문을 복사했습니다'; } catch { $('ask').firstChild.data = '복사가 막혀 있습니다'; }
+};
 function watch() {
   const w = watching(), s = w && data.songs.find(x => x.key === w.key), i = s ? s.brands.findIndex(b => b.id === w.id) : -1;
   $('watch').hidden = !w;
@@ -288,10 +301,14 @@ $('prev').onclick = () => pick(index - 1); $('next').onclick = () => pick(index 
 $('set').onclick = () => { $('panel').hidden = false; $('close').focus(); };
 $('close').onclick = () => { asking = -1; showKeys(); $('panel').hidden = true; $('set').focus(); };
 $('panel').onclick = e => { if (e.target === $('panel')) $('close').onclick(); };
- $('other').onclick = home;
-$('play').onclick = () => begin(false); $('again').onclick = () => begin(false); $('listen').onclick = () => begin(true);
+$('other').onclick = home;
+$('play').onclick = () => {
+  if (song) return begin(false);
+  early = true; $('go').textContent = '불러오는 중'; band.open().catch(() => {});   // 소리는 누른 순간에만 열 수 있다
+};
+$('again').onclick = () => begin(false); $('listen').onclick = () => begin(true);
 $('retry').onclick = load;
-document.querySelectorAll('[name=level]').forEach(x => { x.onchange = () => { chart = buildChart(song, level()); record(); }; });
+document.querySelectorAll('[name=level]').forEach(x => { x.onchange = () => { if (!song) return; chart = buildChart(song, level()); record(); }; });
 offset = Number(store.get('off')) || 0; $('off').value = offset; $('offOut').textContent = offset;
 $('off').oninput = e => { offset = Number(e.target.value); $('offOut').textContent = offset; store.set('off', offset); };
 $('copy').onclick = async () => {

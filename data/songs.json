@@ -302,8 +302,43 @@
     }
    ],
    "fact": {
-    "title": "AI 6곳이 모두 말한 이름은 50개 중 2개뿐",
-    "proof": "호카 본디 9, 아디다스 Samba OG. 최근 4주"
+    "title": "1위 락포트, 네이버 탭에서는 0번",
+    "proof": "AI마다 답변 32개 중 이 이름이 나온 횟수. 최근 4주",
+    "zero": "Naver AI Tab",
+    "bars": [
+     {
+      "ai": "GPT-6 Luna",
+      "n": 4,
+      "trials": 32
+     },
+     {
+      "ai": "Naver AI Briefing",
+      "n": 4,
+      "trials": 32
+     },
+     {
+      "ai": "Claude Haiku 5.5",
+      "n": 4,
+      "trials": 32
+     },
+     {
+      "ai": "Gemini 3.5 Flash-Lite",
+      "n": 5,
+      "trials": 32
+     },
+     {
+      "ai": "Google AI Overviews",
+      "n": 4,
+      "trials": 32
+     },
+     {
+      "ai": "Naver AI Tab",
+      "n": 0,
+      "trials": 32
+     }
+    ],
+    "name": "락포트 (Rockport)",
+    "slug": "락포트-rockport"
    }
   },
   {
@@ -604,8 +639,36 @@
     }
    ],
    "fact": {
-    "title": "AI 6곳 중 Claude Haiku 5.5만 말한 이름, 계룡산",
-    "proof": "Claude Haiku 5.5 20번 중 6번, 나머지 5곳 100번 중 0번. 최근 4주"
+    "title": "338m 인왕산이 1,915m 지리산보다 위",
+    "proof": "8주 중 6주 앞섰다. 이번 주 6위와 9위",
+    "duel": [
+     {
+      "name": "인왕산",
+      "ranks": [
+       5,
+       6,
+       7,
+       6,
+       9,
+       7,
+       6,
+       6
+      ]
+     },
+     {
+      "name": "지리산",
+      "ranks": [
+       10,
+       11,
+       8,
+       8,
+       7,
+       6,
+       9,
+       9
+      ]
+     }
+    ]
    }
   },
   {
@@ -906,8 +969,36 @@
     }
    ],
    "fact": {
-    "title": "스탠드오일, 거의 Gemini 3.5 Flash-Lite만 말했다",
-    "proof": "Gemini 3.5 Flash-Lite 32번 중 10번, 나머지 5곳 160번 중 7번. 최근 4주"
+    "title": "책가방 잔스포츠가 샤넬보다 위",
+    "proof": "8주 중 4주 앞섰다. 이번 주 4위와 5위",
+    "duel": [
+     {
+      "name": "잔스포츠",
+      "ranks": [
+       7,
+       8,
+       5,
+       6,
+       6,
+       5,
+       7,
+       4
+      ]
+     },
+     {
+      "name": "Chanel",
+      "ranks": [
+       5,
+       7,
+       6,
+       5,
+       5,
+       7,
+       8,
+       5
+      ]
+     }
+    ]
    }
   },
   {
@@ -1208,8 +1299,43 @@
     }
    ],
    "fact": {
-    "title": "클래파 미니 핸디스틱 청소기, 거의 Naver AI Tab만 말했다",
-    "proof": "Naver AI Tab 32번 중 9번, 나머지 5곳 160번 중 2번. 최근 4주"
+    "title": "네이버 탭이 가장 많이 말한 이름, 4곳에서는 0번",
+    "proof": "클래파 미니 핸디스틱 청소기. AI마다 답변 32개, 최근 4주",
+    "zero": "GPT-6 Luna",
+    "bars": [
+     {
+      "ai": "GPT-6 Luna",
+      "n": 0,
+      "trials": 32
+     },
+     {
+      "ai": "Naver AI Briefing",
+      "n": 0,
+      "trials": 32
+     },
+     {
+      "ai": "Claude Haiku 5.5",
+      "n": 2,
+      "trials": 32
+     },
+     {
+      "ai": "Gemini 3.5 Flash-Lite",
+      "n": 0,
+      "trials": 32
+     },
+     {
+      "ai": "Google AI Overviews",
+      "n": 0,
+      "trials": 32
+     },
+     {
+      "ai": "Naver AI Tab",
+      "n": 9,
+      "trials": 32
+     }
+    ],
+    "name": "클래파 미니 핸디스틱 청소기",
+    "slug": "클래파-미니-핸디스틱-청소기"
    }
   },
   {
@@ -1510,8 +1636,43 @@
     }
    ],
    "fact": {
-    "title": "AI 6곳이 모두 말한 이름은 50개 중 4개뿐",
-    "proof": "Lift, MK295, 로지텍 MX Vertical, Logitech G Pro X Superlight 2. 최근 4주"
+    "title": "Gemini가 가장 많이 말한 이름, Claude에서는 0번",
+    "proof": "AULA F87 Pro keyboard. AI마다 답변 24개, 최근 4주",
+    "zero": "Claude Haiku 5.5",
+    "bars": [
+     {
+      "ai": "GPT-6 Luna",
+      "n": 2,
+      "trials": 24
+     },
+     {
+      "ai": "Naver AI Briefing",
+      "n": 4,
+      "trials": 24
+     },
+     {
+      "ai": "Claude Haiku 5.5",
+      "n": 0,
+      "trials": 24
+     },
+     {
+      "ai": "Gemini 3.5 Flash-Lite",
+      "n": 11,
+      "trials": 24
+     },
+     {
+      "ai": "Google AI Overviews",
+      "n": 9,
+      "trials": 24
+     },
+     {
+      "ai": "Naver AI Tab",
+      "n": 1,
+      "trials": 24
+     }
+    ],
+    "name": "AULA F87 Pro keyboard",
+    "slug": "aula-f87-pro-keyboard"
    }
   },
   {
@@ -1812,8 +1973,43 @@
     }
    ],
    "fact": {
-    "title": "AI 6곳 중 Claude Haiku 5.5만 말한 이름, 솜솜스퀘어 3색 LED 원형 스탠드",
-    "proof": "Claude Haiku 5.5 32번 중 5번, 나머지 5곳 160번 중 0번. 최근 4주"
+    "title": "1위 필립스 휴, 네이버 탭에서는 0번",
+    "proof": "AI마다 답변 32개 중 이 이름이 나온 횟수. 최근 4주",
+    "zero": "Naver AI Tab",
+    "bars": [
+     {
+      "ai": "GPT-6 Luna",
+      "n": 4,
+      "trials": 32
+     },
+     {
+      "ai": "Naver AI Briefing",
+      "n": 4,
+      "trials": 32
+     },
+     {
+      "ai": "Claude Haiku 5.5",
+      "n": 3,
+      "trials": 32
+     },
+     {
+      "ai": "Gemini 3.5 Flash-Lite",
+      "n": 5,
+      "trials": 32
+     },
+     {
+      "ai": "Google AI Overviews",
+      "n": 2,
+      "trials": 32
+     },
+     {
+      "ai": "Naver AI Tab",
+      "n": 0,
+      "trials": 32
+     }
+    ],
+    "name": "필립스 휴",
+    "slug": "필립스-휴"
    }
   }
  ]
