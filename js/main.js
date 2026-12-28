@@ -64,6 +64,7 @@ function pick(i, first) {
   index = (i + data.songs.length) % data.songs.length;
   song = data.songs[index];
   chart = buildChart(song, level());
+  band.ready(song.tune).catch(() => {});   // 음원을 미리 받아 둔다. 실패하면 시작할 때 다시 받는다
   $('name').textContent = song.name;
   const beat = song.key === dare.key && dare.points > 0;
   $('rival').hidden = !beat; $('rival').textContent = beat ? `도전 ${dare.points.toLocaleString('ko-KR')}` : '';
@@ -97,17 +98,24 @@ function source() {
 const level = () => document.querySelector('[name=level]:checked').value;
 
 // ── 연주 ───────────────────────────────────────────────
+let wait = 0;   // 음원을 기다리는 동안 다른 곡을 고르면 앞의 시작은 버린다
 async function begin(listen) {
-  auto = listen; heard = [-9, -9, -9, -9]; rung = 0;
-  chart = buildChart(song, level()); score = new Score(chart.bar * 2);
+  const turn = ++wait, on = song, from = mode;
   try { await band.open(); } catch { /* 소리가 막혀도 아래에서 확인 */ }
   if (band.ctx?.state !== 'running') { $('status').textContent = '한 번 더 눌러 주세요'; return; }
   $('status').textContent = '';
-  band.start(chart, auto);
+  let music;
+  const slow = setTimeout(() => { $('go').textContent = '불러오는 중'; }, 150);
+  try { music = await band.ready(on.tune); } catch { if (turn === wait) { if (mode === 'result') home(); $('status').textContent = '음악을 불러오지 못했습니다. 다시 눌러 주세요'; } return; }
+  finally { clearTimeout(slow); $('go').textContent = '시작'; }
+  if (turn !== wait || on !== song || mode !== from) return;
+  auto = listen; heard = [-9, -9, -9, -9]; rung = 0;
+  chart = buildChart(song, level()); score = new Score(chart.bar * 2);
+  band.start(chart, music);
   stage.clear(); hearts(true); mode = 'play'; show('hud'); document.activeElement?.blur(); scrollTo(0, 0);
 }
 
-const clock = () => band.now() - offset / 1000;
+const clock = () => band.heard() - offset / 1000;
 
 const buzz = ms => { if (!calm) navigator.vibrate?.(ms); };
 
@@ -154,8 +162,8 @@ function strike(n, lane, t) {
   const bonus = score.inBonus(t), r = score.hit(n, t);
   stage.hit(n, lane, bonus);
   buzz(n.gold ? [30, 20, 70] : n.star ? 25 : 12);
-  if (n.star && !bonus) band.star(r.start ? STARS : score.stars, n);
-  if (r.start) { hearts(); band.bonus(score.span, chart.notes.filter(x => !x.hit && x.t < score.until)); stage.shout('마구 두드려!'); buzz([40, 40, 80]); }
+  if (n.star && !bonus) band.star(r.start ? STARS : score.stars);
+  if (r.start) { hearts(); band.bonus(); stage.shout('마구 두드려!'); buzz([40, 40, 80]); }
 }
 
 function frame() {
@@ -173,7 +181,7 @@ function frame() {
   for (const n of chart.notes) {
     if (n.t > t + .01) break;
     if (n.hit) continue;
-    if (auto) { n.hit = 'perfect'; strike(n, n.lane, t); }
+    if (auto) { n.hit = 'perfect'; band.play(n); strike(n, n.lane, t); }
     else if (t - n.t > WINDOW.good) {
       const lost = score.pass(n, t);
       if (lost === null) continue;
@@ -186,7 +194,7 @@ function frame() {
   if (next > rung) { rung = next; stage.shout(`${rung + 1}단계`); buzz([20, 30, 20, 30, 60]); }
   stage.draw(song, chart, t, true, view(t));
   hud(t);
-  if (t > chart.end + .8) finish();
+  if (t > chart.end + 1) finish();
 }
 
 const tag = s => (s.kind === 'week' ? day(song.weeks[s.week].week_start) : song.ais[s.ai].name);

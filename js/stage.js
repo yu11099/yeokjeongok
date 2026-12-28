@@ -86,6 +86,8 @@ export class Stage {
   // ── 한 장면 ───────────────────────────────────────
   draw(song, chart, t, playing, state = {}) {
     this.step(); this.beat = chart.beat;
+    // 매 박에 1로 튀었다가 다음 박까지 가라앉는다. 화면 전체가 이 값으로 박자를 탄다.
+    this.pulse = playing && t >= 0 && t < chart.end ? (1 - (t % chart.beat) / chart.beat) ** 2.5 : 0;
     if (this.playing !== playing) this.frame(playing);
     const { g, w, h, col, line } = this, here = travel(chart, t), bonus = state.bonus || 0;
     const yOf = n => line - (travel(chart, n) - here) * h, time = y => timeAt(chart, here + (line - y) / h);
@@ -107,7 +109,7 @@ export class Stage {
       g.fillStyle = COLORS[b]; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
     }
 
-    if (playing) this.streaks(chart, t, here);
+    if (playing) { this.beats(chart, t, yOf); this.streaks(chart, t, here); }
     if (bonus) this.rays(t);
     g.textAlign = 'center'; g.textBaseline = 'middle';
     if (playing) for (const s of chart.sections) {
@@ -146,7 +148,7 @@ export class Stage {
       if (n.gold && !bonus) this.flipTile((n.lane + .5) * col, y, n, t); else this.tile((n.lane + .5) * col, y, n, bonus);
     }
 
-    if (playing) { g.fillStyle = INK; g.fillRect(-20, line - 4, w + 40, 8); this.pads(song, chart, t, by, bonus); }
+    if (playing) { g.fillStyle = INK; const thick = 8 + this.pulse * 7; g.fillRect(-20, line - thick / 2, w + 40, thick); this.pads(song, chart, t, by, bonus); }
     this.effects();
     g.restore();
     if (bonus) { g.lineWidth = 12; g.strokeStyle = STAR; g.strokeRect(0, 0, w, h); }
@@ -189,6 +191,22 @@ export class Stage {
     for (let k = -2; k < 4; k++) { const cy = k * 26 - move; g.beginPath(); g.moveTo(-22, cy + 12); g.lineTo(0, cy - 7); g.lineTo(22, cy + 12); g.stroke(); }
     g.restore(); g.globalAlpha = 1;
   }
+  /** 박자선: 한 박마다 한 줄, 마디 첫 박은 굵게. 판정선에 닿는 순간이 정박이다. */
+  beats(chart, t, yOf) {
+    const { g, w, h, line } = this;
+    if (this.pulse > .02 && !this.calm) {   // 정박에 바닥이 밝아진다
+      const f = g.createLinearGradient(0, line, 0, line - h * .4);
+      f.addColorStop(0, `rgba(255,255,255,${this.pulse * .32})`); f.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = f; g.fillRect(0, line - h * .4, w, h * .4);
+    }
+    g.fillStyle = INK;
+    for (let i = Math.max(0, Math.ceil(t / chart.beat)); i * chart.beat <= chart.end + .001; i++) {
+      const y = yOf(i * chart.beat);
+      if (y < 0) break;
+      const bar = i % 4 === 0; g.globalAlpha = bar ? .34 : .16; g.fillRect(0, y - (bar ? 2 : 1), w, bar ? 4 : 2);
+    }
+    g.globalAlpha = 1;
+  }
   /** 단계가 오를수록 길고 많은 속도선 */
   streaks(chart, t, here) {
     const { g, h, col } = this, n = stageAt(chart, t);
@@ -212,7 +230,7 @@ export class Stage {
     g.restore();
   }
   combo({ combo, times }) {
-    const { g, w, h } = this, size = Math.min(110, w * .26) * (1 + this.bump * .16);
+    const { g, w, h } = this, size = Math.min(110, w * .26) * (1 + this.bump * .12 + this.pulse * .1);
     g.globalAlpha = .34 + this.bump * .3; g.lineJoin = 'round';
     this.outlined(String(combo), w / 2, h * .3, `400 ${size}px ${TITLE}`, 12);
     if (times > 1) this.outlined(`×${times}`, w / 2, h * .3 + size * .7, `700 26px ${BODY}`, 6);
@@ -225,7 +243,7 @@ export class Stage {
   pads(song, chart, t, by, bonus) {
     const { g, h, col, line } = this, top = line + 12, tall = h - top - 10;
     for (const b of by) {
-      const at = laneAt(chart, b, t), x = at * col, p = this.press[Math.round(at)], sink = p * 7, sq = p * 4;
+      const at = laneAt(chart, b, t), x = at * col, p = this.press[Math.round(at)], sink = p * 7 - (this.calm ? 0 : this.pulse * 6 * (1 - p)), sq = p * 4;
       g.fillStyle = INK; g.fillRect(x + 4, top + 8, col - 8, tall - 6);
       g.fillStyle = COLORS[b]; g.fillRect(x + 4 + sq, top + sink, col - 8 - sq * 2, tall - 8);
       if (p) { g.globalAlpha = p * .8; g.fillStyle = bonus ? STAR : WHITE; g.fillRect(x + 4 + sq, top + sink, col - 8 - sq * 2, tall - 8); g.globalAlpha = 1; }
