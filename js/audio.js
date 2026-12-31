@@ -50,7 +50,7 @@ export class Band {
     const comp = c.createDynamicsCompressor(); comp.threshold.value = -12; comp.knee.value = 4; comp.ratio.value = 8; comp.attack.value = .002; comp.release.value = .1; comp.connect(gain(.66, c.destination));
     this.bus = gain(1.15, comp);
     this.fx = gain(1.5, this.bus);
-    // 음원 → 거름망(놓치면 먹먹해진다) → 음량
+    // 음원 → 거름망(잘못 누르면 먹먹해진다) → 음량
     this.vol = gain(.82, this.bus);
     this.mute = c.createBiquadFilter(); this.mute.type = 'lowpass'; this.mute.frequency.value = 20000; this.mute.connect(this.vol);
     const src = c.createBufferSource(), t0 = c.currentTime + .12;
@@ -135,18 +135,18 @@ export class Band {
     if (lane % 2) this.clap(t, .6); else this.hiss(t, .2, .04, 7000, 'highpass');
   }
   thud(t = this.now()) { this.hiss(t, .12, .04, 400, 'bandpass'); }
-  /** 놓치거나 잘못 누르면 음악이 잠깐 먹먹해진다. */
+  /** 잘못 누르면 음악이 잠깐 먹먹해진다. */
   muffle(len) {
     const f = this.mute.frequency, t = this.ctx.currentTime, x = this.now() + this.chart.beat;
     if (this.chart.steps.some(s => x > s - .1 && x < s + this.chart.beat + len)) return;   // 단계가 바뀌는 연출은 건드리지 않는다
     f.setValueAtTime(380, t); f.setValueAtTime(380, t + len * .5); f.exponentialRampToValueAtTime(20000, t + len);
   }
   hurt(soft) {
-    const t = this.now(), vol = soft ? .2 : .42;
+    const t = this.now(), vol = soft ? .12 : .42;
     this.slide(t, 150, 48, .2, vol, 'sawtooth'); this.hiss(t, vol, .1, 700, 'lowpass');
-    this.muffle(soft ? .3 : .5);
+    if (!soft) this.muffle(.4);   // 놓쳤을 때는 반주를 건드리지 않는다. 멜로디만 빈다
   }
-  crack() { this.thud(); this.muffle(.22); }
+  crack() { this.thud(); }
   /** 목숨이 다하면 음악이 가라앉으며 꺼진다. */
   fail() {
     const now = this.ctx.currentTime, t = this.now(), f = this.mute.frequency, g = this.vol.gain;
