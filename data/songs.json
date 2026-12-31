@@ -2,7 +2,7 @@
  "source": "genrank",
  "week_start": "2026-12-27",
  "methodology_version": "7.3",
- "generated_at": "2026-12-29T03:49:49.606Z",
+ "generated_at": "2026-12-31T13:49:42.152Z",
  "songs": [
   {
    "key": "products-fashion-shoes",
@@ -286,19 +286,183 @@
    "questions": [
     {
      "slug": "fashion-shoes-best-wide-feet",
-     "text": "발볼 넓은 사람한테 편한 운동화 추천해 줘"
+     "text": "발볼 넓은 사람한테 편한 운동화 추천해 줘",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "540e4424-ea43-4bef-b6d0-1028dab5e8c1",
+        "slug": "new-balance-fresh-foam-x-1080-시리즈",
+        "name": "New Balance Fresh Foam X 1080 시리즈",
+        "n": 9,
+        "ais": 4
+       },
+       {
+        "id": "a2fefe46-9c73-4fc1-a10c-755b8ee6cbfd",
+        "slug": "호카-본디-9",
+        "name": "호카 본디 9",
+        "n": 6,
+        "ais": 4
+       },
+       {
+        "id": "0e9529a4-0ba2-44ff-87aa-a9449f968c78",
+        "slug": "brooks-2",
+        "name": "Brooks",
+        "n": 6,
+        "ais": 3
+       },
+       {
+        "id": "1a826522-3ae6-4e2b-8bf7-b46922a262b2",
+        "slug": "아식스-젤-카야노",
+        "name": "아식스 젤 카야노",
+        "n": 6,
+        "ais": 3
+       },
+       {
+        "id": "37e49996-8346-45f5-b454-7d35c4e65f01",
+        "slug": "hoka-2",
+        "name": "Hoka",
+        "n": 6,
+        "ais": 3
+       }
+      ]
+     }
     },
     {
      "slug": "sneakers-everyday-wear-ko",
-     "text": "데일리로 신기 좋은 스니커즈는?"
+     "text": "데일리로 신기 좋은 스니커즈는?",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "eb353827-b874-4a56-aa71-2d9db751b4ac",
+        "slug": "아디다스-samba-og",
+        "name": "아디다스 Samba OG",
+        "n": 11,
+        "ais": 5
+       },
+       {
+        "id": "70c11c82-5f74-423c-9253-a7d3b94023f9",
+        "slug": "뉴발란스-530",
+        "name": "뉴발란스 530",
+        "n": 8,
+        "ais": 5
+       },
+       {
+        "id": "1c7a36fa-30e0-4852-8398-f09fef391d9e",
+        "slug": "나이키-에어-포스-1-07",
+        "name": "나이키 에어 포스 1 '07",
+        "n": 5,
+        "ais": 2
+       },
+       {
+        "id": "c7653cd9-ced1-4126-97c2-07830725a0a3",
+        "slug": "나이키-코르테즈",
+        "name": "나이키 코르테즈",
+        "n": 5,
+        "ais": 2
+       },
+       {
+        "id": "dd944e71-96e8-4ecc-af18-831537f24329",
+        "slug": "오니츠카-타이거-멕시코-66",
+        "name": "오니츠카 타이거 멕시코 66",
+        "n": 4,
+        "ais": 4
+       }
+      ]
+     }
     },
     {
      "slug": "shoes-comfortable-standing-all-day-ko",
-     "text": "하루 종일 서 있어도 편한 신발은?"
+     "text": "하루 종일 서 있어도 편한 신발은?",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "a2fefe46-9c73-4fc1-a10c-755b8ee6cbfd",
+        "slug": "호카-본디-9",
+        "name": "호카 본디 9",
+        "n": 8,
+        "ais": 4
+       },
+       {
+        "id": "7962636d-3b7b-477c-8439-a5e2c2381c71",
+        "slug": "뉴발란스-880-일반-모델",
+        "name": "뉴발란스 880 (일반 모델)",
+        "n": 7,
+        "ais": 3
+       },
+       {
+        "id": "c4238181-f6d7-4ca4-bfed-318ae705e3c1",
+        "slug": "hoka-bondi",
+        "name": "HOKA Bondi",
+        "n": 6,
+        "ais": 3
+       },
+       {
+        "id": "2dcbdf10-9ec7-4733-be74-0132677a6b33",
+        "slug": "아식스-젤-라인",
+        "name": "아식스 젤 라인",
+        "n": 6,
+        "ais": 2
+       },
+       {
+        "id": "70e63d0d-66eb-4e9d-9bd7-5edc9cb1aee6",
+        "slug": "스케쳐스-아치핏",
+        "name": "스케쳐스 아치핏",
+        "n": 5,
+        "ais": 2
+       }
+      ]
+     }
     },
     {
      "slug": "sneakers-offer-value-money-ko",
-     "text": "가성비 좋은 스니커즈는?"
+     "text": "가성비 좋은 스니커즈는?",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "70c11c82-5f74-423c-9253-a7d3b94023f9",
+        "slug": "뉴발란스-530",
+        "name": "뉴발란스 530",
+        "n": 7,
+        "ais": 4
+       },
+       {
+        "id": "9874ec77-9354-464f-9032-a8a11bc3c62f",
+        "slug": "반스-올드스쿨-vans-old-skool",
+        "name": "반스 올드스쿨 (Vans Old Skool)",
+        "n": 7,
+        "ais": 4
+       },
+       {
+        "id": "52b87a27-6d95-431c-a6f6-c97ce9e13cec",
+        "slug": "asics-jog-100s",
+        "name": "Asics Jog 100s",
+        "n": 7,
+        "ais": 3
+       },
+       {
+        "id": "22ac657d-8f29-428b-b588-5bec18ee1f90",
+        "slug": "아디다스-스탠-스미스",
+        "name": "아디다스 스탠 스미스",
+        "n": 5,
+        "ais": 2
+       },
+       {
+        "id": "79bcf865-7d13-434f-ad28-7adc3ff42ce3",
+        "slug": "클럽-c-85",
+        "name": "리복 클럽 C 85",
+        "n": 4,
+        "ais": 3
+       }
+      ]
+     }
     }
    ],
    "fact": {
@@ -623,19 +787,183 @@
    "questions": [
     {
      "slug": "mountains-hiking-ko",
-     "text": "등산하기 가장 좋은 산은 어디인가?"
+     "text": "등산하기 가장 좋은 산은 어디인가?",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "27150239-4fa9-4c1c-a078-3fa3b6048f1b",
+        "slug": "북한산",
+        "name": "북한산",
+        "n": 21,
+        "ais": 6
+       },
+       {
+        "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+        "slug": "설악산",
+        "name": "설악산",
+        "n": 19,
+        "ais": 5
+       },
+       {
+        "id": "fc2f45e1-798d-40e0-9be5-d238921017ae",
+        "slug": "아차산",
+        "name": "아차산",
+        "n": 17,
+        "ais": 6
+       },
+       {
+        "id": "43d27af0-762b-4705-a0b5-559467f8c01d",
+        "slug": "한라산",
+        "name": "한라산",
+        "n": 17,
+        "ais": 5
+       },
+       {
+        "id": "bbaac6e1-7881-4f80-9f2c-331036eefe53",
+        "slug": "지리산",
+        "name": "지리산",
+        "n": 15,
+        "ais": 5
+       }
+      ]
+     }
     },
     {
      "slug": "mountain-trails-beginners-ko",
-     "text": "초보자에게 가장 좋은 등산 코스는?"
+     "text": "초보자에게 가장 좋은 등산 코스는?",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "fc2f45e1-798d-40e0-9be5-d238921017ae",
+        "slug": "아차산",
+        "name": "아차산",
+        "n": 23,
+        "ais": 6
+       },
+       {
+        "id": "588e5ac1-4ddb-4bbe-989c-cab3c1626932",
+        "slug": "인왕산",
+        "name": "인왕산",
+        "n": 15,
+        "ais": 5
+       },
+       {
+        "id": "f110cc29-18b1-435c-a441-dfafd5f5abbb",
+        "slug": "용마산",
+        "name": "용마산",
+        "n": 8,
+        "ais": 5
+       },
+       {
+        "id": "4fb4f3ef-48e6-4e11-8e8b-2d6cd34e9f85",
+        "slug": "청계산",
+        "name": "청계산",
+        "n": 7,
+        "ais": 4
+       },
+       {
+        "id": "6d6d86e2-5ef3-4bf9-bd08-185f91f07902",
+        "slug": "북한산-둘레길",
+        "name": "북한산 둘레길",
+        "n": 6,
+        "ais": 4
+       }
+      ]
+     }
     },
     {
      "slug": "travel-mountains-best-general",
-     "text": "단풍 구경하기 좋은 산 추천해 줘"
+     "text": "단풍 구경하기 좋은 산 추천해 줘",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "b6220813-4281-40be-9317-4db532d179e9",
+        "slug": "내장산",
+        "name": "내장산",
+        "n": 24,
+        "ais": 6
+       },
+       {
+        "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+        "slug": "설악산",
+        "name": "설악산",
+        "n": 23,
+        "ais": 6
+       },
+       {
+        "id": "981a81cb-3aad-4ceb-93fb-803c548cf0f4",
+        "slug": "오대산",
+        "name": "오대산",
+        "n": 19,
+        "ais": 6
+       },
+       {
+        "id": "2ffaed58-bc4f-4194-abfc-8e6e55d92c21",
+        "slug": "주왕산",
+        "name": "주왕산",
+        "n": 17,
+        "ais": 6
+       },
+       {
+        "id": "27150239-4fa9-4c1c-a078-3fa3b6048f1b",
+        "slug": "북한산",
+        "name": "북한산",
+        "n": 15,
+        "ais": 6
+       }
+      ]
+     }
     },
     {
      "slug": "travel-mountains-best-general-2",
-     "text": "겨울 눈꽃 산행하기 좋은 산 어디야?"
+     "text": "겨울 눈꽃 산행하기 좋은 산 어디야?",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "3a31c0df-211e-4d2c-8415-dcdd08e37afb",
+        "slug": "덕유산",
+        "name": "덕유산",
+        "n": 23,
+        "ais": 6
+       },
+       {
+        "id": "5f048fe8-d153-4d83-8247-bd832dfeffdc",
+        "slug": "태백산",
+        "name": "태백산",
+        "n": 22,
+        "ais": 6
+       },
+       {
+        "id": "67c9714e-981e-4bb9-8a08-4bde24aef102",
+        "slug": "소백산",
+        "name": "소백산",
+        "n": 17,
+        "ais": 6
+       },
+       {
+        "id": "0de145be-8730-4926-834d-8714ca6f604c",
+        "slug": "선자령",
+        "name": "선자령",
+        "n": 12,
+        "ais": 4
+       },
+       {
+        "id": "56ebb283-1c55-4387-afd9-f315319cf0ca",
+        "slug": "계방산",
+        "name": "계방산",
+        "n": 11,
+        "ais": 5
+       }
+      ]
+     }
     }
    ],
    "fact": {
@@ -953,19 +1281,183 @@
    "questions": [
     {
      "slug": "fashion-bags-best-general",
-     "text": "첫 명품백으로 많이 사는 브랜드 추천해 줘"
+     "text": "첫 명품백으로 많이 사는 브랜드 추천해 줘",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "0d207767-aa54-476b-be76-b903303f01be",
+        "slug": "프라다",
+        "name": "프라다",
+        "n": 23,
+        "ais": 6
+       },
+       {
+        "id": "7ac74ba0-7ced-4d3e-a2c5-af9974ac71d0",
+        "slug": "루이-비통",
+        "name": "루이 비통",
+        "n": 23,
+        "ais": 6
+       },
+       {
+        "id": "895cc728-ecbd-45ac-a076-98430709c445",
+        "slug": "셀린느",
+        "name": "셀린느",
+        "n": 20,
+        "ais": 6
+       },
+       {
+        "id": "0e0439bb-adea-4d93-a6d4-e86648053919",
+        "slug": "생로랑",
+        "name": "생로랑",
+        "n": 15,
+        "ais": 5
+       },
+       {
+        "id": "7b877a53-ab9e-4c0f-b391-40e6b27debb8",
+        "slug": "gucci-2",
+        "name": "Gucci",
+        "n": 11,
+        "ais": 5
+       }
+      ]
+     }
     },
     {
      "slug": "fashion-bags-best-work-bags",
-     "text": "여자 직장인 출근 가방 추천해 줘"
+     "text": "여자 직장인 출근 가방 추천해 줘",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "1857a3de-2d8d-4a48-9349-116025336563",
+        "slug": "디올-시갈-백",
+        "name": "디올 시갈 백",
+        "n": 4,
+        "ais": 1
+       },
+       {
+        "id": "5c8fee34-d48a-46c9-91e9-a33c51185d63",
+        "slug": "조이그라이슨",
+        "name": "조이그라이슨",
+        "n": 4,
+        "ais": 1
+       },
+       {
+        "id": "895cc728-ecbd-45ac-a076-98430709c445",
+        "slug": "셀린느",
+        "name": "셀린느",
+        "n": 4,
+        "ais": 1
+       },
+       {
+        "id": "b38599e0-8c19-4c49-bba2-1784d7fa4eb1",
+        "slug": "생루이백",
+        "name": "생루이백",
+        "n": 4,
+        "ais": 1
+       },
+       {
+        "id": "63d2f247-f477-43e5-95df-5d72a881ed0b",
+        "slug": "마르헨제이-마고백",
+        "name": "마르헨제이 마고백",
+        "n": 4,
+        "ais": 1
+       }
+      ]
+     }
     },
     {
      "slug": "fashion-bags-best-work-bags-2",
-     "text": "노트북 들어가는 출근용 가방 추천해 줘"
+     "text": "노트북 들어가는 출근용 가방 추천해 줘",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "fce74da7-0792-4501-9da0-12303cddc923",
+        "slug": "투미",
+        "name": "투미",
+        "n": 5,
+        "ais": 2
+       },
+       {
+        "id": "6e35f312-4de2-42c5-b091-5e7a59282849",
+        "slug": "샘소나이트",
+        "name": "샘소나이트",
+        "n": 4,
+        "ais": 1
+       },
+       {
+        "id": "b4646c5a-0bbd-4f73-abdc-86a656a81b15",
+        "slug": "엑스디디자인-바비히어로-백팩",
+        "name": "엑스디디자인 바비히어로 백팩",
+        "n": 3,
+        "ais": 2
+       },
+       {
+        "id": "24af5a4a-eb15-4068-8b16-52548f63b430",
+        "slug": "엑스디디자인-바비히어로-레귤러",
+        "name": "엑스디디자인 바비히어로 레귤러",
+        "n": 3,
+        "ais": 2
+       },
+       {
+        "id": "b44d691c-57bf-449f-af1a-214342146bca",
+        "slug": "베르모어-대용량-크로스-노트북가방",
+        "name": "베르모어 대용량 크로스 노트북가방",
+        "n": 3,
+        "ais": 1
+       }
+      ]
+     }
     },
     {
      "slug": "fashion-bags-best-cross-bags",
-     "text": "여행용 미니 크로스백 추천해 줘"
+     "text": "여행용 미니 크로스백 추천해 줘",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "dcfaf35f-a118-459e-9905-8a86ff2d447c",
+        "slug": "야키-오리지널-미니-크로스백",
+        "name": "야키 오리지널 미니 크로스백",
+        "n": 8,
+        "ais": 2
+       },
+       {
+        "id": "1c0477cf-5102-4766-a65e-46543b32bef2",
+        "slug": "르마스크-동행-미니크로스백-002",
+        "name": "르마스크 동행 미니크로스백 #002",
+        "n": 7,
+        "ais": 2
+       },
+       {
+        "id": "eefb244e-4587-46e1-94ce-631510328ab4",
+        "slug": "생로랑-루-카메라백",
+        "name": "생로랑 루 카메라백",
+        "n": 3,
+        "ais": 1
+       },
+       {
+        "id": "9b976d32-b5be-4369-aead-3305f80d2699",
+        "slug": "보르-찾았다-간편한-여행용-크로스백-미니-tb06",
+        "name": "보르 찾았다 간편한 여행용 크로스백 - 미니 TB06",
+        "n": 3,
+        "ais": 1
+       },
+       {
+        "id": "6f609d7e-920b-43ee-9eb2-11c219198c98",
+        "slug": "키플링",
+        "name": "키플링",
+        "n": 2,
+        "ais": 2
+       }
+      ]
+     }
     }
    ],
    "fact": {
@@ -1283,19 +1775,183 @@
    "questions": [
     {
      "slug": "home-vacuums-best-cordless-stick",
-     "text": "흡입력 좋은 무선청소기 추천해 줘"
+     "text": "흡입력 좋은 무선청소기 추천해 줘",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "0b9538fc-f4cd-460f-8320-15462883b0cb",
+        "slug": "lg-코드제로-오브제컬렉션-a9s",
+        "name": "LG 코드제로 오브제컬렉션 A9S",
+        "n": 9,
+        "ais": 4
+       },
+       {
+        "id": "4b31aa3d-261f-4b72-891e-21ea7dec20d4",
+        "slug": "삼성-비스포크-ai-제트-시리즈",
+        "name": "삼성 비스포크 AI 제트 시리즈",
+        "n": 7,
+        "ais": 4
+       },
+       {
+        "id": "fbb03e4b-dbf3-4045-b01c-5e120c4e196f",
+        "slug": "다이슨-v16-피스톤-애니멀",
+        "name": "다이슨 V16 피스톤 애니멀",
+        "n": 7,
+        "ais": 3
+       },
+       {
+        "id": "b047b14f-8067-4a78-aad3-f0a8dc57c2b5",
+        "slug": "삼성-bespoke-jet-ai",
+        "name": "삼성 Bespoke Jet AI",
+        "n": 7,
+        "ais": 2
+       },
+       {
+        "id": "d4095f29-9223-4017-a24c-bcdc0d2417a8",
+        "slug": "dyson-v15-detect",
+        "name": "다이슨 V15 Detect",
+        "n": 7,
+        "ais": 2
+       }
+      ]
+     }
     },
     {
      "slug": "home-vacuums-best-robot-vacuum",
-     "text": "물걸레까지 되는 올인원 로봇청소기 추천해 줘"
+     "text": "물걸레까지 되는 올인원 로봇청소기 추천해 줘",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "b1e00c62-180d-4eb2-a46b-cb26f3a29d6b",
+        "slug": "로보락-s10-maxv-ultra",
+        "name": "로보락 S10 MaxV Ultra",
+        "n": 16,
+        "ais": 5
+       },
+       {
+        "id": "239aa545-6841-4348-897f-b144413bd86c",
+        "slug": "삼성-비스포크-ai-스팀-울트라",
+        "name": "삼성 비스포크 AI 스팀 울트라",
+        "n": 11,
+        "ais": 6
+       },
+       {
+        "id": "d90369e5-303f-46dd-b12d-18b338f23cb0",
+        "slug": "mova-p70-pro-ultra",
+        "name": "MOVA P70 Pro Ultra",
+        "n": 7,
+        "ais": 4
+       },
+       {
+        "id": "e28cf16a-2cd9-47d7-9a27-aeb26bf2e281",
+        "slug": "dreame-l40s-pro-ultra",
+        "name": "Dreame L40s Pro Ultra",
+        "n": 6,
+        "ais": 3
+       },
+       {
+        "id": "f7b0fb8d-207a-4b24-8ce9-380aebfe397d",
+        "slug": "드리미-x60-ultra",
+        "name": "드리미 X60 Ultra",
+        "n": 6,
+        "ais": 3
+       }
+      ]
+     }
     },
     {
      "slug": "budget-friendly-vacuum-cleaners-ko",
-     "text": "가성비 좋은 청소기는?"
+     "text": "가성비 좋은 청소기는?",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "d64c510a-0a05-42ad-9b2c-a8651f8987d7",
+        "slug": "디베아-allnew22000",
+        "name": "디베아 ALLNEW22000+",
+        "n": 9,
+        "ais": 5
+       },
+       {
+        "id": "54c15dc2-bb4b-4ced-8a1d-7f96c2925dea",
+        "slug": "아이닉-i50-아이타워",
+        "name": "아이닉 i50 아이타워",
+        "n": 9,
+        "ais": 4
+       },
+       {
+        "id": "19b7ab09-baa1-49b7-af64-c97bee4f64cd",
+        "slug": "비브르-스톰파워-v50",
+        "name": "비브르 스톰파워 V50",
+        "n": 6,
+        "ais": 2
+       },
+       {
+        "id": "de9217fb-f71d-4241-9dfa-da6ba761b067",
+        "slug": "홈리아-무선-청소기-90d",
+        "name": "홈리아 무선 청소기 90D",
+        "n": 5,
+        "ais": 2
+       },
+       {
+        "id": "02336076-dc17-4731-aef6-1914f65c0e0e",
+        "slug": "비브르-v25000",
+        "name": "비브르 V25000",
+        "n": 4,
+        "ais": 2
+       }
+      ]
+     }
     },
     {
      "slug": "home-vacuums-best-wet-dry-mop",
-     "text": "물걸레 청소기 괜찮은 거 추천해 줘"
+     "text": "물걸레 청소기 괜찮은 거 추천해 줘",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "b0c33246-6354-44c5-abe2-0916c538aeb8",
+        "slug": "로보락-f25-ultra",
+        "name": "로보락 F25 Ultra",
+        "n": 11,
+        "ais": 4
+       },
+       {
+        "id": "6d007a05-918a-4198-b5fb-040b1bf0cea0",
+        "slug": "드리미-h12-pro-flexreach",
+        "name": "드리미 H12 Pro FlexReach",
+        "n": 6,
+        "ais": 4
+       },
+       {
+        "id": "b1e00c62-180d-4eb2-a46b-cb26f3a29d6b",
+        "slug": "로보락-s10-maxv-ultra",
+        "name": "로보락 S10 MaxV Ultra",
+        "n": 5,
+        "ais": 4
+       },
+       {
+        "id": "239aa545-6841-4348-897f-b144413bd86c",
+        "slug": "삼성-비스포크-ai-스팀-울트라",
+        "name": "삼성 비스포크 AI 스팀 울트라",
+        "n": 4,
+        "ais": 3
+       },
+       {
+        "id": "34d95840-47a9-42b8-bcaa-f81e18f4c05f",
+        "slug": "신일-wc450",
+        "name": "신일 WC450",
+        "n": 4,
+        "ais": 2
+       }
+      ]
+     }
     }
    ],
    "fact": {
@@ -1620,19 +2276,183 @@
    "questions": [
     {
      "slug": "electronics-peripherals-best-general-2",
-     "text": "기계식 키보드 입문용 추천해 줘"
+     "text": "기계식 키보드 입문용 추천해 줘",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "9715c3c1-8709-4c05-9fc8-e8a7b330a3e5",
+        "slug": "aula-f87-pro-keyboard",
+        "name": "AULA F87 Pro keyboard",
+        "n": 7,
+        "ais": 3
+       },
+       {
+        "id": "1024aba8-404a-4dce-8133-2db620a907d5",
+        "slug": "앱코-k560",
+        "name": "앱코 K560",
+        "n": 5,
+        "ais": 2
+       },
+       {
+        "id": "2c837f50-e7ad-4005-80e3-bc5e4f3d955e",
+        "slug": "에이투-ag0302",
+        "name": "에이투 AG0302",
+        "n": 4,
+        "ais": 2
+       },
+       {
+        "id": "d9a0009d-4a72-4b64-a58f-9496de28a75a",
+        "slug": "aula-f99-2",
+        "name": "AULA F99",
+        "n": 4,
+        "ais": 2
+       },
+       {
+        "id": "48b74cc6-e100-4ca8-8b7a-496e4b3da6aa",
+        "slug": "앱코-hacker-k660",
+        "name": "앱코 HACKER K660",
+        "n": 4,
+        "ais": 1
+       }
+      ]
+     }
     },
     {
      "slug": "keyboards-mice-gaming-ko",
-     "text": "게임용으로 좋은 키보드와 마우스는?"
+     "text": "게임용으로 좋은 키보드와 마우스는?",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "204652dd-894d-466b-bdc4-3068d8fa423b",
+        "slug": "logitech-g-pro-x-superlight-2-2",
+        "name": "Logitech G Pro X Superlight 2",
+        "n": 16,
+        "ais": 6
+       },
+       {
+        "id": "a0ef17c3-288a-4f38-b257-8c7d229811a1",
+        "slug": "razer-viper-v3-pro-2",
+        "name": "Razer Viper V3 Pro",
+        "n": 8,
+        "ais": 4
+       },
+       {
+        "id": "9cba3905-d055-4724-80f6-37f582cacd9b",
+        "slug": "logitech-g304",
+        "name": "Logitech G304",
+        "n": 8,
+        "ais": 4
+       },
+       {
+        "id": "9715c3c1-8709-4c05-9fc8-e8a7b330a3e5",
+        "slug": "aula-f87-pro-keyboard",
+        "name": "AULA F87 Pro keyboard",
+        "n": 7,
+        "ais": 3
+       },
+       {
+        "id": "b3e9682e-f3a5-41d0-b093-ca6795ddf27f",
+        "slug": "wooting-80he-2",
+        "name": "Wooting 80HE",
+        "n": 6,
+        "ais": 4
+       }
+      ]
+     }
     },
     {
      "slug": "budget-keyboards-mice-offer-value-ko",
-     "text": "가성비 좋은 키보드와 마우스는?"
+     "text": "가성비 좋은 키보드와 마우스는?",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "cdb8bb56-8480-4fec-9a72-e24adb485aea",
+        "slug": "mk295",
+        "name": "MK295",
+        "n": 10,
+        "ais": 4
+       },
+       {
+        "id": "1e721e76-cc23-4f09-b18e-06b1f5d366e1",
+        "slug": "로지텍-mk270r",
+        "name": "로지텍 MK270R",
+        "n": 7,
+        "ais": 2
+       },
+       {
+        "id": "9715c3c1-8709-4c05-9fc8-e8a7b330a3e5",
+        "slug": "aula-f87-pro-keyboard",
+        "name": "AULA F87 Pro keyboard",
+        "n": 6,
+        "ais": 4
+       },
+       {
+        "id": "dbad83c6-8952-4b6c-ba09-fba072b8ed97",
+        "slug": "로지텍-mk235",
+        "name": "로지텍 MK235",
+        "n": 5,
+        "ais": 4
+       },
+       {
+        "id": "e7d6623a-7eda-41f2-9a5a-9b1e1375ff6d",
+        "slug": "로지텍-k120",
+        "name": "로지텍 K120",
+        "n": 5,
+        "ais": 4
+       }
+      ]
+     }
     },
     {
      "slug": "electronics-peripherals-best-general-3",
-     "text": "손목 편한 버티컬 마우스 추천해 줘"
+     "text": "손목 편한 버티컬 마우스 추천해 줘",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "0740c905-d24e-476a-8e10-d9e80f741b08",
+        "slug": "lift-2",
+        "name": "Lift",
+        "n": 24,
+        "ais": 6
+       },
+       {
+        "id": "4cf1ad2c-949b-4800-82f3-537195ad3b35",
+        "slug": "로지텍-mx-vertical",
+        "name": "로지텍 MX Vertical",
+        "n": 22,
+        "ais": 6
+       },
+       {
+        "id": "ee9f1316-d001-4675-9024-24cc9205c235",
+        "slug": "삼성-sm-m1300qb",
+        "name": "삼성 SM-M1300QB",
+        "n": 8,
+        "ais": 2
+       },
+       {
+        "id": "75931649-a251-4334-9912-f70f6da28fe7",
+        "slug": "iriver-eqwear-ev3-vertical-mouse",
+        "name": "iRiver EQwear-EV3 vertical mouse",
+        "n": 7,
+        "ais": 4
+       },
+       {
+        "id": "4f58df9c-3a20-4cf7-afdf-6c32ff5027c0",
+        "slug": "로이체-rx-800v",
+        "name": "로이체 RX-800V",
+        "n": 5,
+        "ais": 2
+       }
+      ]
+     }
     }
    ],
    "fact": {
@@ -1957,19 +2777,183 @@
    "questions": [
     {
      "slug": "home-lighting-best-ceiling-light",
-     "text": "LED 거실등 추천해 줘"
+     "text": "LED 거실등 추천해 줘",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "b35a7adb-2c39-4df1-8b72-eacfab0c381d",
+        "slug": "오스람-led-거실등-180w",
+        "name": "오스람 LED 거실등 180W",
+        "n": 5,
+        "ais": 2
+       },
+       {
+        "id": "619fa485-ec86-458a-9d66-561c70ef71a2",
+        "slug": "멜리빙-led-삼성칩-에어-거실4등-조명-120w",
+        "name": "멜리빙 LED 삼성칩 에어 거실4등 조명 120W",
+        "n": 4,
+        "ais": 2
+       },
+       {
+        "id": "76d12278-2eb0-4ddc-8898-4af231c20b30",
+        "slug": "공간조명-밀레-led-거실등",
+        "name": "공간조명 밀레 LED 거실등",
+        "n": 3,
+        "ais": 2
+       },
+       {
+        "id": "a085facd-c8f3-4e31-bd6a-ea2c141e635a",
+        "slug": "원하-삼성-칩셋-led-거실등-180w",
+        "name": "원하 삼성 칩셋 LED 거실등 180W",
+        "n": 3,
+        "ais": 1
+       },
+       {
+        "id": "4e0eff7b-0c5f-4ac2-b123-915263b2894c",
+        "slug": "필립스-거실등-슬림-리모컨-led-방등",
+        "name": "필립스 거실등 슬림 리모컨 LED 방등",
+        "n": 3,
+        "ais": 1
+       }
+      ]
+     }
     },
     {
      "slug": "home-lighting-best-dining-light",
-     "text": "식탁 펜던트 조명 추천해 줘"
+     "text": "식탁 펜던트 조명 추천해 줘",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "3fd41285-2402-4b29-b768-75a41fde5493",
+        "slug": "louis-poulsen-ph-5-펜던트-조명",
+        "name": "Louis Poulsen PH 5 펜던트 조명",
+        "n": 9,
+        "ais": 4
+       },
+       {
+        "id": "3071af26-f211-4aa1-85a0-7a73d5004318",
+        "slug": "필립스-모헤어-펜던트-조명",
+        "name": "필립스 모헤어 펜던트 조명",
+        "n": 3,
+        "ais": 1
+       },
+       {
+        "id": "29754e66-3cd7-47e7-a66f-e4ae3b27a745",
+        "slug": "필립스-쉬폰-펜던트-조명",
+        "name": "필립스 쉬폰 펜던트 조명",
+        "n": 2,
+        "ais": 1
+       },
+       {
+        "id": "d6c9b2eb-800e-4f1b-8e72-bb53a3e9fae4",
+        "slug": "필립스-피아노-펜던트-조명",
+        "name": "필립스 피아노 펜던트 조명",
+        "n": 2,
+        "ais": 1
+       },
+       {
+        "id": "31f7b72f-2f71-4aaa-8e5f-93f82e04f6f2",
+        "slug": "루이스폴센",
+        "name": "루이스폴센",
+        "n": 2,
+        "ais": 1
+       }
+      ]
+     }
     },
     {
      "slug": "home-lighting-best-mood-light",
-     "text": "침실 무드등 괜찮은 거 추천해 줘"
+     "text": "침실 무드등 괜찮은 거 추천해 줘",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "e1029597-311e-448f-8d07-a635a831f748",
+        "slug": "yopence-물결-무선-무드등",
+        "name": "YOPENCE 물결 무선 무드등",
+        "n": 6,
+        "ais": 2
+       },
+       {
+        "id": "196a0c50-590e-4bb1-8dad-86a8be5abd46",
+        "slug": "루메나-무드등-space-s",
+        "name": "루메나 무드등 SPACE S",
+        "n": 5,
+        "ais": 4
+       },
+       {
+        "id": "64f1e255-6047-4c41-b5d1-c593b558b742",
+        "slug": "아이리버-우주",
+        "name": "아이리버 우주",
+        "n": 4,
+        "ais": 2
+       },
+       {
+        "id": "1cb66e98-0f2c-491a-9b8e-64e2f145e75b",
+        "slug": "the-mood-시력보호-스탠드",
+        "name": "THE MOOD 시력보호 스탠드",
+        "n": 4,
+        "ais": 1
+       },
+       {
+        "id": "6a90a7af-d7e8-4634-b2d6-afcc730f6712",
+        "slug": "브렐로-미니",
+        "name": "브렐로 미니",
+        "n": 3,
+        "ais": 3
+       }
+      ]
+     }
     },
     {
      "slug": "budget-friendly-home-lighting-options-ko",
-     "text": "가성비 좋은 조명은?"
+     "text": "가성비 좋은 조명은?",
+     "said": {
+      "trials": 24,
+      "ais": 6,
+      "names": [
+       {
+        "id": "196a0c50-590e-4bb1-8dad-86a8be5abd46",
+        "slug": "루메나-무드등-space-s",
+        "name": "루메나 무드등 SPACE S",
+        "n": 9,
+        "ais": 3
+       },
+       {
+        "id": "7701fe90-55ae-49b3-98d7-e883fdab6e77",
+        "slug": "브렐로-플로어-장스탠드",
+        "name": "브렐로 플로어 장스탠드",
+        "n": 4,
+        "ais": 3
+       },
+       {
+        "id": "19183c7d-6ad6-4429-8d5f-ffd227b496bb",
+        "slug": "이케아",
+        "name": "이케아",
+        "n": 4,
+        "ais": 3
+       },
+       {
+        "id": "00e69bd9-777a-4c1c-905b-70d07186e900",
+        "slug": "비츠조명-와이드-학습용-스탠드",
+        "name": "비츠조명 와이드 학습용 스탠드",
+        "n": 4,
+        "ais": 1
+       },
+       {
+        "id": "710b5dd1-ce44-4726-a0f7-1d157c2ec7ef",
+        "slug": "솜솜스퀘어-3색-led-원형-스탠드",
+        "name": "솜솜스퀘어 3색 LED 원형 스탠드",
+        "n": 4,
+        "ais": 1
+       }
+      ]
+     }
     }
    ],
    "fact": {
