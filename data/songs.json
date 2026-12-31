@@ -466,43 +466,15 @@
     }
    ],
    "fact": {
-    "title": "1위 락포트, 네이버 탭에서는 0번",
-    "proof": "AI마다 답변 32개 중 이 이름이 나온 횟수. 최근 4주",
-    "zero": "Naver AI Tab",
-    "bars": [
-     {
-      "ai": "GPT-6 Luna",
-      "n": 4,
-      "trials": 32
-     },
-     {
-      "ai": "Naver AI Briefing",
-      "n": 4,
-      "trials": 32
-     },
-     {
-      "ai": "Claude Haiku 5.5",
-      "n": 4,
-      "trials": 32
-     },
-     {
-      "ai": "Gemini 3.5 Flash-Lite",
-      "n": 5,
-      "trials": 32
-     },
-     {
-      "ai": "Google AI Overviews",
-      "n": 4,
-      "trials": 32
-     },
-     {
-      "ai": "Naver AI Tab",
-      "n": 0,
-      "trials": 32
-     }
-    ],
     "name": "락포트 (Rockport)",
-    "slug": "락포트-rockport"
+    "slug": "락포트-rockport",
+    "title": "1위 락포트, 질문 4개 모두 5등 밖",
+    "proof": "질문별 1등은 New Balance Fresh Foam X 1080 시리즈, 아디다스 Samba OG, 호카 본디 9, 뉴발란스 530. 최근 4주"
+   },
+   "first": {
+    "id": "0d39f8cb-608e-4e96-ab5b-e7bf857edc70",
+    "slug": "락포트-rockport",
+    "name": "락포트 (Rockport)"
    }
   },
   {
@@ -997,6 +969,11 @@
       ]
      }
     ]
+   },
+   "first": {
+    "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+    "slug": "설악산",
+    "name": "설악산"
    }
   },
   {
@@ -1491,6 +1468,11 @@
       ]
      }
     ]
+   },
+   "first": {
+    "id": "7ac74ba0-7ced-4d3e-a2c5-af9974ac71d0",
+    "slug": "루이-비통",
+    "name": "루이 비통"
    }
   },
   {
@@ -1955,43 +1937,15 @@
     }
    ],
    "fact": {
-    "title": "네이버 탭이 가장 많이 말한 이름, 4곳에서는 0번",
-    "proof": "클래파 미니 핸디스틱 청소기. AI마다 답변 32개, 최근 4주",
-    "zero": "GPT-6 Luna",
-    "bars": [
-     {
-      "ai": "GPT-6 Luna",
-      "n": 0,
-      "trials": 32
-     },
-     {
-      "ai": "Naver AI Briefing",
-      "n": 0,
-      "trials": 32
-     },
-     {
-      "ai": "Claude Haiku 5.5",
-      "n": 2,
-      "trials": 32
-     },
-     {
-      "ai": "Gemini 3.5 Flash-Lite",
-      "n": 0,
-      "trials": 32
-     },
-     {
-      "ai": "Google AI Overviews",
-      "n": 0,
-      "trials": 32
-     },
-     {
-      "ai": "Naver AI Tab",
-      "n": 9,
-      "trials": 32
-     }
-    ],
-    "name": "클래파 미니 핸디스틱 청소기",
-    "slug": "클래파-미니-핸디스틱-청소기"
+    "name": "로보락 S10 MaxV Ultra",
+    "slug": "로보락-s10-maxv-ultra",
+    "title": "1위 로보락 S10 MaxV Ultra, 1등인 질문은 4개 중 1개",
+    "proof": "질문별 1등은 LG 코드제로 오브제컬렉션 A9S, 로보락 S10 MaxV Ultra, 디베아 ALLNEW22000+, 로보락 F25 Ultra. 최근 4주"
+   },
+   "first": {
+    "id": "b1e00c62-180d-4eb2-a46b-cb26f3a29d6b",
+    "slug": "로보락-s10-maxv-ultra",
+    "name": "로보락 S10 MaxV Ultra"
    }
   },
   {
@@ -2456,43 +2410,15 @@
     }
    ],
    "fact": {
-    "title": "Gemini가 가장 많이 말한 이름, Claude에서는 0번",
-    "proof": "AULA F87 Pro keyboard. AI마다 답변 24개, 최근 4주",
-    "zero": "Claude Haiku 5.5",
-    "bars": [
-     {
-      "ai": "GPT-6 Luna",
-      "n": 2,
-      "trials": 24
-     },
-     {
-      "ai": "Naver AI Briefing",
-      "n": 4,
-      "trials": 24
-     },
-     {
-      "ai": "Claude Haiku 5.5",
-      "n": 0,
-      "trials": 24
-     },
-     {
-      "ai": "Gemini 3.5 Flash-Lite",
-      "n": 11,
-      "trials": 24
-     },
-     {
-      "ai": "Google AI Overviews",
-      "n": 9,
-      "trials": 24
-     },
-     {
-      "ai": "Naver AI Tab",
-      "n": 1,
-      "trials": 24
-     }
-    ],
-    "name": "AULA F87 Pro keyboard",
-    "slug": "aula-f87-pro-keyboard"
+    "name": "Lift",
+    "slug": "lift-2",
+    "title": "1위 Lift, 질문 하나에서만 5등 안",
+    "proof": "질문별 1등은 AULA F87 Pro keyboard, Logitech G Pro X Superlight 2, MK295, Lift. 최근 4주"
+   },
+   "first": {
+    "id": "0740c905-d24e-476a-8e10-d9e80f741b08",
+    "slug": "lift-2",
+    "name": "Lift"
    }
   },
   {
@@ -2957,43 +2883,15 @@
     }
    ],
    "fact": {
-    "title": "1위 필립스 휴, 네이버 탭에서는 0번",
-    "proof": "AI마다 답변 32개 중 이 이름이 나온 횟수. 최근 4주",
-    "zero": "Naver AI Tab",
-    "bars": [
-     {
-      "ai": "GPT-6 Luna",
-      "n": 4,
-      "trials": 32
-     },
-     {
-      "ai": "Naver AI Briefing",
-      "n": 4,
-      "trials": 32
-     },
-     {
-      "ai": "Claude Haiku 5.5",
-      "n": 3,
-      "trials": 32
-     },
-     {
-      "ai": "Gemini 3.5 Flash-Lite",
-      "n": 5,
-      "trials": 32
-     },
-     {
-      "ai": "Google AI Overviews",
-      "n": 2,
-      "trials": 32
-     },
-     {
-      "ai": "Naver AI Tab",
-      "n": 0,
-      "trials": 32
-     }
-    ],
     "name": "필립스 휴",
-    "slug": "필립스-휴"
+    "slug": "필립스-휴",
+    "title": "1위 필립스 휴, 질문 4개 모두 5등 밖",
+    "proof": "질문별 1등은 오스람 LED 거실등 180W, Louis Poulsen PH 5 펜던트 조명, YOPENCE 물결 무선 무드등, 루메나 무드등 SPACE S. 최근 4주"
+   },
+   "first": {
+    "id": "31ee62c9-1a64-456c-8753-0bcc098347d9",
+    "slug": "필립스-휴",
+    "name": "필립스 휴"
    }
   }
  ]

@@ -9,19 +9,19 @@ export const file = slug => slug.replace(/[^\p{L}\p{N}-]+/gu, '-');
 export const day = iso => { const [, m, d] = iso.split('-').map(Number); return `${m}월 ${d}일`; };
 
 /** 네 이름이 엎치락뒤치락한 8주. marks: 역전마다 잡았는지(true/false/null). 없으면 표시하지 않는다. */
-export function braid(song, marks) {
-  const W = 448, H = 176, pad = 14, n = song.weeks.length, step = (W - pad * 2) / (n - 1), row = H / 4;
+export function braid(song, marks, H = 176) {
+  const W = 448, k = H / 176, pad = 14, n = song.weeks.length, step = (W - pad * 2) / (n - 1), row = H / 4;
   const pos = song.weeks.map((_, w) => orderOf(song.brands, w)), y = (i, w) => (pos[w][i] + .5) * row;
   let out = '';
   song.brands.forEach((b, i) => {
     let d = `M${pad} ${y(i, 0)}`;
     for (let w = 1; w < n; w++) { const x0 = pad + (w - 1) * step, x1 = pad + w * step, m = (x0 + x1) / 2; d += `C${m} ${y(i, w - 1)} ${m} ${y(i, w)} ${x1} ${y(i, w)}`; }
-    out += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="26" stroke-linecap="round" pathLength="1"/><path d="${d}" fill="none" stroke="${COLORS[i]}" stroke-width="19" stroke-linecap="round" pathLength="1"/>`;
+    out += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${26 * k}" stroke-linecap="round" pathLength="1"/><path d="${d}" fill="none" stroke="${COLORS[i]}" stroke-width="${26 * k - 7}" stroke-linecap="round" pathLength="1"/>`;
   });
-  if (marks) song.weeks.flatMap((_, w) => overtakes(song.brands, w)).forEach((f, k) => {
+  if (marks) song.weeks.flatMap((_, w) => overtakes(song.brands, w)).forEach((f, j) => {
     const x = pad + (f.week - .5) * step, a = pos[f.week - 1], b = pos[f.week], cy = ((a[f.up] + b[f.up] + a[f.down] + b[f.down]) / 4 + .5) * row;
-    const star = Array.from({ length: 10 }, (_, i) => { const q = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 7 : 15; return `${x + Math.cos(q) * r},${cy + Math.sin(q) * r}`; }).join(' ');
-    out += marks[k] ? `<polygon points="${star}" fill="#ffe14d" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` : `<circle cx="${x}" cy="${cy}" r="6" fill="#fff" stroke="${INK}" stroke-width="3"/>`;
+    const star = Array.from({ length: 10 }, (_, i) => { const q = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 6 : 13; return `${x + Math.cos(q) * r},${cy + Math.sin(q) * r}`; }).join(' ');
+    out += marks[j] ? `<polygon points="${star}" fill="#ffe14d" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` : `<circle cx="${x}" cy="${cy}" r="5" fill="#fff" stroke="${INK}" stroke-width="3"/>`;
   });
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(song.brands.map(b => b.name).join(', '))}의 8주 순서">${out}</svg>`;
 }

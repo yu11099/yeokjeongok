@@ -60,7 +60,8 @@ export const survivors = wide => ({ stay: wide.first.filter(id => wide.last.incl
 export const plain = name => name.replace(/\s*\(.*?\)/g, '');
 export const brief = ai => ai.startsWith('GPT') ? 'GPT' : ai.startsWith('Claude') ? 'Claude' : ai.startsWith('Gemini') ? 'Gemini'
   : ai === 'Google AI Overviews' ? '구글' : ai === 'Naver AI Briefing' ? '네이버 브리핑' : ai === 'Naver AI Tab' ? '네이버 탭' : ai;
-const who = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? '이' : '가'); };
+/** 이름 뒤에 이나 가를 붙인다. */
+export const who = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? '이' : '가'); };
 const bars = (wide, row) => wide.ais.map((a, i) => ({ ai: a.name, n: row.mentions[i], trials: a.trials }));
 
 /** 1위인데 어떤 AI에서는 한 번도 안 나온 이름. */
@@ -81,6 +82,17 @@ export function clash(wide) {
   });
   return best;
 }
+/** 순위표 1위가 질문 하나하나에서는 몇 등이었나. place: 등수(5등 밖이면 null), 같은 횟수는 같은 등수 */
+export function champion(song) {
+  const first = song.first, asks = (song.questions ?? []).filter(q => q.said?.names.length);
+  if (!first || !asks.length) return null;
+  const places = asks.map(q => place(q, first.id));
+  return { first, of: asks.length, inside: places.filter(Boolean).length, wins: places.filter(p => p === 1).length };
+}
+export function place(q, id) {
+  const x = q.said.names.find(n => n.id === id);
+  return x ? 1 + q.said.names.filter(n => n.n > x.n).length : null;
+}
 /** 사람이 골라 둔 상식(scripts/pairs.json)과 순위가 거꾸로인 두 이름. 거꾸로일 때만 나온다. */
 export function upset(song, wide, pairs) {
   for (const p of pairs) {
@@ -95,10 +107,19 @@ export function upset(song, wide, pairs) {
 
 /**
  * 곡마다 의외인 순서로 늘어놓은 사실. 맨 앞 하나가 결과 화면에 나온다.
+ * 순위표 1위와 질문별 1등이 다르다는 사실은 근거를 질문 목록이 보여 주므로 그림이 없다.
  * { title, proof, value, bars? | duel?, zero?, name?, slug? }  bars: AI별 언급 수, duel: 두 이름의 8주 순위
  */
 export function surprise(song, wide, pairs = []) {
-  const list = [], r = rivals(song), u = upset(song, wide, pairs);
+  const list = [], r = rivals(song), u = upset(song, wide, pairs), k = champion(song);
+  if (k && k.of > 2 && k.wins < k.of) {
+    const who1 = `1위 ${plain(k.first.name)}`;
+    list.push({
+      value: .97, name: k.first.name, slug: k.first.slug,
+      title: !k.inside ? `${who1}, 질문 ${k.of}개 모두 5등 밖` : !k.wins ? `${who1}, 1등인 질문은 없다` : k.inside === 1 ? `${who1}, 질문 하나에서만 5등 안` : `${who1}, 1등인 질문은 ${k.of}개 중 ${k.wins}개`,
+      proof: `질문별 1등은 ${[...new Set(song.questions.filter(q => q.said?.names.length).map(q => plain(q.said.names[0].name)))].join(', ')}. 최근 4주`,
+    });
+  }
   if (u) list.push({ value: 1, title: u.title, proof: `8주 중 ${u.wins}주 앞섰다. 이번 주 ${u.a.ranks.at(-1)}위와 ${u.b.ranks.at(-1)}위`, duel: [u.a, u.b].map(b => ({ name: b.name, ranks: b.ranks })) });
   if (r) list.push({ value: .3 + r.n * .03, title: `${r.a.name} ⇄ ${r.b.name}, 8주 동안 ${r.n}번 자리바꿈`, proof: `${r.a.ranks.join(' ')}위 / ${r.b.ranks.join(' ')}위` });
   if (wide) {

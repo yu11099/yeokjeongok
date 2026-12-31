@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rivals, steady, leap, split, surprise, blind, clash, upset } from '../js/facts.js';
-import { lanes } from '../js/draw.js';
+import { rivals, steady, leap, split, surprise, blind, clash, upset, champion, place } from '../js/facts.js';
+import { lanes, answers } from '../js/draw.js';
 import { braid } from '../js/braid.js';
 const song = {
   weeks: [{ week_start: '2026-12-06' }, { week_start: '2026-12-13' }, { week_start: '2026-12-20' }],
@@ -41,4 +41,24 @@ test('한 AI만 말한 이름과 모두 말한 이름을 센다', () => {
 test('이번 주 네 이름은 순위 순서로 놓이고 변화가 맞다', () => {
   const h = lanes(song, undefined); assert.ok(h.indexOf('data-i="0"') < h.indexOf('data-i="1"') && h.indexOf('data-i="1"') < h.indexOf('data-i="2"'));
   assert.ok(h.includes('▲1') && h.includes('▼1') && h.includes('–')); assert.ok(!h.includes('<span><b>'));
+});
+
+const said = list => ({ trials: 24, ais: 6, names: list.map(([id, n]) => ({ id, slug: id, name: id, n, ais: 2 })) });
+const asked = { ...song, first: { id: '일등', slug: '일등', name: '일등 (First)' }, questions: [
+  { slug: 'a', text: '가성비?', said: said([['가', 9], ['나', 9], ['일등', 4], ['다', 2]]) },
+  { slug: 'b', text: '선물?', said: said([['다', 8], ['가', 7], ['나', 6], ['일등', 2]]) },
+  { slug: 'c', text: '입문용?', said: said([['나', 5], ['다', 3]]) }] };
+test('순위표 1위가 질문마다 몇 등인지 센다. 같은 횟수는 같은 등수', () => {
+  assert.deepEqual(asked.questions.map(q => place(q, '일등')), [3, 4, null]); assert.equal(place(asked.questions[0], '나'), 1);
+  const c = champion(asked); assert.deepEqual([c.of, c.inside, c.wins], [3, 2, 0]);
+  assert.equal(surprise(asked, wide)[0].title, '1위 일등, 1등인 질문은 없다');
+  const out = structuredClone(asked); out.questions.forEach(q => { q.said.names = q.said.names.filter(n => n.id !== '일등'); });
+  assert.equal(surprise(out, wide)[0].title, '1위 일등, 질문 3개 모두 5등 밖');
+  const win = structuredClone(out); win.questions.forEach(q => q.said.names.unshift({ id: '일등', slug: 'x', name: '일등', n: 20, ais: 6 }));
+  assert.ok(!surprise(win, wide).some(f => f.title.startsWith('1위 일등, 1등')), '어디서나 1등이면 뜻밖이 아니다');
+  assert.equal(champion(song), null, '질문별 답이 없으면 만들지 않는다');
+});
+test('질문의 답 셋 아래에 순위표 1위의 자리가 붙는다', () => {
+  const n = h => h.split('<button').length - 1, [a, b, c] = asked.questions.map(q => answers(asked, q));
+  assert.equal(n(a), 3); assert.equal(n(b), 4); assert.ok(b.includes('여기서는 4등')); assert.ok(c.includes('5등 밖'));
 });

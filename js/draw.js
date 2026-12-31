@@ -1,7 +1,7 @@
 // 순위 기록을 그리는 HTML·SVG 문자열. 게임 화면과 정적 페이지가 함께 쓴다.
 import { orderOf } from './chart.js';
 import { COLORS, esc } from './braid.js';
-import { brief } from './facts.js';
+import { brief, plain, place } from './facts.js';
 
 const INK = '#17141c';
 
@@ -39,6 +39,19 @@ export function climb(ranks, color, labels) {
   let d = `M${X(0)} ${Y(ranks[0])}`;
   for (let w = 1; w < ranks.length; w++) { const m = (X(w - 1) + X(w)) / 2; d += `C${m} ${Y(ranks[w - 1])} ${m} ${Y(ranks[w])} ${X(w)} ${Y(ranks[w])}`; }
   return `<svg class="climb" viewBox="0 0 428 200" role="img" aria-label="8주 순위 ${ranks.join(', ')}위"><path d="${d}" fill="none" stroke="${INK}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${color}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>${ranks.map((r, w) => `<text x="${X(w)}" y="${Y(r) - 18}" class="num">${r}</text><text x="${X(w)}" y="193">${esc(labels[w])}</text>`).join('')}</svg>`;
+}
+
+/** 고른 질문의 답: 많이 나온 이름 셋. 순위표 1위가 여기 없으면 몇 등인지 아래에 붙인다. */
+export function answers(song, q, kept) {
+  const { names, trials } = q.said, row = (x, cls, mark) =>
+    `<button type="button" data-id="${esc(x.id)}" aria-pressed="${x.id === kept}"${cls ? ` class="${cls}"` : ''} style="--n:${((x.n ?? 0) / trials).toFixed(3)}"><b>${mark}</b><span>${esc(plain(x.name))}</span>${song.first?.id === x.id ? '<em>순위표 1위</em>' : ''}</button>`;
+  const top = names.slice(0, 3), f = song.first;
+  let out = top.map(x => row(x, '', x.n)).join('');
+  if (f && !top.some(x => x.id === f.id)) {
+    const p = place(q, f.id), x = names.find(n => n.id === f.id);
+    out += row(x ?? { ...f, n: 0 }, 'fell', x ? x.n : `5등 밖`).replace('<em>순위표 1위</em>', `<em>순위표 1위${p ? `, 여기서는 ${p}등` : ''}</em>`);
+  }
+  return out;
 }
 
 /** 이번 주 네 이름. 게임처럼 왼쪽일수록 순위가 높다. 누르면 다음 주에 볼 이름이 된다. */

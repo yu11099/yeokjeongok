@@ -4,7 +4,7 @@
 import { readFile, writeFile, rm, mkdir } from 'node:fs/promises';
 import { overtakes } from '../js/chart.js';
 import { esc, day, file, COLORS } from '../js/braid.js';
-import { rivals, steady, leap, surprise } from '../js/facts.js';
+import { rivals, steady, leap, surprise, champion, place, plain, who } from '../js/facts.js';
 import { proof, ribbon, climb, lanes } from '../js/draw.js';
 
 const SITE = 'https://yu11099.github.io/yeokjeongok/', GR = 'https://www.genrank.com/ko-kr/';
@@ -12,6 +12,9 @@ const root = new URL('../', import.meta.url), at = p => new URL(p, root);
 const data = JSON.parse(await readFile(at('data/songs.json'), 'utf8'));
 const wide = await readFile(at('data/wide.json'), 'utf8').then(JSON.parse).catch(() => null);
 const pairs = JSON.parse(await readFile(at('scripts/pairs.json'), 'utf8'));
+// 이번 주 순위표 1위. 질문별 1등과 견줄 때 쓴다.
+data.songs.forEach(s => { const w = wide?.week_start === data.week_start ? wide.songs[s.key] : null, id = w?.tops?.at(-1)[0]; s.first = id && w.names[id] ? { id, ...w.names[id] } : undefined; });
+const asked = s => (s.questions ?? []).filter(q => q.said?.names.length);
 const found = new Map(data.songs.map(s => [s, surprise(s, wide?.week_start === data.week_start ? wide.songs[s.key] : null, pairs.filter(p => p.key === s.key))]));
 // 결과 화면이 읽을 곡별 대표 사실을 songs.json에 함께 적는다.
 data.songs.forEach(s => { const { value, ...f } = found.get(s)[0] ?? {}; s.fact = f.title ? f : undefined; });
@@ -89,14 +92,10 @@ ${s.fact ? `<section><h2>${esc(s.fact.title)}</h2>${proof(s.fact)}<p class="proo
 </div>
 <div>
 <section><h2>8주 순위</h2>
-<table><thead><tr><th>주</th>${s.weeks.map(w => `<th>${short(w.week_start)}</th>`).join('')}</tr></thead><tbody>
+<table><thead><tr><th>주</th>${s.weeks.map((w, k) => `<th>${k && w.week_start.slice(5, 7) === s.weeks[k - 1].week_start.slice(5, 7) ? Number(w.week_start.slice(8)) : short(w.week_start)}</th>`).join('')}</tr></thead><tbody>
 ${s.brands.map((b, i) => `<tr><th><i style="background:${COLORS[i]}"></i><a href="${file(b.slug)}/">${esc(b.name)}</a></th>${b.ranks.map(r => `<td${r === Math.min(...b.ranks) ? ' class="hit"' : ''}>${r}</td>`).join('')}</tr>`).join('\n')}
 </tbody></table></section>
-<section><h2>AI마다 말한 횟수</h2>
-<table><thead><tr><th>최근 4주</th>${s.brands.map(b => `<th>${esc(b.name)}</th>`).join('')}</tr></thead><tbody>
-${s.ais.map(a => `<tr><th>${esc(a.name)}</th>${a.cells.map(c => `<td${c.mentions ? '' : ' class="none"'}>${c.mentions}/${c.trials}</td>`).join('')}</tr>`).join('\n')}
-</tbody></table></section>
-${s.questions?.length ? `<section><h2>AI가 받은 질문</h2><ul>${s.questions.map(q => `<li><a href="${GR}q/${encodeURIComponent(q.slug)}">${esc(q.text)}</a></li>`).join('')}</ul></section>` : ''}
+${asked(s).length ? `<section><h2>질문을 바꾸면 1등도 바뀐다</h2><ul class="asks">${asked(s).map(q => `<li><a href="${file(q.slug)}/">${esc(q.text)}</a><strong>${esc(plain(q.said.names[0].name))}</strong><b>${q.said.names[0].n}</b></li>`).join('')}</ul><p class="proof">AI 답변 ${asked(s)[0].said.trials}개 중 가장 많이 나온 이름과 횟수. 최근 4주</p></section>` : ''}
 </div>
 </div>
 <p class="src">${credit(s)}. AI가 추천한 순위이며 품질이나 판매 순위가 아닙니다.</p>
@@ -104,6 +103,26 @@ ${s.questions?.length ? `<section><h2>AI가 받은 질문</h2><ul>${s.questions.
 </main>
 ${askJs}`,
   }));
+
+  // 질문마다 열리는 페이지: 그 질문에서 AI가 많이 말한 이름
+  for (const q of asked(s)) {
+    const path = `${base}/${file(q.slug)}`, { names: said, trials, ais } = q.said, top = said[0], p = s.first && place(q, s.first.id);
+    urls.push(path + '/');
+    await save(path, page({
+      path: path + '/', og: s.key, title: `${q.text} AI는 ${plain(top.name)} | 역전곡`,
+      desc: `"${q.text}" AI ${ais}곳의 답변 ${trials}개 중 ${top.n}개에 ${who(plain(top.name))} 나왔습니다. ${said.slice(1, 4).map(n => plain(n.name)).join(', ')} 순. ${day(data.week_start)} 주까지 4주.`,
+      body: up => `<header><a class="logo" href="${up}">역전곡</a></header>
+<div class="hero"><p class="crumb"><a href="../">${esc(s.name)}</a></p><h1 class="ask-title">${esc(q.text)}</h1></div>
+<main class="paper">
+<ol class="said">${said.map(n => `<li style="--n:${(n.n / trials).toFixed(3)}"><b>${n.n}</b><a href="${brandUrl(n)}">${esc(plain(n.name))}</a>${n.id === s.first?.id ? '<em>순위표 1위</em>' : ''}</li>`).join('')}${s.first && !p ? `<li class="fell"><b>5등 밖</b><a href="${brandUrl(s.first)}">${esc(plain(s.first.name))}</a><em>순위표 1위</em></li>` : ''}</ol>
+<p class="proof">AI ${ais}곳의 답변 ${trials}개 중 이름이 나온 횟수. 최근 4주</p>
+<div class="two"><button class="ask main" data-q="${esc(q.text)}">내 AI에게 묻기</button><a class="btn" href="${GR}q/${encodeURIComponent(q.slug)}">AI 답변 보기</a></div>
+<p class="src">${credit(s)}. AI가 추천한 이름이며 품질이나 판매 순위가 아닙니다.</p>
+<nav><a href="${up}#${s.key}">${esc(s.name)} 치기</a>${asked(s).filter(o => o !== q).map(o => `<a href="../${file(o.slug)}/">${esc(o.text)}</a>`).join('')}</nav>
+</main>
+${askJs}`,
+    }));
+  }
 
   for (const [i, b] of s.brands.entries()) {
     const path = `${base}/${file(b.slug)}`, hi = Math.min(...b.ranks), lo = Math.max(...b.ranks), last = b.ranks.at(-1), prev = b.ranks.at(-2);
@@ -131,10 +150,11 @@ ${askJs}`,
 }
 
 // 첫 화면 아래에 붙는 이번 주 기록. 표시(<!--week-->) 사이만 바꾼다.
+const all = data.songs.map(champion).filter(Boolean), wins = all.reduce((n, c) => n + c.wins, 0), of = all.reduce((n, c) => n + c.of, 0);
 const week = `<!--week-->
 <section id="week">
 <h2>지난주와 다른 답</h2>
-<p>AI에게 뭘 살지 물었는데 지난주와 답이 달랐던 저녁에.</p>
+<p>AI에게 뭘 살지 물었는데 지난주와 답이 달랐던 저녁에.${of ? ` 순위표 1위가 내 질문에서도 1등인 경우는 <strong>질문 ${of}개 중 ${wins}개</strong>입니다.` : ''}</p>
 <ol>
 ${data.songs.map(s => `<li>${ribbon(s)}<h3><a href="s/${s.key}/">${esc(s.name)}</a><b>역전 ${flips(s)}</b></h3><p>${s.fact ? `<strong>${esc(s.fact.title)}</strong><br>${esc(s.fact.proof)}` : ''}</p><p class="src">${s.brands.map(link).join(', ')}<br>${real ? `<a href="${s.url}">출처: GenRank.com</a> ${day(data.week_start)} 주` : '가상 데이터'}</p></li>`).join('\n')}
 </ol>

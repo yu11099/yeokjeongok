@@ -53,3 +53,10 @@ test('비슷한 이름은 한 곡에 함께 나오지 않는다', async () => {
   assert.ok(alike('Orion Pocachip Original', '포카칩')); assert.ok(alike('신라면', '신라면 더 레드'));
   assert.ok(!alike('프라다', 'Chanel')); assert.ok(!alike('아디다스 Samba OG', '아식스 젤 카야노'));
 });
+
+test('질문별 이름은 AI마다 나온 횟수를 더한 것이다', async () => {
+  const { tellSaid } = await import('../scripts/pick.mjs');
+  const cell = (model_id, entity_id, mentions) => ({ model_id, entity_id, trials: 4, mentions });
+  const r = tellSaid({ entities: ['x', 'y', 'z'].map(id => ({ id, slug: id, name: id })), cells_4w: { cells: [cell('m1', 'x', 1), cell('m2', 'x', 2), cell('m1', 'y', 4), cell('m2', 'z', 0)] } });
+  assert.deepEqual([r.trials, r.ais], [8, 2]); assert.deepEqual(r.names.map(n => [n.id, n.n, n.ais]), [['y', 4, 1], ['x', 3, 2]]);
+});

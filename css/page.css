@@ -37,3 +37,12 @@ html:has(.doc){height:auto}
   .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-items:start}
   .two{max-width:480px}
 }
+/* 질문 페이지: 이름을 많이 나온 순서로 채운 줄 */
+.hero .ask-title{font-size:clamp(30px,8.4vw,54px);text-wrap:balance}
+.said{list-style:none;padding:0;border:3px solid var(--ink);max-width:640px;margin-top:8px}
+.paper .said li{border-bottom:0;padding:10px 12px;font-size:18px;min-height:54px}
+.said+.proof{margin-bottom:16px}
+.paper .asks li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}
+.paper .asks a{grid-column:1/-1;font-size:15px}
+.paper .asks strong{font-size:18px;line-height:1.25}
+.paper .asks b{font:400 22px/1 var(--full)}
