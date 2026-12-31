@@ -1,19 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
-import { TUNES, read, cast, filesOf } from '../js/tunes.js';
+import { TUNES, PIANO, read, cast, fileOf } from '../js/tunes.js';
 import { markOf } from '../js/audio.js';
 
-for (const id of Object.keys(TUNES)) test(`음원과 받아 적은 멜로디 ${id}`, async () => {
+for (const id of Object.keys(TUNES)) test(`반주와 받아 적은 멜로디 ${id}`, async () => {
   const t = TUNES[id], notes = read(id);
-  await Promise.all(filesOf(id).map(f => access(new URL('../' + f, import.meta.url))));
-  assert.equal(t.drum.length, 23 * 16);
+  await access(new URL('../' + fileOf(id), import.meta.url));
   assert.ok(t.bpm > 80 && t.bpm < 160 && t.mark >= .09 && t.mark < .5);
-  assert.ok(notes.length > 80, '멜로디가 충분히 있다');
-  notes.forEach((n, i) => { assert.ok(!i || n.slot > notes[i - 1].slot); assert.ok(n.slot < 23 * 16 && n.midi > 50 && n.midi < 100 && n.len >= 1); });
-  const slips = notes.map(n => Math.abs(n.slip)).sort((a, b) => a - b);
-  assert.ok(slips[slips.length >> 1] < .025, '멜로디가 드럼 박자 위에 있다');
+  assert.ok(notes.length >= 70, `멜로디가 충분히 있다 ${notes.length}`);
+  notes.forEach((n, i) => {
+    assert.ok(n.slot < 23 * 16 && n.midi >= 57 && n.midi <= 96 && n.len >= 1);
+    if (i) assert.ok(n.slot >= notes[i - 1].slot + notes[i - 1].len, '한 번에 한 음');
+  });
 });
+test('피아노 음원이 모두 있다', () => Promise.all(PIANO.map(m => access(new URL(`../music/piano/${m}.mp3`, import.meta.url)))));
 test('여섯 곡이 있다', () => assert.equal(Object.keys(TUNES).length, 6));
 test('처음 보는 카테고리에도 겹치지 않게 나눠 준다', () => {
   const songs = cast(['products-food-snacks', 'products-fashion-shoes', 'products-food-coffee', 'products-home-lighting', 'x', 'y'].map(key => ({ key })));

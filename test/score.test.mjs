@@ -28,3 +28,5 @@ test('보너스 타임과 직후에는 목숨을 잃지 않고, 보너스를 열
 test('목숨은 0 아래로 내려가지 않는다', () => { const s = new Score(); for (let i = 0; i < 9; i++) s.hurt(i); assert.equal(s.lives, 0); });
 test('단계가 높을수록 점수가 크다', () => { const p = stage => new Score().hit({ hit: 'perfect', stage }, 0).gain; assert.deepEqual([0, 1, 4].map(p), [100, 200, 500]); });
 test('놓치면 단계만큼 점수를 잃지만 0 아래로는 안 간다', () => { const s = new Score(); s.points = 300; assert.equal(s.pass({ t: 5, stage: 3 }, 5.2), 200); assert.equal(s.points, 100); assert.equal(s.pass({ t: 6, stage: 3 }, 6.2), 100); assert.equal(s.points, 0); });
+
+test('꾹 누르는 동안 점수가 오른다', () => { const s = new Score(); assert.equal(s.keep({ stage: 2 }, 5), 60); assert.equal(s.points, 60); assert.equal(s.combo, 0); });

@@ -1,6 +1,6 @@
-// 음원은 둘이다. 반주(드럼과 베이스)는 계속 흐르고, 멜로디는 타일을 칠 때 그 음이 있는 자리만 열린다.
-// 북과 심벌 같은 효과음만 브라우저가 합성한다.
-import { filesOf } from './tunes.js';
+// 반주(드럼, 베이스, 화음)는 계속 흐르고, 멜로디는 타일을 누를 때만 피아노로 난다. 놓치면 그 음만 빈다.
+// 북과 심벌 같은 효과음은 브라우저가 합성한다.
+import { fileOf, PIANO } from './tunes.js';
 
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 
@@ -22,21 +22,22 @@ export class Band {
   }
 
   /** 음원을 미리 받아 풀어 둔다. 실패하면 다음에 다시 받는다. */
-  ready(id) {
-    if (!this.songs.has(id)) {
+  load(file) {
+    if (!this.songs.has(file)) {
       const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext, off = new Off(1, 1, 44100);
-      const job = Promise.all(filesOf(id).map(async file => {
-        const r = await fetch(file);
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return off.decodeAudioData(await r.arrayBuffer());
-      })).then(([back, lead]) => ({ back, lead }));
-      this.songs.set(id, job);
-      job.catch(() => this.songs.delete(id));
+      const job = fetch(file).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(x => off.decodeAudioData(x));
+      this.songs.set(file, job);
+      job.catch(() => this.songs.delete(file));
     }
-    return this.songs.get(id);
+    return this.songs.get(file);
+  }
+  async ready(id) {
+    const [back, ...keys] = await Promise.all([fileOf(id), ...PIANO.map(m => `music/piano/${m}.mp3`)].map(f => this.load(f)));
+    this.piano ??= keys.map((buffer, i) => ({ midi: PIANO[i], buffer, skip: Math.max(0, markOf(buffer.getChannelData(0), buffer.sampleRate) - .004) }));
+    return back;
   }
 
-  start(chart, music, whole = false) {   // whole: 멜로디까지 저절로 연주한다(듣기)
+  start(chart, music) {
     this.stop();
     const c = this.ctx;
     this.chart = chart; this.grid = new Set();
@@ -50,16 +51,19 @@ export class Band {
     this.bus = gain(1.15, comp);
     this.fx = gain(1.5, this.bus);
     // 음원 → 거름망(놓치면 먹먹해진다) → 음량
-    this.vol = gain(.7, this.bus);
+    this.vol = gain(.82, this.bus);
     this.mute = c.createBiquadFilter(); this.mute.type = 'lowpass'; this.mute.frequency.value = 20000; this.mute.connect(this.vol);
     const src = c.createBufferSource(), t0 = c.currentTime + .12;
-    src.buffer = music.back; src.connect(this.mute);
-    this.skip = chart.tune.start + markOf(music.back.getChannelData(0), music.back.sampleRate) - chart.tune.mark;   // 이 기기에서 앞에 붙은 빈 시간
-    src.start(t0, Math.max(0, this.skip)); this.keep(src);
-    this.t0 = t0; this.tune = music.lead; this.whole = whole;
-    this.solo = gain(1.25, this.bus);
-    this.slice(0, 0, whole ? chart.end + chart.bar : chart.opening);
-    this.vol.gain.setValueAtTime(.7, t0 + chart.end); this.vol.gain.linearRampToValueAtTime(.0001, t0 + chart.end + .9);
+    src.buffer = music; src.connect(this.mute);
+    const skip = chart.tune.start + markOf(music.getChannelData(0), music.sampleRate) - chart.tune.mark;   // 이 기기에서 앞에 붙은 빈 시간
+    src.start(t0, Math.max(0, skip)); this.keep(src);
+    this.t0 = t0;
+    // 피아노. 작은 울림을 섞어 반주와 같은 공간에 놓는다.
+    this.keysOut = gain(1.2, this.bus);
+    const echo = c.createDelay(1), back = gain(.28, echo), soft = c.createBiquadFilter();
+    echo.delayTime.value = chart.beat * .5; soft.type = 'lowpass'; soft.frequency.value = 2400;
+    this.room = gain(.16, echo); echo.connect(soft).connect(back); soft.connect(this.keysOut);
+    this.vol.gain.setValueAtTime(.82, t0 + chart.end); this.vol.gain.linearRampToValueAtTime(.0001, t0 + chart.end + .9);
     chart.steps.slice(1).forEach(s => this.lift(s));
     this.lag = 0; this.sense();
   }
@@ -86,49 +90,49 @@ export class Band {
     this.rise(t - b, b); this.boom(t, .8); this.hiss(t, .3, 1.1, 5000, 'highpass');
   }
 
-  /** 멜로디 음원의 [from, to) 구간을 시각 t에 낸다. */
-  slice(t, from, to) {
-    const len = to - from;
-    if (len < .02) return;
-    const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), pre = .012, a = this.at(t - pre), cut = a - (this.t0 + t - pre);   // cut: 이미 지나간 만큼은 음원에서도 건너뛴다
-    s.buffer = this.tune; s.connect(g).connect(this.solo);
-    g.gain.setValueAtTime(.0001, a); g.gain.linearRampToValueAtTime(1, a + .004);
-    g.gain.setValueAtTime(1, a + Math.max(.005, len - cut - .006)); g.gain.linearRampToValueAtTime(.0001, a + Math.max(.006, len - cut));
-    s.start(a, Math.max(0, from + this.skip - pre + cut), len + .03); this.keep(s);
+  /** 피아노 한 음. dur가 지나면 건반을 놓는다. 돌려주는 값으로 일찍 놓을 수 있다. */
+  key(t, midi, dur, vol) {
+    const c = this.ctx, a = this.at(t), k = this.piano.reduce((x, y) => (Math.abs(y.midi - midi) < Math.abs(x.midi - midi) ? y : x));
+    const s = c.createBufferSource(), g = c.createGain(), end = a + Math.max(dur, .16);
+    s.buffer = k.buffer; s.playbackRate.value = 2 ** ((midi - k.midi) / 12);
+    g.gain.setValueAtTime(vol, a); g.gain.setTargetAtTime(.0001, end, .09);
+    s.connect(g); g.connect(this.keysOut); g.connect(this.room);
+    s.start(a, k.skip); s.stop(end + .6); this.keep(s);
+    return { a, s, g };
   }
   /**
-   * 타일을 맞힌 소리 = 곡에서 떼어 둔 바로 그 멜로디 음.
-   * 일찍 쳤으면 제 박자에, 늦게 쳤으면 친 순간에 나고, 딸린 음부터는 다시 제 박자로 흐른다.
+   * 타일을 맞힌 소리 = 멜로디의 그 음. 누르는 순간 난다. 많이 일찍 눌렀으면 제 박자 가까이까지만 기다린다.
+   * 딸린 음은 제 박자에 뒤따르고, 꾹 누르는 타일은 손을 떼면(release) 거기서 멈춘다.
    */
   play(note, sharp = true) {
-    const t = this.now();
-    this.hiss(t, sharp ? .16 : .09, .018, 3200, 'bandpass');
-    if (note.two) this.clap(t, .5);
-    if (note.gold) { this.boom(t, .8); this.hiss(t, .3, .9, 5000, 'highpass'); this.clap(t, .8); }
-    if (note.from === undefined || note.sung || this.whole) return;
-    note.sung = true;
-    // 소리가 늦게 나오는 기기에서도 멜로디가 밀리지 않게, 0.06초 넘게 늦은 만큼은 음의 앞머리를 건너뛴다.
-    const late = Math.max(0, t - note.from), skip = late < .025 ? late : Math.max(0, late - .06);
-    this.slice(note.from + late, note.from + skip, note.mid - late + skip);
-    if (note.mid < note.to) this.slice(note.mid, note.mid, note.to);
+    const t = this.now(), at = Math.max(t, note.t - .04), v = (.62 + .38 * (note.force ?? 1)) * (sharp ? 1 : .85);
+    this.hiss(t, .05, .012, 3200, 'bandpass');
+    if (note.gold && note.lead) { this.boom(t, .7); this.hiss(t, .26, .9, 5000, 'highpass'); }
+    if (note.midi === null || note.midi === undefined || (note.gold && !note.lead)) return;
+    if (note.two) { this.key(at, note.midi, .3, v * .7); return; }
+    const end = note.t + note.dur;
+    note.keys = [this.key(at, note.midi, end - at + .05, v)];
+    if (note.gold) note.keys.push(this.key(at, note.midi + 12, end - at, v * .5));
+    note.tail?.forEach(x => note.keys.push(this.key(Math.max(at, x.t), x.midi, x.dur + .05, .55 + .3 * x.force)));
+  }
+  /** 꾹 누르던 손을 일찍 뗐다. 울리던 음은 멎고, 남은 음은 나지 않는다. */
+  release(note) {
+    const now = this.ctx.currentTime;
+    note.keys?.forEach(({ a, s, g }) => {
+      if (a > now + .01) { try { s.stop(); } catch { /* 이미 끝난 소리 */ } return; }
+      g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(.0001, now, .05); try { s.stop(now + .4); } catch { /* 이미 끝난 소리 */ }
+    });
   }
   clap(t, v) { this.hiss(t, .34 * v, .09, 1700, 'bandpass'); this.hiss(t + .012, .2 * v, .06, 2600, 'bandpass'); }
   /** 별: 음 높이가 없는 반짝임이라 멜로디와 부딪히지 않는다. */
   star() { const t = this.now(), s = this.chart.beat / 4; [0, 1, 2].forEach(i => this.hiss(t + i * s, .16 - i * .04, .07, 9000, 'highpass')); }
-  /** 보너스 타임: 멜로디가 크게 저절로 흐르고, 두드림은 그 위의 드럼 연주가 된다. */
-  bonus(notes, until) {
-    const t = this.now(), free = notes.filter(n => n.from !== undefined && !n.sung && n.t > t - .2 && n.t < until);
-    this.boom(t, .9); this.hiss(t, .4, 1, 5000, 'highpass');
-    if (free.length) { this.slice(free[0].from, free[0].from, free.at(-1).to); free.forEach(n => { n.sung = true; }); }
-    this.solo.gain.setValueAtTime(1.6, this.at(t)); this.solo.gain.setValueAtTime(1.25, this.at(until));
-  }
-  /** 보너스 타임의 두드림. 다음 16분음표 자리에 맞춰 북, 하이햇, 박수, 큰북이 난다. */
+  bonus() { const t = this.now(); this.boom(t, .9); this.hiss(t, .4, 1, 5000, 'highpass'); }
+  /** 보너스 타임에 칠 음이 없을 때의 두드림. 다음 16분음표 자리에 맞춘 가벼운 박수와 하이햇. */
   drum(lane) {
-    const s = this.chart.beat / 4, now = this.now(), t = Math.max(now, Math.ceil(now / s - .35) * s), key = lane + '@' + Math.round(t / s);
-    this.hiss(now, .1, .015, 3200, 'bandpass');
+    const s = this.chart.beat / 4, now = this.now(), t = Math.max(now, Math.ceil(now / s - .35) * s), key = lane % 2 + '@' + Math.round(t / s);
     if (this.grid.has(key)) return;
     this.grid.add(key);
-    if (lane === 0) this.boom(t, .7); else if (lane === 1) this.hiss(t, .3, .05, 7000, 'highpass'); else if (lane === 2) this.clap(t, 1); else this.slide(t, 300, 110, .16, .5, 'triangle');
+    if (lane % 2) this.clap(t, .6); else this.hiss(t, .2, .04, 7000, 'highpass');
   }
   thud(t = this.now()) { this.hiss(t, .12, .04, 400, 'bandpass'); }
   /** 놓치거나 잘못 누르면 음악이 잠깐 먹먹해진다. */
@@ -147,7 +151,7 @@ export class Band {
   fail() {
     const now = this.ctx.currentTime, t = this.now(), f = this.mute.frequency, g = this.vol.gain;
     f.cancelScheduledValues(now); f.setValueAtTime(3000, now); f.exponentialRampToValueAtTime(120, now + .8);
-    g.cancelScheduledValues(now); g.setValueAtTime(.7, now); g.linearRampToValueAtTime(.0001, now + 1); this.solo.gain.setTargetAtTime(.0001, now, .1);
+    g.cancelScheduledValues(now); g.setValueAtTime(.82, now); g.linearRampToValueAtTime(.0001, now + 1); this.keysOut.gain.setTargetAtTime(.0001, now, .1);
     [0, 1, 2, 3].forEach(i => this.ping(t + i * .13, 64 - i * 4, .22, .24, 'square'));
   }
 

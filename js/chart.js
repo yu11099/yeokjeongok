@@ -1,5 +1,5 @@
 // 순위 데이터 → 악보. 화면·소리와 분리된 순수 함수만 둔다. (test/chart.test.mjs)
-import { TUNES, read, cast, drumAt } from './tunes.js';
+import { TUNES, read, cast } from './tunes.js';
 
 /** 그 주에 네 브랜드가 서는 자리. 왼쪽(0)일수록 순위가 높다. */
 export function orderOf(brands, week) {
@@ -22,8 +22,8 @@ export function overtakes(brands, week) {
 // 다섯 단계로 어려워진다: 1~2주, 3~4주, 5~6주, 7~8주, AI 마디.
 // part: 멜로디 가운데 직접 치는 음의 몫(단계별), gap: 타일 사이의 가장 짧은 간격(초), two: 두 손으로 치는 몫, speed: 떨어지는 속도(화면 높이/초)
 export const LEVELS = {
-  easy: { part: [.6, .7, .8, .9], gap: .2, two: [0, 0, 0, 0], speed: [.34, .42, .5, .58, .66] },
-  full: { part: [1, 1, 1, 1], gap: .09, two: [.1, .2, .3, .4], speed: [.42, .52, .62, .72, .82] },
+  easy: { part: [.85, .9, .95, 1], gap: .2, two: [0, 0, 0, 0], speed: [.34, .42, .5, .58, .66] },
+  full: { part: [1, 1, 1, 1], gap: .09, two: [.2, .3, .4, .5], speed: [.42, .52, .62, .72, .82] },
 };
 export const STAR_EVERY = 7;   // 보통 타일 일곱 개마다 하나가 별 타일
 
@@ -41,7 +41,7 @@ export function deal(weights, total) {
 
 /**
  * 멜로디에서 직접 칠 음을 고른다. 멜로디가 쉬면 타일도 쉬고, 몰아치면 타일도 몰아친다.
- * 보통은 귀에 남는 음(구절의 첫 음, 길고 센 음, 크게 뛰는 음)만, 어려움은 거의 모든 음을 친다.
+ * 보통은 너무 빠른 음과 덜 들리는 음을 빼고, 어려움은 모든 음을 친다.
  * @param cells 이 구간의 멜로디 음들(t 포함). rest는 치지 않는 자리.
  */
 function choose(cells, rule, step, taken = []) {
@@ -54,10 +54,10 @@ function choose(cells, rule, step, taken = []) {
     if (out.length >= most) break;
     if ([...taken, ...out].every(o => Math.abs(o.t - c.t) >= rule.gap - 1e-6)) out.push(c);
   }
-  // 어려움: 강조되는 음은 두 손으로 친다.
+  // 어려움: 강조되는 음은 한 옥타브 아래와 함께 두 손으로 친다.
   const two = Math.round(out.length * rule.two[step]);
-  out.filter(c => c.step % 4 === 0).slice(0, two).forEach(c => out.push({ ...c, midi: c.midi - 5, two: true }));
-  return out.map(({ t, midi, slip, len, two }) => ({ t, midi, slip, len, two })).sort((a, b) => a.t - b.t);
+  out.filter(c => c.step % 4 === 0).slice(0, two).forEach(c => out.push({ ...c, midi: c.midi - 12, two: true }));
+  return out.map(({ t, midi, force, len, two }) => ({ t, midi, force, len, two })).sort((a, b) => a.t - b.t);
 }
 
 /**
@@ -80,11 +80,21 @@ function share(picked, weights, order, taken) {
   // 그래도 붙어 있으면 치지 않는 음으로 돌린다.
   return picked.filter((n, i) => ![...taken, ...picked.slice(0, i)].some(o => o.lane === n.lane && !o.drop && Math.abs(o.t - n.t) < SAME) || (n.drop = true, false));
 }
+/** 구절을 이어 주는 끝 박의 음들을 자리를 지키는 줄에 놓는다. 높은 음이 왼쪽, 놓을 곳이 없으면 치지 않는다. */
+function pickup(picked, still, taken) {
+  const out = [], tones = [...new Set(picked.map(n => n.midi))].sort((a, b) => b - a);
+  for (const n of picked) {
+    const want = Math.round(tones.indexOf(n.midi) / Math.max(1, tones.length - 1) * (still.length - 1));
+    const lane = [...still.keys()].sort((a, b) => Math.abs(a - want) - Math.abs(b - want)).map(i => still[i]).find(l => ![...taken, ...out].some(o => o.lane === l && Math.abs(o.t - n.t) < SAME));
+    if (lane !== undefined) out.push({ ...n, lane });
+  }
+  return out;
+}
 const SAME = .2;   // 한 줄에서 이어 치는 가장 짧은 간격(초)
 
 /**
  * 칠 자리는 음원(music/)의 멜로디가 정하고, 순위 데이터가 누가 어느 줄에서 몇 번 칠지 정한다.
- * 타일을 치면 다음 타일 전까지의 멜로디가 난다. 치지 않는 음은 앞 타일에 딸려 나온다.
+ * 타일 하나가 멜로디의 한 음이다. 긴 음은 꾹 누르는 타일이 되고, 누르고 있는 동안만 소리가 이어진다.
  * @param song  data/songs.json의 한 곡
  * @param level 'easy' | 'full'
  */
@@ -94,25 +104,23 @@ export function buildChart(song, level = 'easy') {
   const weeks = brands[0].ranks.length, tail = lead + weeks * weekLen;
   const orders = brands[0].ranks.map((_, w) => orderOf(brands, w));
   const notes = [], flips = [], sections = [];
-  // 멜로디가 비어 있는 마디는 드럼의 센 자리를 대신 친다.
-  const cellsOf = (from, n, t0) => Array.from({ length: n }, (_, k) => {
-    const here = score.filter(c => c.bar === from + k);
-    return here.length ? here : [0, 4, 8, 12].filter(x => drumAt(id, (from + k) * 16 + x) > .4).map(step => ({ slot: (from + k) * 16 + step, bar: from + k, step, midi: 60 + step, len: 2, force: .3, slip: 0 }));
-  }).flat().map(c => ({ ...c, t: t0 + (c.slot - from * 16) * six }));
+  const cellsOf = (from, n, t0) => score.filter(c => c.bar >= from && c.bar < from + n).map(c => ({ ...c, t: t0 + (c.slot - from * 16) * six }));
 
   for (let w = 0; w < weeks; w++) {
     const t0 = lead + w * weekLen, step = Math.min(w >> 1, 3), brandAt = lane => orders[w].indexOf(lane);
     sections.push({ t: t0, kind: 'week', week: w });
     const moved = overtakes(brands, w);
     moved.forEach(f => flips.push({ ...f, t: t0 }));
-    // 마지막 한 박은 자리를 바꾸는 시간이라 비운다. 거기 있는 멜로디는 앞 타일에 딸려 나온다.
+    // 마지막 한 박에는 줄이 자리를 바꾼다. 거기서 시작하는 음은 자리를 지키는 줄에만 놓는다.
     const cells = cellsOf(1 + (w % 8) * 2, 2, t0).map(c => ({ ...c, rest: c.t > t0 + weekLen - beat - 1e-6 }));
+    const still = brands.map((_, b) => orders[w][b]).filter(l => w === weeks - 1 || orders[w + 1][brandAt(l)] === l).sort((a, b) => a - b);
     // 첫 박: 이번 주에 누군가를 앞지른 브랜드의 화살표 타일
     const up = [...new Set(moved.map(f => f.up))].slice(0, 2).sort((a, b) => orders[w][a] - orders[w][b]);
-    const first = cells.find(c => c.t < t0 + 1e-6), gold = up.map(b => ({ t: t0, lane: orders[w][b], midi: first?.midi ?? 72, slip: first?.slip ?? 0, len: first?.len ?? 4 }));
+    const first = cells.find(c => c.t < t0 + 1e-6), gold = up.map(b => ({ t: t0, lane: orders[w][b], midi: first?.midi ?? null, force: first?.force ?? 1, len: first?.len ?? 0 }));
     if (gold.length) cells.forEach(c => { if (c.t < t0 + 1e-6) c.rest = true; });
     const picked = share(choose(cells, rule, step, gold), brands.map(b => b.scores[w]), orders[w], gold);
     gold.forEach(n => notes.push({ ...n, brand: brandAt(n.lane), week: w, gold: true }));
+    picked.push(...pickup(choose(cells.filter(c => c.rest && c.t > t0 + beat).map(c => ({ ...c, rest: false })), { ...rule, two: [0, 0, 0, 0] }, step, [...gold, ...picked]), still, [...gold, ...picked]));
     picked.forEach(n => notes.push({ ...n, brand: brandAt(n.lane), week: w }));
   }
 
@@ -127,21 +135,41 @@ export function buildChart(song, level = 'easy') {
   });
 
   notes.sort((x, y) => x.t - y.t || y.midi - x.midi);
+  // 마디 끝 음이 다음 마디의 첫 타일과 너무 붙으면 치지 않는 음으로 돌린다.
+  const tight = n => !n.gold && notes.some(o => o !== n && !o.drop && o.t >= n.t && o.t - n.t < (o.lane === n.lane ? SAME : rule.gap) - 1e-6 && o.t - n.t > (o.lane === n.lane ? -1 : 1e-6));
+  notes.forEach(n => { n.drop = tight(n); });
+  notes.splice(0, notes.length, ...notes.filter(n => !n.drop));
   notes.filter(n => !n.gold).forEach((n, i) => { if (i % STAR_EVERY === STAR_EVERY - 1) n.star = true; });
-  // 타일마다 맡은 멜로디 구간 [from, to). 함께 치는 두 번째 타일은 멜로디를 맡지 않는다.
-  const heads = notes.filter((n, i) => !i || n.t - notes[i - 1].t > 1e-6);
+  // 치지 않는 음은 바로 앞 타일에 딸린다. 그 타일을 놓치면 함께 빈다.
+  const heads = notes.filter((n, i) => !i || n.t - notes[i - 1].t > 1e-6), all = score.map(c => ({ ...c, t: lead + (c.slot - 16) * six }));
   heads.forEach((n, i) => {
-    n.from = n.t + n.slip; n.to = heads[i + 1] ? heads[i + 1].t + heads[i + 1].slip : tail + ais.length * bar + bar;
-    // 이 타일에 딸려 나오는 다음 음의 시각. 늦게 쳤어도 여기부터는 제 박자로 돌아온다.
-    const t0 = n.t, next = score.map(c => lead + (c.slot - 16) * six + c.slip).find(x => x > t0 + six * .5 + n.slip && x < n.to - .02);
-    n.mid = next ?? n.to;
+    const next = heads[i + 1]?.t ?? tail + ais.length * bar, rest = all.filter(c => c.t > n.t + 1e-6 && c.t < next - 1e-6 && c.t < n.t + bar);
+    n.lead = true;
+    n.tail = rest.map(c => ({ t: c.t, midi: c.midi, force: c.force, dur: Math.min(c.len * six, next - c.t) }));
+    n.dur = Math.min((n.len || 1) * six, (rest[0]?.t ?? next) - n.t);
+    // 한 박 넘게 이어지면 꾹 누르는 타일. 다음 타일을 칠 손이 준비되게, 그리고 줄이 자리를 바꾸기 전에 끝난다.
+    const stop = rest.length ? Math.max(n.t + n.dur, rest.at(-1).t + six) : n.t + n.dur;
+    const swap = n.ai === undefined && n.week < weeks - 1 && orders[n.week][n.brand] !== orders[n.week + 1][n.brand] ? lead + (n.week + 1) * weekLen - beat : Infinity;
+    const end = Math.min(stop, next - six * 1.5, swap, n.t + bar);
+    if (n.midi !== null && end - n.t > beat * .95 && (n.len >= 4 || rest.length > 1)) n.hold = end;
   });
+
+  // 어려움: 한 손으로 긴 음을 누르는 동안, 다른 손은 박마다 같은 음을 한 옥타브 아래에서 친다.
+  if (rule.two[0]) for (const n of heads.filter(x => x.hold)) {
+    for (let k = Math.floor(n.t / beat + 1e-6) + 1; k * beat < n.hold - six * .5; k++) {
+      const t = k * beat, w = n.ai === undefined ? n.week : weeks - 1, near = notes.filter(o => Math.abs(o.t - t) < SAME).map(o => o.lane);
+      const weigh = n.ai === undefined ? brands.map(b => b.scores[w]) : ais[n.ai].cells.map(c => (c.trials ? c.mentions / c.trials : 0));
+      const brand = [0, 1, 2, 3].filter(b => orders[w][b] !== n.lane && (n.ai !== undefined || w === weeks - 1 || t < lead + (w + 1) * weekLen - beat - 1e-6 || orders[w + 1][b] === orders[w][b]) && !near.includes(orders[w][b]) && weigh[b] > 0).sort((a, b) => weigh[b] - weigh[a])[k % 2] ?? -1;
+      if (brand >= 0 && !near.length) notes.push({ t, midi: n.midi - 12, force: .5, len: 2, two: true, lane: orders[w][brand], brand, week: n.week, ...(n.ai === undefined ? {} : { ai: n.ai }) });
+    }
+  }
+  notes.sort((x, y) => x.t - y.t || y.midi - x.midi);
 
   // 단계가 바뀌는 시각과, 그때까지 흘러내린 거리
   const steps = [0, 2, 4, 6].map(w => (w ? lead + w * weekLen : 0)).concat(tail);
   const dist = steps.map(() => 0);
   for (let i = 1; i < steps.length; i++) dist[i] = dist[i - 1] + (steps[i] - steps[i - 1]) * rule.speed[i - 1];
-  const chart = { id, tune, opening: heads[0]?.from ?? 0, beat, bar, notes, flips, sections, orders, weekLen, lead, tail, end: tail + ais.length * bar, weeks, speed: rule.speed, steps, dist };
+  const chart = { id, tune, beat, bar, notes, flips, sections, orders, weekLen, lead, tail, end: tail + ais.length * bar, weeks, speed: rule.speed, steps, dist };
   notes.forEach(n => { n.stage = stageAt(chart, n.t); });
   return chart;
 }
@@ -178,14 +206,14 @@ export function laneAt(chart, b, t) {
 
 export const WINDOW = { perfect: 0.07, good: 0.145 };
 
-/** 탭 하나를 가장 가까운 타일에 맞춘다. lane이 null이면 줄을 가리지 않는다(보너스 타임). */
-export function judge(notes, lane, t) {
+/** 탭 하나를 가장 가까운 타일에 맞춘다. lane이 null이면 줄을 가리지 않는다(보너스 타임). early: 얼마나 일찍 쳐도 되는가(초) */
+export function judge(notes, lane, t, early = WINDOW.good) {
   let best = null;
   for (const n of notes) {
-    if (n.t - t > WINDOW.good) break;
+    if (n.t - t > early) break;
     if (n.hit !== undefined || (lane !== null && n.lane !== lane)) continue;
     const d = Math.abs(n.t - t);
-    if (d <= WINDOW.good && (!best || d < Math.abs(best.t - t))) best = n;
+    if ((d <= WINDOW.good || (n.t > t && d <= early)) && (!best || d < Math.abs(best.t - t))) best = n;
   }
   if (!best) return null;
   best.hit = Math.abs(best.t - t) <= WINDOW.perfect ? 'perfect' : 'good';

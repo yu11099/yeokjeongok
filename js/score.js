@@ -31,6 +31,9 @@ export class Score {
   /** 보너스 타임에는 타일이 없어도 두드릴 때마다 점수가 오른다. */
   drum(stage = 0) { const gain = 20 * (stage + 1); this.points += gain; this.drums++; return gain; }
 
+  /** 꾹 누르고 있는 동안 반 박마다 오르는 점수 */
+  keep(note, t) { const gain = 20 * ((note.stage ?? 0) + 1) * this.times * (this.inBonus(t) ? 2 : 1); this.points += gain; return gain; }
+
   /** 목숨 하나를 잃는다. 봐주는 시간이면 false. */
   hurt(t) {
     if (this.lives <= 0 || t - this.hurtAt < SAFE || (t >= this.from && t < this.until + GRACE)) return false;

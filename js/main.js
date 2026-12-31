@@ -1,6 +1,6 @@
 import { buildChart, judge, tally, stageAt, WINDOW } from './chart.js';
 import { cast } from './tunes.js';
-import { Score, STARS, GRACE, LIVES } from './score.js';
+import { Score, STARS, LIVES } from './score.js';
 import { assign, parse, usable, name as keyName } from './keys.js';
 import { Band } from './audio.js';
 import { Stage } from './stage.js';
@@ -111,7 +111,7 @@ async function begin(listen) {
   if (turn !== wait || on !== song || mode !== from) return;
   auto = listen; heard = [-9, -9, -9, -9]; rung = 0;
   chart = buildChart(song, level()); score = new Score(chart.bar * 2);
-  band.start(chart, music, auto);
+  band.start(chart, music); held.clear(); fingers.clear();
   stage.clear(); hearts(true); mode = 'play'; show('hud'); document.activeElement?.blur(); scrollTo(0, 0);
 }
 
@@ -119,11 +119,33 @@ const clock = () => band.heard() - offset / 1000;
 
 const buzz = ms => { if (!calm) navigator.vibrate?.(ms); };
 
+// 꾹 누르는 타일: 줄마다 지금 누르고 있는 타일과 다음 점수가 오를 시각
+const held = new Map(), fingers = new Map();   // fingers: 손가락이나 키 → 줄
+function hold(n, lane, t) { if (n.hold && t < n.hold) { n.held = 'on'; held.set(lane, { n, tick: n.t + chart.beat / 2 }); } }
+function letGo(finger) {
+  const lane = fingers.get(finger);
+  if (lane === undefined) return;
+  fingers.delete(finger);
+  if ([...fingers.values()].includes(lane)) return;   // 같은 줄에 다른 손가락이 남아 있다
+  const h = held.get(lane);
+  if (!h) return;
+  held.delete(lane);
+  if (h.n.hold - clock() < .15) { done(h.n, lane); return; }   // 끝나기 직전에 뗀 손은 끝까지 누른 것으로 친다
+  h.n.held = 'cut'; band.release(h.n);
+}
+function done(n, lane) { n.held = 'done'; score.keep(n, n.hold); score.keep(n, n.hold); stage.filled(n, lane); buzz(18); }
+function holding(t) {
+  held.forEach((h, lane) => {
+    while (h.tick < Math.min(t, h.n.hold)) { score.keep(h.n, t); stage.spark(h.n, lane); h.tick += chart.beat / 2; }
+    if (t >= h.n.hold) { held.delete(lane); done(h.n, lane); }
+  });
+}
+
 function press(lane) {
   if (mode !== 'play' || auto) return;
   const t = clock(), bonus = score.inBonus(t);
-  const n = judge(chart.notes, bonus ? null : lane, t);
-  if (n) { heard[lane] = t; band.play(n, n.hit === 'perfect'); strike(n, lane, t); return; }
+  const n = judge(chart.notes, bonus ? null : lane, t, bonus ? chart.beat * .6 : undefined);   // 보너스 타임에는 두드리는 대로 다음 음이 난다
+  if (n) { heard[lane] = t; band.play(n, n.hit === 'perfect'); strike(n, lane, t); if (!bonus) hold(n, lane, t); return; }
   if (bonus) { score.drum(stageAt(chart, t)); band.drum(lane); stage.drum(lane); buzz(8); return; }
   stage.empty(lane); band.thud();
   // 첫 타일이 오기 전, 마지막 타일 뒤, 방금 맞힌 줄의 떨린 손은 봐준다.
@@ -163,7 +185,7 @@ function strike(n, lane, t) {
   stage.hit(n, lane, bonus);
   buzz(n.gold ? [30, 20, 70] : n.star ? 25 : 12);
   if (n.star && !bonus) band.star();
-  if (r.start) { hearts(); band.bonus(chart.notes, score.until + GRACE); stage.shout('마구 두드려!'); buzz([40, 40, 80]); }
+  if (r.start) { hearts(); band.bonus(); stage.shout('마구 두드려!'); buzz([40, 40, 80]); }
 }
 
 function frame() {
@@ -181,7 +203,7 @@ function frame() {
   for (const n of chart.notes) {
     if (n.t > t + .01) break;
     if (n.hit) continue;
-    if (auto) { n.hit = 'perfect'; band.play(n); strike(n, n.lane, t); }
+    if (auto) { n.hit = 'perfect'; band.play(n); strike(n, n.lane, t); hold(n, n.lane, t); }
     else if (t - n.t > WINDOW.good) {
       const lost = score.pass(n, t);
       if (lost === null) continue;
@@ -190,6 +212,7 @@ function frame() {
       if (mode !== 'play') return;
     }
   }
+  holding(t);
   const next = stageAt(chart, t + chart.beat * .5);
   if (next > rung) { rung = next; stage.shout(`${rung + 1}단계`); buzz([20, 30, 20, 30, 60]); }
   stage.draw(song, chart, t, true, view(t));
@@ -263,7 +286,10 @@ function watch() {
 }
 
 // ── 입력 ───────────────────────────────────────────────
-$('stage').addEventListener('pointerdown', e => { e.preventDefault(); press(stage.laneOf(e.clientX)); });
+$('stage').addEventListener('pointerdown', e => { e.preventDefault(); const lane = stage.laneOf(e.clientX); fingers.set(e.pointerId, lane); press(lane); });
+for (const x of ['pointerup', 'pointercancel']) addEventListener(x, e => letGo(e.pointerId));
+$('stage').addEventListener('contextmenu', e => e.preventDefault());   // 꾹 눌러도 메뉴가 뜨지 않게
+addEventListener('keyup', e => letGo(e.code));
 let keys = parse(store.get('keys')), asking = -1;   // asking: 새 키를 기다리는 줄
 let board = matchMedia('(hover:hover) and (pointer:fine)').matches;   // 글자판이 있는 기기인가
 
@@ -294,7 +320,7 @@ addEventListener('keydown', e => {
     return;
   }
   const i = keys.indexOf(e.code);
-  if (mode === 'play' && i >= 0) { e.preventDefault(); if (!e.repeat) press(i); return; }
+  if (mode === 'play' && i >= 0) { e.preventDefault(); if (!e.repeat) { fingers.set(e.code, i); press(i); } return; }
   if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat && document.activeElement === document.body && $('panel').hidden) {
     e.preventDefault();
     if (mode === 'home' && data?.songs?.length) begin(false); else if (mode === 'result') begin(false); else if (mode === 'paused') $('resume').onclick();
@@ -302,7 +328,7 @@ addEventListener('keydown', e => {
   if (mode === 'home' && document.activeElement === document.body && song && $('panel').hidden) { if (e.code === 'ArrowLeft') pick(index - 1); if (e.code === 'ArrowRight') pick(index + 1); }
   if (e.code === 'Escape') { if (mode === 'play') halt(); else if (!$('panel').hidden) $('close').onclick(); }
 });
-async function halt() { if (mode !== 'play') return; mode = 'paused'; await band.ctx.suspend(); $('paused').hidden = false; }
+async function halt() { if (mode !== 'play') return; mode = 'paused'; [...fingers.keys()].forEach(letGo); await band.ctx.suspend(); $('paused').hidden = false; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); });
 $('resume').onclick = async () => { await band.ctx.resume(); $('paused').hidden = true; mode = 'play'; };
 $('leave').onclick = home; $('pause').onclick = halt;

@@ -47,6 +47,12 @@ export class Stage {
     [[1.25, 2, WHITE], [1.5, 3, FLIP], [1.8, 4.2, WHITE]].forEach(([life, r, c]) => this.rings.push({ x, y, life, r, c }));
     this.words.push({ x, y: y - 90, life: 1.5, a: '역전!', flip: true });
   }
+  /** 꾹 누르는 동안 튀는 조각과, 끝까지 눌렀을 때의 고리 */
+  spark(n, lane) { this.beam[lane] = Math.max(this.beam[lane], .55); this.press[lane] = 1; this.shatter((lane + .5) * this.col, this.line, STAR, 5, .9, false); }
+  filled(n, lane) {
+    const x = (lane + .5) * this.col, y = this.line; this.press[lane] = 1; this.beam[lane] = 1; this.bump = 1;
+    this.shatter(x, y, STAR, 16, 1.3, true); this.rings.push({ x, y, life: 1, r: 1.6, c: STAR });
+  }
   drum(lane) {
     const x = (lane + .5) * this.col;
     this.press[lane] = 1; this.beam[lane] = .7;
@@ -141,10 +147,12 @@ export class Stage {
 
     if (playing && state.combo >= 5) this.combo(state);
     if (playing) for (const n of chart.notes) {
+      if (n.held === 'on') { this.long((n.lane + .5) * col, line, yOf(n.hold), n, t, (t - n.t) / (n.hold - n.t)); continue; }
       if (n.hit === 'perfect' || n.hit === 'good' || n.hit === 'free') continue;
       const y = yOf(n.t);
       if (y > h + 40) continue;
       if (y < -50) break;
+      if (n.hold && !bonus) this.long((n.lane + .5) * col, y, yOf(n.hold), n, t);
       if (n.gold && !bonus) this.flipTile((n.lane + .5) * col, y, n, t); else this.tile((n.lane + .5) * col, y, n, bonus);
     }
 
@@ -166,6 +174,19 @@ export class Stage {
     g.fillStyle = INK; g.fillRect(w / 2 - wide / 2, y - 12, wide, 24); g.fillStyle = WHITE; g.fillText(text, w / 2, y + 1);
   }
 
+  /** 꾹 누르는 타일의 몸통. 누르는 동안 아래부터 차오르며 줄어든다. */
+  long(x, y, top, n, t, part = -1) {
+    const { g, col } = this, w = col * .82, on = part >= 0, late = n.hit === 'miss', tall = Math.max(4, y - top), L = x - w / 2;
+    g.globalAlpha = late ? .25 : 1;
+    g.fillStyle = INK; g.fillRect(L, top + 6, w, tall);
+    g.fillStyle = on ? STAR : n.gold ? '#ffd3e8' : '#fffdf4'; g.fillRect(L, top, w, tall);
+    g.lineWidth = 3; g.strokeStyle = INK; g.strokeRect(L, top, w, tall);
+    const thin = on ? w * (.34 + (this.calm ? 0 : Math.sin(t * 30) * .04)) : w * .2;   // 가운데 줄: 끝까지 누르라는 길
+    g.fillStyle = on ? WHITE : COLORS[n.brand]; g.fillRect(x - thin / 2, top + 12, thin, Math.max(0, tall - 12));
+    g.fillStyle = INK; g.fillRect(L + w * .2, top + 5, w * .6, 4);
+    if (on) { g.fillStyle = WHITE; g.fillRect(L - 4, y - 11, w + 8, 22); g.strokeRect(L - 4, y - 11, w + 8, 22); }
+    g.globalAlpha = 1;
+  }
   tile(x, y, n, bonus) {
     const { g, col } = this, w = col * .82, h = 40, L = x - w / 2, T = y - h / 2, late = n.hit === 'miss';
     g.globalAlpha = late ? .25 : 1;
