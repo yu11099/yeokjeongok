@@ -2,7 +2,7 @@
 //   GENRANK_API_KEY=... node scripts/fetch-genrank.mjs
 // 키는 환경 변수로만 읽는다. 하나라도 이상하면 기존 파일을 그대로 둔다.
 import { readFile, writeFile, rename } from 'node:fs/promises';
-import { pickSong } from './pick.mjs';
+import { pickSong, tellSaid } from './pick.mjs';
 
 const KEY = process.env.GENRANK_API_KEY;
 const BASE = process.env.GENRANK_BASE ?? 'https://www.genrank.com/api/v2';
@@ -23,6 +23,17 @@ async function get(path) {
     if (r.status === 404) return null;
     if (tries >= 2 || (r.status && r.status !== 429 && r.status < 500)) throw new Error(`${path} 실패 (${r.status} ${body.code ?? ''})`);
     await wait(Math.min(60, Number(r.headers?.get?.('retry-after')) || 5) * (GAP ? 1000 : 1));
+  }
+}
+
+/** 질문마다 최근 4주 동안 AI들이 말한 이름을 센다. 한 번에 물어 분당 한도를 아낀다. 못 받아도 곡은 그대로 만든다. */
+async function askAll(songs) {
+  const slugs = songs.flatMap(s => s.questions.map(q => q.slug));
+  if (!slugs.length) return;
+  const r = await get(`/questions/results?slugs=${slugs.map(encodeURIComponent).join(',')}&language=ko`).catch(e => { console.log('질문별 답변 없음', e.message); return null; });
+  for (const s of songs) for (const q of s.questions) {
+    const x = r?.results?.find(y => y.question.slug === q.slug);
+    if (x?.cells_4w?.cells?.length) q.said = tellSaid(x);
   }
 }
 
@@ -54,8 +65,12 @@ try {
       ais: m.surfaces.map((a, i) => ({ name: a.name, trials: m.rows[0].cells[i]?.trials ?? 0 })),
       rows: m.rows.map(r => ({ id: r.id, slug: r.slug, name: r.name, rank: r.rank, mentions: r.cells.map(c => c.mentions) })),
       first: ten(h.weeks[0].week_start), last: ten(h.weeks.at(-1).week_start),
+      // 주마다의 상위 10개 이름. 1위가 얼마나 자주 바뀌는지 셀 때 쓴다
+      tops: h.weeks.map(w => h.points.filter(p => p.week_start === w.week_start && p.rank <= 10).sort((a, b) => a.rank - b.rank).map(p => p.entity_id)),
+      names: Object.fromEntries(h.entities.map(e => [e.id, { slug: e.slug, name: e.name }])),
     };
   }
+  await askAll(songs);
   if (!songs.length) throw new Error('쓸 수 있는 곡이 없습니다.');
   const weeks = new Set(songs.map(s => s.meta.week_start));
   if (weeks.size !== 1) throw new Error('곡마다 측정 주가 다릅니다. 잠시 뒤 다시 실행하세요.');

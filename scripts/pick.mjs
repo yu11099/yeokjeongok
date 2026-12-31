@@ -61,3 +61,17 @@ export function pickSong(history, matrix, { top = 10, skip = [] } = {}) {
   }
   return song;
 }
+
+/** 한 질문의 최근 4주 답변에서 이름마다 나온 횟수. trials: AI들이 답한 수, ais: 이름을 말한 AI 수 */
+export function tellSaid(result, top = 5) {
+  const cells = result.cells_4w.cells, name = new Map(result.entities.map(e => [e.id, e])), sum = new Map(), asked = new Map();
+  for (const c of cells) {
+    asked.set(c.model_id, Math.max(asked.get(c.model_id) ?? 0, c.trials));
+    if (!c.entity_id || !c.mentions) continue;
+    const x = sum.get(c.entity_id) ?? { n: 0, ais: 0 };
+    x.n += c.mentions; x.ais++; sum.set(c.entity_id, x);
+  }
+  const names = [...sum].filter(([id]) => name.has(id)).sort((a, b) => b[1].n - a[1].n || b[1].ais - a[1].ais)
+    .slice(0, top).map(([id, x]) => ({ id, slug: name.get(id).slug, name: name.get(id).name, ...x }));
+  return { trials: [...asked.values()].reduce((a, b) => a + b, 0), ais: asked.size, names };
+}
