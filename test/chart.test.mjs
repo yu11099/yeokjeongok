@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { buildChart, laneAt, judge, tally, overtakes, travel, timeAt, stageAt, deal } from '../js/chart.js';
+import { buildChart, laneAt, judge, tally, overtakes, travel, timeAt, stageAt, deal, answer, asksOf, castOf } from '../js/chart.js';
 import { cast, read } from '../js/tunes.js';
 
 const data = JSON.parse(await readFile(new URL('../data/songs.json', import.meta.url)));
@@ -14,7 +14,7 @@ for (const song of data.songs) for (const level of ['easy', 'full']) test(`${son
   for (const n of c.notes) { const k = n.lane + '@' + n.t.toFixed(3); assert.ok(!seen.has(k), '같은 자리에 겹친 음이 없다'); seen.add(k); }
   c.notes.forEach(n => assert.equal(judge(c.notes, n.lane, n.t + .02), n));
   assert.equal(tally(c).rate, 100);
-  const per = Array.from({ length: 8 }, (_, w) => c.notes.filter(n => n.week === w && !n.gold && n.ai === undefined).length);
+  const per = Array.from({ length: 8 }, (_, w) => c.notes.filter(n => n.week === w && !n.gold && !n.said).length);
   // 타일 수는 멜로디를 따라 오르내리지만, 후반이 전반보다 많다
   const sum = a => a.reduce((x, y) => x + y, 0);
   assert.ok(sum(per.slice(4)) >= sum(per.slice(0, 4)) * .9, String(per)); assert.ok(per.every(n => n >= 2 && n <= 32), String(per));
@@ -52,9 +52,9 @@ test('타일은 멜로디의 음이 시작하는 자리에만 있다', () => dat
 test('첫 타일부터는 모두 맞히면 멜로디의 음이 하나도 빠지지 않는다', () => data.songs.forEach(song => {
   for (const lv of ['easy', 'full']) {
     const c = buildChart(song, lv), heads = c.notes.filter(n => n.lead), key = (t, m) => Math.round(t / c.beat * 4) + ' ' + m;
-    const heard = new Set(heads.flatMap(n => [key(n.t, n.midi), ...n.tail.map(x => key(x.t, x.midi))]));
+    const heard = new Set([...heads.flatMap(n => [key(n.t, n.midi), ...n.tail.map(x => key(x.t, x.midi))]), ...c.free.map(x => key(x.t, x.midi))]);
     const lost = read(song.tune).filter(n => n.slot >= heads[0].t / c.beat * 4 - .01 && !heard.has(n.slot + ' ' + n.midi));
-    assert.ok(lost.length <= 6, `${song.tune} ${lv} ${lost.length}`);   // AI가 한 번도 언급하지 않은 마디만 빈다
+    assert.ok(lost.length <= 6, `${song.tune} ${lv} ${lost.length}`);   // 마지막 마디 끝의 음만 빈다
   }
 }));
 test('꾹 누르는 타일은 다음 타일과 자리 바꿈 전에 끝난다', () => data.songs.forEach(song => {
@@ -68,3 +68,18 @@ test('꾹 누르는 타일은 다음 타일과 자리 바꿈 전에 끝난다', 
     });
   }
 }));
+
+test('연주 끝에 질문을 고르면 그 답의 타일로 바뀐다', () => data.songs.forEach(song => {
+  const asks = asksOf(song); assert.equal(asks.length, 4, '줄마다 질문 하나');
+  for (const lv of ['easy', 'full']) asks.forEach((q, k) => {
+    const c = buildChart(song, lv), before = c.notes.filter(n => !n.said); before[0].hit = 'perfect'; answer(c, song, k);
+    assert.deepEqual(c.notes.filter(n => !n.said), before, '이미 친 타일은 그대로'); assert.equal(c.notes[0].hit, 'perfect');
+    assert.ok(!c.notes.some(n => n.t >= c.tail - 1e-6 && n.t < c.ans - 1e-6), '고르는 동안에는 칠 타일이 없다');
+    const names = castOf(song, q), count = names.map((_, l) => c.notes.filter(n => n.said && n.lane === l).length);
+    names.forEach((x, l) => { assert.equal(count[l] > 0, x.n > 0, `${q.text} ${x.name} ${count}`); });
+    names.forEach((x, a) => names.forEach((y, b) => { if (x.n >= y.n * 1.5) assert.ok(count[a] >= count[b], `훨씬 많이 나온 이름을 더 많이 친다 ${count}`); }));
+    assert.ok(names.some(x => x.champ), '순위표 1위의 줄이 있다');
+    for (let i = 1; i < c.notes.length; i++) assert.ok(c.notes[i].t >= c.notes[i - 1].t);
+  });
+}));
+test('질문별 답이 없으면 8주까지만 친다', () => { const c = buildChart({ ...data.songs[0], questions: [] }); assert.equal(c.end, c.tail); assert.ok(!c.notes.some(n => n.said)); });

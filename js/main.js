@@ -1,5 +1,5 @@
-import { buildChart, judge, tally, stageAt, WINDOW } from './chart.js';
-import { cast } from './tunes.js';
+import { buildChart, answer, asksOf, judge, tally, stageAt, WINDOW } from './chart.js';
+import { cast, read } from './tunes.js';
 import { Score, STARS, LIVES } from './score.js';
 import { assign, parse, usable, name as keyName } from './keys.js';
 import { Band } from './audio.js';
@@ -7,6 +7,7 @@ import { Stage } from './stage.js';
 import { braid, esc, day, file, COLORS } from './braid.js';
 import { lanes, proof, answers } from './draw.js';
 import { place, plain } from './facts.js';
+import { card } from './card.js';
 
 const $ = id => document.getElementById(id);
 const band = new Band();
@@ -20,6 +21,8 @@ const store = {
 let heard = [-9, -9, -9, -9];   // 줄마다 마지막으로 맞힌 시각
 let stopAt = 0;                 // 목숨이 다한 시각
 let rung = 0;                   // 지금 단계
+let chosen = -1;                // 연주 끝에 고른 질문
+let sung = false;               // 질문을 고르는 동안 흐르는 멜로디를 예약했는가
 let early = false;              // 순위가 오기 전에 시작을 눌렀는가
 let data, index = 0, song, chart, mode = 'home', auto = false, score = new Score(), offset = 0;
 const show = id => { document.body.classList.toggle('home', id === 'home'); ['home', 'hud', 'result', 'paused', 'panel'].forEach(x => { $(x).hidden = x !== id; }); };
@@ -43,28 +46,36 @@ async function load() {
     $('status').textContent = e.message === 'empty'
       ? '이번 주에는 뒤집힌 순위가 없습니다'
       : '불러오지 못했습니다';
-    $('retry').hidden = false; $('ready').hidden = true; early = false; $('go').textContent = '시작';
+    $('retry').hidden = false; $('ready').hidden = true; early = false; start();
   } finally { clearTimeout(slow); clearTimeout(limit); }
 }
 
 function ready() {
-  // 주소에 곡이 있으면 그 곡, 아니면 지켜보는 이름이 있는 곡부터 연다.
-  const at = key => data.songs.findIndex(s => s.key === key);
-  pick(Math.max(0, location.hash ? at(location.hash.slice(1)) : at(watching()?.key)), true);
+  // 주소에 곡이 있으면 그 곡, 지난주에 고른 이름의 새 순위가 나왔으면 그 곡, 아니면 오늘의 곡을 연다.
+  const at = key => data.songs.findIndex(s => s.key === key), w = watching(), asked = location.hash ? at(location.hash.slice(1)) : w && w.week !== data.week_start ? at(w.key) : -1;
+  pick(asked >= 0 ? asked : today() % data.songs.length, true);
   const alone = data.songs.length < 2;
   $('prev').disabled = $('next').disabled = alone;
   watch();
-  $('set').hidden = false; $('go').textContent = '시작';
+  $('set').hidden = false; start();
   if (early) { early = false; begin(false); }
 }
 
 // 도전장 주소(?beat=점수#곡)로 왔으면 그 곡에 상대 점수를 보여 준다.
 const dare = { key: location.hash.slice(1), points: Math.min(9999999, Math.floor(Number(new URLSearchParams(location.search).get('beat'))) || 0) };
 
+// 오늘의 곡: 날짜마다 한 곡씩 돌아간다. 날마다 치면 며칠째인지 센다.
+const today = () => Math.floor((Date.now() + 9 * 36e5) / 864e5);   // 한국 시각의 날짜
+const streak = () => { const [last, n] = (store.get('days') ?? '').split(',').map(Number); return last >= today() - 1 ? { n, done: last === today() } : { n: 0, done: false }; };
+function start() {
+  const s = streak(), mine = data?.songs?.length && index === today() % data.songs.length;
+  $('go').textContent = !mine ? '시작' : s.done ? `오늘의 곡 한 번 더` : s.n ? `오늘의 곡, ${s.n + 1}일째` : '오늘의 곡 시작';
+}
+
 function pick(i, first) {
   index = (i + data.songs.length) % data.songs.length;
   song = data.songs[index];
-  chart = buildChart(song, level());
+  chart = buildChart(song, level()); tune = 0; start();
   band.ready(song.tune).catch(() => {});   // 음원을 미리 받아 둔다. 실패하면 시작할 때 다시 받는다
   $('name').textContent = song.name;
   const beat = song.key === dare.key && dare.points > 0;
@@ -105,13 +116,13 @@ async function begin(listen) {
   try { await band.open(); } catch { /* 소리가 막혀도 아래에서 확인 */ }
   if (band.ctx?.state !== 'running') { $('status').textContent = '한 번 더 눌러 주세요'; return; }
   $('status').textContent = '';
-  let music;
+  let music; document.fonts.load('400 40px "Gasoek Full"', '내 질문은? 5등 밖 0123456789번').catch(() => {});
   const slow = setTimeout(() => { $('go').textContent = '불러오는 중'; }, 150);
   try { music = await band.ready(on.tune); } catch { if (turn === wait) { if (mode === 'result') home(); $('status').textContent = '음악을 불러오지 못했습니다. 다시 눌러 주세요'; } return; }
-  finally { clearTimeout(slow); $('go').textContent = '시작'; }
+  finally { clearTimeout(slow); start(); }
   if (turn !== wait || on !== song || mode !== from) return;
   auto = listen; heard = [-9, -9, -9, -9]; rung = 0;
-  chart = buildChart(song, level()); score = new Score(chart.bar * 2);
+  chart = buildChart(song, level(), asked()); score = new Score(chart.bar * 2); chosen = -1; sung = false;
   band.start(chart, music); held.clear(); fingers.clear();
   stage.clear(); hearts(true); mode = 'play'; show('hud'); document.activeElement?.blur(); scrollTo(0, 0);
 }
@@ -145,6 +156,7 @@ function holding(t) {
 function press(lane) {
   if (mode !== 'play' || auto) return;
   const t = clock(), bonus = score.inBonus(t);
+  if (chart.asks.length && t >= chart.tail && t < chart.ans - chart.beat * .6) { choose(lane); return; }
   const n = judge(chart.notes, bonus ? null : lane, t, bonus ? chart.beat * .6 : undefined);   // 보너스 타임에는 두드리는 대로 다음 음이 난다
   if (n) { heard[lane] = t; band.play(n, n.hit === 'perfect'); strike(n, lane, t); if (!bonus) hold(n, lane, t); return; }
   if (bonus) { score.drum(stageAt(chart, t)); band.drum(lane); stage.drum(lane); buzz(8); return; }
@@ -152,6 +164,16 @@ function press(lane) {
   // 첫 타일이 오기 전, 마지막 타일 뒤, 방금 맞힌 줄의 떨린 손은 봐준다.
   const idle = t < chart.notes[0].t - .6 || t > chart.notes.at(-1).t + .3 || t - heard[lane] < .16;
   if (!idle) hurt(lane, t);
+}
+
+/** 지난번에 고른 질문. 처음이면 첫 질문 */
+const asked = () => Math.max(0, asksOf(song).findIndex(q => q.slug === store.get('ask-' + song.key)));
+/** 연주 끝에 질문을 고른다. 그 뒤의 타일과 줄 이름이 그 질문의 답으로 바뀐다. */
+function choose(i) {
+  if (!chart.asks[i] || i === chosen) return;
+  chosen = i; if (i !== chart.mine) answer(chart, song, i);
+  if (!auto) store.set('ask-' + song.key, chart.asks[i].slug);
+  stage.picked(i); band.pick(); buzz([20, 20, 40]);
 }
 
 /** 목숨 하나를 잃는다. soft: 타일을 놓쳤을 때. 봐주는 시간이면 false. */
@@ -198,9 +220,13 @@ function frame() {
     stage.draw(song, chart, t, false);
     return;
   }
-  const view = t => ({ bonus: score.left(t), combo: score.combo, times: score.times, lives: score.lives, tag });
+  const view = t => ({ bonus: score.left(t), combo: score.combo, times: score.times, lives: score.lives, tag, chosen });
   if (mode === 'over') { stage.draw(song, chart, stopAt, true, view(stopAt)); return; }
   const t = clock();
+  if (chart.asks.length && t >= chart.tail - .1) {
+    if (!sung) { sung = true; chart.free.forEach(x => band.key(Math.max(band.now(), x.t), x.midi, x.dur, .42)); }
+    if (chosen < 0 && t >= chart.ans - chart.beat * .6) choose(chart.mine);   // 고르지 않으면 지난번 질문으로 친다
+  }
   for (const n of chart.notes) {
     if (n.t > t + .01) break;
     if (n.hit) continue;
@@ -221,7 +247,7 @@ function frame() {
   if (t > chart.end + 1) finish();
 }
 
-const tag = s => (s.kind === 'week' ? day(song.weeks[s.week].week_start) : song.ais[s.ai].name);
+const tag = s => (s.kind === 'week' ? day(song.weeks[s.week].week_start) : `${chart.asks[chart.mine].text} AI 답변 ${chart.asks[chart.mine].said.trials}개 중`);
 
 function hud(t) {
   $('bar').style.transform = `scaleX(${Math.max(0, Math.min(1, t / chart.end))})`;
@@ -233,7 +259,7 @@ function hud(t) {
   $('gauge').setAttribute('aria-label', full ? '보너스 타임' : `별 ${score.stars}개, ${STARS}개를 모으면 보너스 타임`);
 }
 
-function home() { band.stop(); mode = 'home'; $('lanes').innerHTML = lanes(song, starred()); chart = buildChart(song, level()); record(); watch(); show('home'); }
+function home() { band.stop(); mode = 'home'; $('lanes').innerHTML = lanes(song, starred()); chart = buildChart(song, level()); record(); start(); watch(); show('home'); }
 
 // ── 결과 ───────────────────────────────────────────────
 function finish(out = false) {
@@ -242,6 +268,7 @@ function finish(out = false) {
   mode = 'result'; show('result'); scrollTo(0, 0);
   const r = tally(chart), before = best(), beat = score.points > before;
   if (beat) store.set(bestKey(), score.points);
+  const s = streak(); if (!s.done) store.set('days', `${today()},${s.n + 1}`);
   document.querySelector('.score').classList.toggle('out', out);
   $('rTitle').textContent = song.name;
   $('rScore').textContent = score.points.toLocaleString('ko-KR');
@@ -270,10 +297,10 @@ $('lanes').onclick = e => {
 // 결과: 내 상황에 맞는 질문을 고르면 그 질문에서 AI가 많이 말한 이름이 나온다. 이름을 고르면 다음 주에 다시 보여 준다.
 let mine = null;   // 고른 질문
 function asks() {
-  const list = (song.questions ?? []).filter(q => q.said?.names.length), w = watching();
+  const list = asksOf(song);
   $('mine').hidden = !list.length;
   $('asks').innerHTML = list.map((q, i) => `<label><input type="radio" name="mine" value="${i}"><span>${esc(q.text)}</span></label>`).join('');
-  mine = list.find(q => q.slug === w?.q) ?? list[0] ?? song.questions?.[0] ?? null;
+  mine = list[chart.mine] ?? song.questions?.[0] ?? null;   // 연주에서 고른 질문이 먼저 열린다
   $('asks').querySelectorAll('input').forEach((x, i) => { x.checked = list[i] === mine; x.onchange = () => { mine = list[i]; said(); }; });
   said();
 }
@@ -282,7 +309,7 @@ function said() {
   $('ask').hidden = !mine; $('ask').textContent = '내 AI에게 묻기';
   if (!mine?.said) return;
   $('said').innerHTML = answers(song, mine, here?.id);
-  $('saidNote').innerHTML = `<span>${here ? `${esc(here.name)}, ${nextDay()}에 다시` : `답변 ${mine.said.trials}개 중 나온 횟수. 누르면 ${nextDay()}에 다시`}</span><a href="s/${song.key}/${file(mine.slug)}/">기록 보기</a>`;
+  $('saidNote').innerHTML = `<span>${here ? `${nextDay()} 예상 1등, ${esc(here.name)}` : `${nextDay()}에는 누가 1등? 눌러서 맞히기`}</span><a href="s/${song.key}/${file(mine.slug)}/">기록 보기</a>`;
 }
 $('said').onclick = e => {
   const x = e.target.closest('button');
@@ -303,9 +330,19 @@ function watch() {
   const q = w.q && s?.questions?.find(x => x.slug === w.q && x.said), i = s && !w.q ? s.brands.findIndex(b => b.id === w.id) : -1;
   const say = n => (n ? n + (w.q ? '등' : '위') : '5등 밖'), now = q ? place(q, w.id) : i < 0 ? null : s.brands[i].ranks.at(-1), known = q || i >= 0;
   $('watch').firstChild.style.background = i < 0 ? '#fff' : COLORS[i];
-  $('watch').lastChild.textContent = !known ? `${w.name}, 이번 주 순위 보기` : !fresh ? `${w.name} ${say(now)}, ${nextDay()}에 다시` : `${q ? q.text + ' ' : ''}${w.name} ${say(w.rank)} → ${say(now)}`;
+  const top = q && plain(q.said.names[0].name);
+  $('watch').lastChild.textContent = q ? (!fresh ? `${nextDay()} 예상 1등, ${w.name}` : now === 1 ? `맞혔습니다! ${w.name} 1등` : `빗나갔습니다. ${q.text} 1등은 ${top}`) : !known ? `${w.name}, 이번 주 순위 보기` : !fresh ? `${w.name} ${say(now)}, ${nextDay()}에 다시` : `${q ? q.text + ' ' : ''}${w.name} ${say(w.rank)} → ${say(now)}`;
   $('watch').href = !known ? `https://www.genrank.com/ko-kr/e/${encodeURIComponent(w.slug)}` : `s/${w.key}/${file(q ? q.slug : w.slug)}/`;
 }
+
+// 첫 화면의 줄은 그대로 건반이다. 빈 곳을 누르면 이번 곡의 멜로디가 한 음씩 난다.
+let tune = 0;
+$('home').addEventListener('pointerdown', async e => {
+  if (mode !== 'home' || !song || e.target.closest('button,a,label,.dock')) return;
+  stage.tap(e.clientX, e.clientY); buzz(8);
+  try { await band.open(); } catch { return; }
+  const notes = read(song.tune).filter(n => n.bar > 0); band.touch(notes[tune++ % notes.length].midi);
+});
 
 // ── 입력 ───────────────────────────────────────────────
 $('stage').addEventListener('pointerdown', e => { e.preventDefault(); const lane = stage.laneOf(e.clientX); fingers.set(e.pointerId, lane); press(lane); });
@@ -368,9 +405,15 @@ $('retry').onclick = load;
 document.querySelectorAll('[name=level]').forEach(x => { x.onchange = () => { if (!song) return; chart = buildChart(song, level()); record(); }; });
 offset = Number(store.get('off')) || 0; $('off').value = offset; $('offOut').textContent = offset;
 $('off').oninput = e => { offset = Number(e.target.value); $('offOut').textContent = offset; store.set('off', offset); };
+// 공유: 휴대폰에서는 내가 친 기록을 그림으로, 그림을 못 보내는 기기에서는 도전장 글을 복사한다.
 $('copy').onclick = async () => {
-  const text = `${song.name} ${score.points.toLocaleString('ko-KR')}점. 이길 수 있어?\n${location.href.split(/[?#]/)[0]}?beat=${score.points}#${song.key}`;
-  try { await navigator.clipboard.writeText(text); $('copy').querySelector('use').setAttribute('href', '#i-done'); } catch { $('copy').querySelector('use').setAttribute('href', '#i-close'); }
+  const url = `${location.href.split(/[?#]/)[0]}?beat=${score.points}#${song.key}`, text = `${song.name} ${score.points.toLocaleString('ko-KR')}점. 이길 수 있어?`;
+  const mark = id => $('copy').querySelector('use').setAttribute('href', id);
+  if (!board && navigator.canShare) try {
+    const file = await card({ song, marks: tally(chart).flips.map(f => f.caught), points: score.points, line: $('rLine').textContent, ask: mine, link: location.host + location.pathname.replace(/\/$/, ''), week: day(data.week_start) });
+    if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: `${text}\n${url}` }); mark('#i-done'); return; }
+  } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(`${text}\n${url}`); mark('#i-done'); } catch { mark('#i-close'); }
 };
 
 load(); frame();

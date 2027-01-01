@@ -1,10 +1,12 @@
 // 네 줄 리본, 타일, 타격 효과를 캔버스에 그린다.
 import { laneAt, travel, timeAt, stageAt } from './chart.js';
+import { plain } from './facts.js';
 
 export const COLORS = ['#ff5130', '#2f5bff', '#ffc61a', '#12b5a0'];
 const INK = '#17141c', WHITE = '#fff', STAR = '#ffe14d', FLIP = '#ff2e93';   // FLIP: 역전 타일에만 쓰는 색
 const ON = [INK, WHITE, INK, INK];
 const TITLE = '"Gasoek One","IBM Plex Sans KR",sans-serif', BODY = '"IBM Plex Sans KR",sans-serif';
+const FULL = '"Gasoek Full","IBM Plex Sans KR",sans-serif';   // 제목 글꼴에서 빠진 글자까지 든 것
 const MAX_BITS = 220, FIELD = 520;   // FIELD: 넓은 화면에서 연주하는 폭
 
 export class Stage {
@@ -127,7 +129,7 @@ export class Stage {
         g.fillText(br.ranks[s.week] + '위', (chart.orders[s.week][b] + .5) * col, y - 34);
       });
       g.globalAlpha = 1;
-      this.tag(state.tag(s), y);
+      if (s.kind === 'week') this.tag(state.tag(s), y);
     }
 
     // 맞힌 줄이 위로 번쩍인다.
@@ -145,6 +147,7 @@ export class Stage {
       g.fillStyle = WHITE; g.fillRect(cx - wide * .28, 0, wide * .56, line); g.globalAlpha = 1;
     });
 
+    if (playing && t >= chart.ans - .3 && chart.names) this.counts(chart, t, state);
     if (playing && state.combo >= 5) this.combo(state);
     if (playing) for (const n of chart.notes) {
       if (n.held === 'on') { this.long((n.lane + .5) * col, line, yOf(n.hold), n, t, (t - n.t) / (n.hold - n.t)); continue; }
@@ -156,7 +159,7 @@ export class Stage {
       if (n.gold && !bonus) this.flipTile((n.lane + .5) * col, y, n, t); else this.tile((n.lane + .5) * col, y, n, bonus);
     }
 
-    if (playing) { g.fillStyle = INK; const thick = 8 + this.pulse * 7; g.fillRect(-20, line - thick / 2, w + 40, thick); this.pads(song, chart, t, by, bonus); }
+    if (playing) { g.fillStyle = INK; const thick = 8 + this.pulse * 7; g.fillRect(-20, line - thick / 2, w + 40, thick); this.pads(song, chart, t, by, bonus); this.cards(chart, t, state.chosen); }
     this.effects();
     g.restore();
     if (bonus) { g.lineWidth = 12; g.strokeStyle = STAR; g.strokeRect(0, 0, w, h); }
@@ -262,7 +265,7 @@ export class Stage {
   }
 
   pads(song, chart, t, by, bonus) {
-    const { g, h, col, line } = this, top = line + 12, tall = h - top - 10;
+    const { g, h, col, line } = this, top = line + 12, tall = h - top - 10, slim = tall < 80, keys = slim ? null : this.keys;   // 낮은 화면에서는 이름만 적는다
     for (const b of by) {
       const at = laneAt(chart, b, t), x = at * col, p = this.press[Math.round(at)], sink = p * 7 - (this.calm ? 0 : this.pulse * 6 * (1 - p)), sq = p * 4;
       g.fillStyle = INK; g.fillRect(x + 4, top + 8, col - 8, tall - 6);
@@ -279,10 +282,56 @@ export class Stage {
       }
       g.fillStyle = p > .4 ? INK : ON[b];
       const mid = top + sink + tall / 2 - 4;
-      this.label(song.brands[b].name, x + col / 2, this.keys ? mid + 18 : mid, col - 18);
-      if (this.keys) { g.font = `700 26px ${BODY}`; g.fillText(this.keys[Math.round(at)], x + col / 2, mid - 16); }
+      const now = t >= chart.tail && chart.names ? (t >= chart.ans - chart.beat || this.chosen ? chart.names[Math.round(at)] : null) : song.brands[b];
+      if (now) this.label(plain(now.name), x + col / 2, keys ? mid + 18 : mid, col - 18);
+      if (now?.champ && !slim) { g.fillStyle = FLIP; g.fillRect(x + 7 + sq, top + sink + 3, col - 14 - sq * 2, 20); g.fillStyle = INK; g.font = `700 12px ${BODY}`; g.fillText('순위표 1위', x + col / 2, top + sink + 14); }
+      if (keys) { g.font = `700 26px ${BODY}`; g.fillText(keys[Math.round(at)], x + col / 2, mid - 16); }
     }
   }
+
+  /** 답을 치는 동안 줄마다 이름이 나온 횟수를 걸어 둔다. 5등 밖으로 밀려난 순위표 1위의 줄은 글자만 남고 빈다. */
+  counts(chart, t, state) {
+    const { g, h, col, line } = this, top = Math.max(118, h * .16), k = this.calm ? 1 : Math.min(1, (t - chart.ans + .3) / .3);
+    chart.names.forEach((x, i) => {
+      if (!x.id) return;
+      const at = (i + .5) * col;
+      if (!x.n) { g.globalAlpha = .5; g.fillStyle = INK; g.fillRect(i * col + 2, 0, col - 4, line); g.globalAlpha = 1; ['5등', '밖'].forEach((w, j) => this.outlined(w, at, line * .48 + j * 46, `400 ${Math.min(40, col * .4) * (1 + this.pulse * .06)}px ${FULL}`, 8, '#ff9ccb')); return; }
+      this.outlined(x.n + '번', at, top, `400 ${Math.min(34, col * .32) * (2 - k)}px ${FULL}`, 8);
+    });
+    this.tag(state.tag({ kind: 'said' }), top - 34);
+  }
+  /** 질문 네 장이 줄마다 내려온다. 줄 어디를 눌러도 그 질문을 고른다. 고르면 나머지는 떨어진다. */
+  cards(chart, t, chosen = -1) {
+    this.chosen = t >= chart.tail && chosen >= 0;
+    if (!chart.asks.length || t < chart.tail || t >= chart.ans + .3) return;
+    const { g, h, col, line } = this, tall = Math.min(line * .46, 260), rest = line * .53, out = Math.max(0, t - chart.ans + .25) / .5;
+    chart.asks.forEach((q, i) => {
+      const k = Math.min(1, Math.max(0, (t - chart.tail - i * .05) / .28)), drop = this.calm ? 1 : 1 - (1 - k) ** 3 * (1 + Math.sin(k * 9) * .15);
+      const on = i === chosen, off = this.chosen && !on, y = (rest + tall) * drop - tall + (this.calm ? 0 : this.pulse * 6) + out ** 2 * h, x = (i + .5) * col, w = col * .92;
+      g.globalAlpha = off ? .28 : 1;
+      g.fillStyle = INK; g.fillRect(x - w / 2, y - tall / 2 + 8, w, tall);
+      g.fillStyle = on ? STAR : WHITE; g.fillRect(x - w / 2, y - tall / 2, w, tall);
+      g.lineWidth = on ? 6 : 3; g.strokeStyle = INK; g.strokeRect(x - w / 2, y - tall / 2, w, tall);
+      g.fillStyle = INK; this.wrap(q.text, x, y, w - 14, tall - 16);
+      g.globalAlpha = 1;
+    });
+    if (!this.chosen && rest - tall / 2 > 130) this.outlined('내 질문은?', this.w / 2, rest - tall / 2 - 36, `400 ${Math.min(46, this.w * .115)}px ${FULL}`, 10, STAR);
+  }
+  /** 낱말 단위로 줄을 바꿔 상자 안에 넣는다. 넘치면 글자를 줄인다. */
+  wrap(text, x, y, max, tall) {
+    const { g } = this;
+    for (let size = Math.min(20, max * .24); ; size--) {
+      g.font = `700 ${size}px ${BODY}`;
+      const lines = [];
+      for (const word of text.split(' ')) { const next = lines.length ? lines.at(-1) + ' ' + word : word; if (lines.length && g.measureText(next).width <= max) lines[lines.length - 1] = next; else lines.push(word); }
+      if (size > 11 && (lines.some(l => g.measureText(l).width > max) || lines.length * size * 1.3 > tall)) continue;
+      lines.forEach((l, i) => g.fillText(l, x, y + (i - (lines.length - 1) / 2) * size * 1.3)); return;
+    }
+  }
+  /** 질문을 골랐다 */
+  picked(lane) { const x = (lane + .5) * this.col; this.beam[lane] = 1; this.pillar[lane] = .5; this.shake = 10; this.shatter(x, this.line * .5, STAR, 24, 1.5, true); this.rings.push({ x, y: this.line * .5, life: 1.2, r: 2.2, c: STAR }); }
+  /** 첫 화면에서 줄을 누르면 그 자리에서 튄다. */
+  tap(x, y) { const at = x - this.x0, lane = this.laneOf(x); this.beam[lane] = 1; this.shake = 4; this.shatter(at, y, COLORS[lane], 14, 1.1, true); this.rings.push({ x: at, y, life: 1, r: 1, c: WHITE }); }
 
   effects() {
     const { g, col } = this;
@@ -313,7 +362,7 @@ export class Stage {
     let size = 17;
     const set = () => { g.font = `700 ${size}px ${BODY}`; };
     set();
-    const cut = text.includes(' ') ? text.indexOf(' ') : Math.ceil(text.length / 2);
+    const gaps = [...text.matchAll(/ /g)].map(m => m.index), cut = gaps.length ? gaps.reduce((a, b) => (Math.abs(b - text.length / 2) < Math.abs(a - text.length / 2) ? b : a)) : Math.ceil(text.length / 2);
     const lines = g.measureText(text).width > max && text.length > 3 ? [text.slice(0, cut), text.slice(cut).trim()] : [text];
     while (size > 12 && lines.some(l => g.measureText(l).width > max)) { size--; set(); }
     lines.forEach((l, i) => {

@@ -153,10 +153,11 @@ ${askJs}`,
 const all = data.songs.map(champion).filter(Boolean), wins = all.reduce((n, c) => n + c.wins, 0), of = all.reduce((n, c) => n + c.of, 0);
 const week = `<!--week-->
 <section id="week">
-<h2>지난주와 다른 답</h2>
-<p>AI에게 뭘 살지 물었는데 지난주와 답이 달랐던 저녁에.${of ? ` 순위표 1위가 내 질문에서도 1등인 경우는 <strong>질문 ${of}개 중 ${wins}개</strong>입니다.` : ''}</p>
+<h2>답이 바뀌면 줄도 바뀐다</h2>
+<p>AI에게 뭘 살지 물었는데 지난주와 답이 달랐던 저녁에. 누르는 타일마다 피아노가 울리고, 순위가 뒤집히면 치던 줄이 자리를 바꿉니다.</p>
+${of ? `<p>8주를 치고 나면 질문 네 개가 내려옵니다. 내 질문의 줄을 누르면 그 답이 다음 타일이 됩니다. 그때 순위표 1위가 1등으로 남는 질문은 <strong>${of}개 중 ${wins}개</strong>뿐이고, 5등 밖으로 밀려난 1위의 줄에는 타일이 하나도 내려오지 않습니다.</p>` : ''}
 <ol>
-${data.songs.map(s => `<li>${ribbon(s)}<h3><a href="s/${s.key}/">${esc(s.name)}</a><b>역전 ${flips(s)}</b></h3><p>${s.fact ? `<strong>${esc(s.fact.title)}</strong><br>${esc(s.fact.proof)}` : ''}</p><p class="src">${s.brands.map(link).join(', ')}<br>${real ? `<a href="${s.url}">출처: GenRank.com</a> ${day(data.week_start)} 주` : '가상 데이터'}</p></li>`).join('\n')}
+${data.songs.map(s => `<li>${ribbon(s)}<h3><a href="s/${s.key}/">${esc(s.name)}</a><b>역전 ${flips(s)}</b></h3><p>${s.fact ? `<strong>${esc(s.fact.title)}</strong>` : ''}</p><p class="src">${s.brands.map(link).join(', ')}<br>${real ? `<a href="${s.url}">출처: GenRank.com</a> ${day(data.week_start)} 주` : '가상 데이터'}</p></li>`).join('\n')}
 </ol>
 </section>
 <!--/week-->`;

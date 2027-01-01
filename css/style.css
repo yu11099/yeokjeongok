@@ -72,13 +72,14 @@ header p{background:var(--ink);color:#fff;font-weight:700;padding:5px 12px}
 #week{position:relative;background:#fff;border-top:3px solid var(--ink);padding:32px 0 calc(24px + var(--foot))}
 #week>h2,#week>p,#week li>*:not(.ribbon){padding-inline:max(var(--side),calc(50vw - 464px))}
 #week h2{font:400 38px/1.1 var(--full)}
-#week>p{margin:8px 0 24px;max-width:none}
+#week>p{margin-top:8px;max-width:none}
+#week ol{margin-top:24px}
 #week ol{list-style:none;padding:0}
 #week li{padding-bottom:28px}
 .ribbon{display:block;width:100%;height:72px}
 #week h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:400 27px/1.15 var(--full);margin-top:14px}
 #week h3 a{text-decoration:none}
-#week h3 b{font:400 27px/1 var(--full);white-space:nowrap;padding-right:3px}
+#week h3 b{font:400 27px/1 var(--full);white-space:nowrap;padding-right:6px}
 #week li p{margin-top:6px}
 #week strong{font-size:17px}
 #week .src{font-size:13px}

@@ -100,6 +100,13 @@ export class Band {
     s.start(a, k.skip); s.stop(end + .6); this.keep(s);
     return { a, s, g };
   }
+  /** 첫 화면에서 줄을 누를 때 나는 피아노 한 음. 연주를 시작하지 않아도 난다. */
+  touch(midi) {
+    if (!this.piano || this.ctx?.state !== 'running' || this.bus) return;
+    const c = this.ctx, k = this.piano.reduce((x, y) => (Math.abs(y.midi - midi) < Math.abs(x.midi - midi) ? y : x)), s = c.createBufferSource(), g = c.createGain();
+    s.buffer = k.buffer; s.playbackRate.value = 2 ** ((midi - k.midi) / 12); g.gain.value = .8; g.gain.setTargetAtTime(.0001, c.currentTime + .5, .2);
+    s.connect(g).connect(c.destination); s.start(0, k.skip); s.stop(c.currentTime + 1.8);
+  }
   /**
    * 타일을 맞힌 소리 = 멜로디의 그 음. 누르는 순간 난다. 많이 일찍 눌렀으면 제 박자 가까이까지만 기다린다.
    * 딸린 음은 제 박자에 뒤따르고, 꾹 누르는 타일은 손을 떼면(release) 거기서 멈춘다.
@@ -126,6 +133,8 @@ export class Band {
   clap(t, v) { this.hiss(t, .34 * v, .09, 1700, 'bandpass'); this.hiss(t + .012, .2 * v, .06, 2600, 'bandpass'); }
   /** 별: 음 높이가 없는 반짝임이라 멜로디와 부딪히지 않는다. */
   star() { const t = this.now(), s = this.chart.beat / 4; [0, 1, 2].forEach(i => this.hiss(t + i * s, .16 - i * .04, .07, 9000, 'highpass')); }
+  /** 질문을 골랐을 때의 북과 심벌 */
+  pick() { const t = this.now(); this.boom(t, .8); this.hiss(t, .3, .7, 5000, 'highpass'); }
   bonus() { const t = this.now(); this.boom(t, .9); this.hiss(t, .4, 1, 5000, 'highpass'); }
   /** 보너스 타임에 칠 음이 없을 때의 두드림. 다음 16분음표 자리에 맞춘 가벼운 박수와 하이햇. */
   drum(lane) {

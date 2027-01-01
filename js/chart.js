@@ -19,7 +19,7 @@ export function overtakes(brands, week) {
   return out;
 }
 
-// 다섯 단계로 어려워진다: 1~2주, 3~4주, 5~6주, 7~8주, AI 마디.
+// 다섯 단계로 어려워진다: 1~2주, 3~4주, 5~6주, 7~8주, 내 질문.
 // part: 멜로디 가운데 직접 치는 음의 몫(단계별), gap: 타일 사이의 가장 짧은 간격(초), two: 두 손으로 치는 몫, speed: 떨어지는 속도(화면 높이/초)
 export const LEVELS = {
   easy: { part: [.85, .9, .95, 1], gap: .2, two: [0, 0, 0, 0], speed: [.34, .42, .5, .58, .66] },
@@ -92,14 +92,28 @@ function pickup(picked, still, taken) {
 }
 const SAME = .2;   // 한 줄에서 이어 치는 가장 짧은 간격(초)
 
+/** 연주 끝에 고를 수 있는 질문. 줄마다 하나씩, 많아야 넷 */
+export const asksOf = song => (song.questions ?? []).filter(q => q.said?.names.length > 2).slice(0, 4);
+/**
+ * 고른 질문의 네 줄. 왼쪽부터 많이 나온 이름 셋, 마지막 줄은 순위표 1위다.
+ * 순위표 1위가 셋 안에 있으면 네 번째 이름이 들어간다. n이 0이면 5등 밖이라 타일이 하나도 없는 줄이 된다.
+ */
+export function castOf(song, q) {
+  const top = q.said.names.slice(0, 3), f = song.first, rest = q.said.names.slice(3);
+  const last = f && !top.some(x => x.id === f.id) ? rest.find(x => x.id === f.id) ?? { ...f, n: 0 } : rest[0];
+  return [...top, last ?? { id: '', name: '', n: 0 }].map(x => ({ id: x.id, name: x.name, n: x.n, champ: !!f && x.id === f.id }));
+}
+const PICK = 2, SAID = 4;   // 질문을 고르는 마디와 그 답을 치는 마디
+
 /**
  * 칠 자리는 음원(music/)의 멜로디가 정하고, 순위 데이터가 누가 어느 줄에서 몇 번 칠지 정한다.
  * 타일 하나가 멜로디의 한 음이다. 긴 음은 꾹 누르는 타일이 되고, 누르고 있는 동안만 소리가 이어진다.
  * @param song  data/songs.json의 한 곡
  * @param level 'easy' | 'full'
+ * @param mine  연주 끝에 칠 질문의 번호
  */
-export function buildChart(song, level = 'easy') {
-  const { brands, ais } = song, rule = LEVELS[level], id = song.tune ?? cast([{ key: song.key }])[0].tune;
+export function buildChart(song, level = 'easy', mine = 0) {
+  const { brands } = song, asks = asksOf(song), rule = LEVELS[level], id = song.tune ?? cast([{ key: song.key }])[0].tune;
   const tune = TUNES[id], score = read(id), beat = 60 / tune.bpm, bar = beat * 4, lead = bar, weekLen = bar * 2, six = beat / 4;
   const weeks = brands[0].ranks.length, tail = lead + weeks * weekLen;
   const orders = brands[0].ranks.map((_, w) => orderOf(brands, w));
@@ -124,15 +138,14 @@ export function buildChart(song, level = 'easy') {
     picked.forEach(n => notes.push({ ...n, brand: brandAt(n.lane), week: w }));
   }
 
-  // 마지막: AI 한 곳이 한 마디씩, 많이 언급한 브랜드를 많이 친다.
-  const last = orders[weeks - 1];
-  ais.forEach((ai, a) => {
-    const t0 = tail + a * bar, cells = cellsOf(17 + (a % 6), 1, t0).map(c => ({ ...c, rest: c.t > t0 + bar - six * 1.5 }));
-    sections.push({ t: t0, kind: 'ai', ai: a });
-    const weights = ai.cells.map(c => (c.trials ? c.mentions / c.trials : 0));
-    if (weights.some(x => x > 0)) share(choose(cells, rule, 3), weights, last, [])
-      .forEach(n => notes.push({ ...n, brand: last.indexOf(n.lane), week: weeks - 1, ai: a }));
-  });
+  // 마지막: 두 마디 동안 내 질문을 고르고, 네 마디 동안 그 답을 친다. 많이 나온 이름일수록 많이 친다.
+  const last = orders[weeks - 1], open = asks.length > 0, ans = open ? tail + PICK * bar : tail, end = open ? ans + SAID * bar : tail;
+  const names = open ? castOf(song, asks[mine] ?? asks[0]) : null, said = names && brands.map((_, b) => names[last[b]].n);
+  if (open) {
+    sections.push({ t: tail, kind: 'pick' }, { t: ans, kind: 'said' });
+    for (let k = 0; k < SAID; k++) share(choose(cellsOf(17 + PICK + k, 1, ans + k * bar).map(c => ({ ...c, rest: c.t > ans + (k + 1) * bar - six * 1.5 })), rule, 3), said, last, [])
+      .forEach(n => notes.push({ ...n, brand: last.indexOf(n.lane), week: weeks - 1, said: true }));
+  }
 
   notes.sort((x, y) => x.t - y.t || y.midi - x.midi);
   // 마디 끝 음이 다음 마디의 첫 타일과 너무 붙으면 치지 않는 음으로 돌린다.
@@ -143,24 +156,24 @@ export function buildChart(song, level = 'easy') {
   // 치지 않는 음은 바로 앞 타일에 딸린다. 그 타일을 놓치면 함께 빈다.
   const heads = notes.filter((n, i) => !i || n.t - notes[i - 1].t > 1e-6), all = score.map(c => ({ ...c, t: lead + (c.slot - 16) * six }));
   heads.forEach((n, i) => {
-    const next = heads[i + 1]?.t ?? tail + ais.length * bar, rest = all.filter(c => c.t > n.t + 1e-6 && c.t < next - 1e-6 && c.t < n.t + bar);
+    const stay = n.said ? end : tail, next = Math.min(heads[i + 1]?.t ?? stay, stay), rest = all.filter(c => c.t > n.t + 1e-6 && c.t < next - 1e-6 && c.t < n.t + bar);
     n.lead = true;
     n.tail = rest.map(c => ({ t: c.t, midi: c.midi, force: c.force, dur: Math.min(c.len * six, next - c.t) }));
     n.dur = Math.min((n.len || 1) * six, (rest[0]?.t ?? next) - n.t);
     // 한 박 넘게 이어지면 꾹 누르는 타일. 다음 타일을 칠 손이 준비되게, 그리고 줄이 자리를 바꾸기 전에 끝난다.
     const stop = rest.length ? Math.max(n.t + n.dur, rest.at(-1).t + six) : n.t + n.dur;
-    const swap = n.ai === undefined && n.week < weeks - 1 && orders[n.week][n.brand] !== orders[n.week + 1][n.brand] ? lead + (n.week + 1) * weekLen - beat : Infinity;
-    const end = Math.min(stop, next - six * 1.5, swap, n.t + bar);
-    if (n.midi !== null && end - n.t > beat * .95 && (n.len >= 4 || rest.length > 1)) n.hold = end;
+    const swap = !n.said && n.week < weeks - 1 && orders[n.week][n.brand] !== orders[n.week + 1][n.brand] ? lead + (n.week + 1) * weekLen - beat : Infinity;
+    const until = Math.min(stop, next - six * 1.5, swap, n.t + bar);
+    if (n.midi !== null && until - n.t > beat * .95 && (n.len >= 4 || rest.length > 1)) n.hold = until;
   });
 
   // 어려움: 한 손으로 긴 음을 누르는 동안, 다른 손은 박마다 같은 음을 한 옥타브 아래에서 친다.
   if (rule.two[0]) for (const n of heads.filter(x => x.hold)) {
     for (let k = Math.floor(n.t / beat + 1e-6) + 1; k * beat < n.hold - six * .5; k++) {
-      const t = k * beat, w = n.ai === undefined ? n.week : weeks - 1, near = notes.filter(o => Math.abs(o.t - t) < SAME).map(o => o.lane);
-      const weigh = n.ai === undefined ? brands.map(b => b.scores[w]) : ais[n.ai].cells.map(c => (c.trials ? c.mentions / c.trials : 0));
-      const brand = [0, 1, 2, 3].filter(b => orders[w][b] !== n.lane && (n.ai !== undefined || w === weeks - 1 || t < lead + (w + 1) * weekLen - beat - 1e-6 || orders[w + 1][b] === orders[w][b]) && !near.includes(orders[w][b]) && weigh[b] > 0).sort((a, b) => weigh[b] - weigh[a])[k % 2] ?? -1;
-      if (brand >= 0 && !near.length) notes.push({ t, midi: n.midi - 12, force: .5, len: 2, two: true, lane: orders[w][brand], brand, week: n.week, ...(n.ai === undefined ? {} : { ai: n.ai }) });
+      const t = k * beat, w = n.said ? weeks - 1 : n.week, near = notes.filter(o => Math.abs(o.t - t) < SAME).map(o => o.lane);
+      const weigh = n.said ? said : brands.map(b => b.scores[w]);
+      const brand = [0, 1, 2, 3].filter(b => orders[w][b] !== n.lane && (n.said || w === weeks - 1 || t < lead + (w + 1) * weekLen - beat - 1e-6 || orders[w + 1][b] === orders[w][b]) && !near.includes(orders[w][b]) && weigh[b] > 0).sort((a, b) => weigh[b] - weigh[a])[k % 2] ?? -1;
+      if (brand >= 0 && !near.length) notes.push({ t, midi: n.midi - 12, force: .5, len: 2, two: true, lane: orders[w][brand], brand, week: n.week, ...(n.said ? { said: true } : {}) });
     }
   }
   notes.sort((x, y) => x.t - y.t || y.midi - x.midi);
@@ -169,9 +182,18 @@ export function buildChart(song, level = 'easy') {
   const steps = [0, 2, 4, 6].map(w => (w ? lead + w * weekLen : 0)).concat(tail);
   const dist = steps.map(() => 0);
   for (let i = 1; i < steps.length; i++) dist[i] = dist[i - 1] + (steps[i] - steps[i - 1]) * rule.speed[i - 1];
-  const chart = { id, tune, beat, bar, notes, flips, sections, orders, weekLen, lead, tail, end: tail + ais.length * bar, weeks, speed: rule.speed, steps, dist };
+  // 질문을 고르는 동안에는 멜로디가 저절로 흐른다.
+  const free = all.filter(c => c.t >= tail - 1e-6 && c.t < ans - 1e-6).map(c => ({ t: c.t, midi: c.midi, force: c.force, dur: c.len * six }));
+  const chart = { id, tune, beat, bar, notes, flips, sections, orders, weekLen, lead, tail, ans, end, weeks, asks, names, free, mine, level, speed: rule.speed, steps, dist };
   notes.forEach(n => { n.stage = stageAt(chart, n.t); });
   return chart;
+}
+
+/** 연주 중에 질문을 고르면 그 뒤의 악보만 바꾼다. 이미 친 타일은 그대로 남는다. */
+export function answer(chart, song, mine) {
+  const fresh = buildChart(song, chart.level, mine);
+  chart.notes.splice(0, chart.notes.length, ...chart.notes.filter(n => !n.said), ...fresh.notes.filter(n => n.said));
+  chart.names = fresh.names; chart.mine = mine;
 }
 
 /** 시각 t의 단계(0~4). */
